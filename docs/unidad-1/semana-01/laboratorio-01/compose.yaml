@@ -1,0 +1,43 @@
+# Laboratorio 01 — Tres réplicas del mismo servicio
+# Arquitecturas cloud y microservicios · IBERO
+#
+# Levanta tres contenedores a partir de LA MISMA imagen, cada uno en un puerto
+# distinto. Sirve para comprobar en la práctica qué ocurre con el estado
+# guardado en memoria cuando una aplicación se escala horizontalmente.
+#
+#   docker compose up --build -d
+#   docker compose ps
+#   docker compose down
+
+services:
+  catalogo-1:
+    build: .
+    image: servicio-catalogo:1.0
+    container_name: catalogo-1
+    environment:
+      INSTANCIA: catalogo-1
+      PUERTO: 8000
+    ports:
+      - "8001:8000"
+
+  catalogo-2:
+    image: servicio-catalogo:1.0
+    container_name: catalogo-2
+    depends_on:
+      - catalogo-1
+    environment:
+      INSTANCIA: catalogo-2
+      PUERTO: 8000
+    ports:
+      - "8002:8000"
+
+  catalogo-3:
+    image: servicio-catalogo:1.0
+    container_name: catalogo-3
+    depends_on:
+      - catalogo-1
+    environment:
+      INSTANCIA: catalogo-3
+      PUERTO: 8000
+    ports:
+      - "8003:8000"

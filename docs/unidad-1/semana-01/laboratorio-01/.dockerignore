@@ -1,0 +1,8 @@
+# Lo que NO debe entrar en la imagen
+__pycache__/
+*.pyc
+.git/
+.gitignore
+*.md
+.env
+.venv/

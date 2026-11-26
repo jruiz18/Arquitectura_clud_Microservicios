@@ -1,0 +1,425 @@
+# Laboratorio 01 — Preparación del entorno y primer contenedor
+
+**Semana 1 · Unidad 1 · Duración estimada: 70 min en clase + 4 h de trabajo independiente**
+
+## Propósito
+
+Dejar el entorno de trabajo del módulo verificado y funcionando, y comprobar
+experimentalmente una de las conclusiones centrales de la teoría de esta semana: **una
+aplicación que guarda estado en memoria no puede escalar horizontalmente**.
+
+No se trata de aprender Docker a fondo —eso es la Semana 3— sino de tener el entorno listo y
+de ver con datos propios por qué el diseño de la aplicación condiciona su capacidad de
+aprovechar la nube.
+
+## Resultados esperados
+
+Al terminar el laboratorio usted habrá:
+
+- [ ] Verificado Git, Docker, el editor y un cliente HTTP.
+- [ ] Ejecutado su primer contenedor.
+- [ ] Construido una imagen propia a partir de un `Dockerfile`.
+- [ ] Ejecutado tres réplicas del mismo servicio.
+- [ ] Comprobado que el estado en memoria se fragmenta entre réplicas y se pierde al
+      reiniciar.
+- [ ] Redactado una conclusión breve que relaciona lo observado con la característica NIST
+      de *elasticidad rápida*.
+
+## Archivos del laboratorio
+
+Están en la carpeta [`laboratorio-01/`](laboratorio-01/):
+
+| Archivo | Contenido |
+|---|---|
+| `app.py` | Microservicio de catálogo escrito con la biblioteca estándar de Python |
+| `Dockerfile` | Receta de construcción de la imagen |
+| `.dockerignore` | Archivos excluidos del contexto de construcción |
+| `compose.yaml` | Definición de tres réplicas del servicio |
+
+---
+
+## Paso 1 — Verificar las herramientas
+
+Ejecute cada comando y anote la versión obtenida.
+
+```bash
+git --version
+```
+
+```bash
+docker --version
+```
+
+```bash
+docker compose version
+```
+
+```bash
+curl --version
+```
+
+| Herramienta | Versión mínima recomendada | Si falta |
+|---|---|---|
+| Git | 2.30 | https://git-scm.com/downloads |
+| Docker Engine | 24.0 | Docker Desktop (Windows/macOS) o Docker Engine (Linux) |
+| Docker Compose | v2 (subcomando `docker compose`) | Viene incluido en Docker Desktop |
+| curl | cualquiera reciente | Preinstalado en Windows 10+, macOS y Linux |
+
+> **Windows.** Docker Desktop requiere WSL 2. Si `docker --version` responde pero
+> `docker run` falla, abra Docker Desktop y espere a que el indicador de estado quede en
+> verde: el cliente está instalado pero el *daemon* no está activo.
+
+---
+
+## Paso 2 — Comprobar que el motor de contenedores responde
+
+```bash
+docker info
+```
+
+Si el comando devuelve información del cliente **y** del servidor, el motor está activo. Si
+devuelve `Cannot connect to the Docker daemon`, el servicio no está corriendo: inicie Docker
+Desktop, o en Linux ejecute `sudo systemctl start docker`.
+
+---
+
+## Paso 3 — Ejecutar el primer contenedor
+
+```bash
+docker run --rm hello-world
+```
+
+**Qué acaba de ocurrir, en orden:**
+
+1. Docker buscó la imagen `hello-world` localmente y no la encontró.
+2. La descargó desde el registro público Docker Hub.
+3. Creó un contenedor a partir de ella.
+4. Ejecutó su proceso, que imprimió un mensaje.
+5. El proceso terminó, el contenedor se detuvo y `--rm` lo eliminó.
+
+Observe el punto 5: **un contenedor vive mientras viva su proceso principal.** No es una
+máquina virtual que se queda encendida. Esta diferencia explica buena parte del
+comportamiento que verá en el resto del módulo.
+
+Ahora uno que sí se queda corriendo:
+
+```bash
+docker run --rm -d --name web-prueba -p 8080:80 nginx:alpine
+```
+
+```bash
+curl http://localhost:8080
+```
+
+```bash
+docker ps
+```
+
+```bash
+docker stop web-prueba
+```
+
+> **`-p 8080:80`** publica el puerto 80 *del contenedor* en el puerto 8080 *del anfitrión*.
+> Sin esta publicación el contenedor funciona, pero es inalcanzable desde fuera. Un
+> contenedor está aislado de la red del anfitrión salvo que se indique lo contrario.
+
+---
+
+## Paso 4 — Revisar el código del servicio
+
+Abra [`laboratorio-01/app.py`](laboratorio-01/app.py). Es un microservicio de catálogo con
+cuatro endpoints:
+
+| Método | Ruta | Respuesta |
+|---|---|---|
+| GET | `/health` | Estado del servicio e identificación de la instancia |
+| GET | `/api/productos` | Catálogo de productos |
+| GET | `/api/visitas` | Valor actual del contador de visitas |
+| POST | `/api/visitas` | Incrementa el contador y devuelve el nuevo valor |
+
+Preste atención a dos decisiones deliberadas en el código:
+
+```python
+PUERTO = int(os.environ.get("PUERTO", "8000"))
+INSTANCIA = os.environ.get("INSTANCIA", socket.gethostname())
+```
+
+La configuración **no está incrustada en el código**: se inyecta por variables de entorno.
+Es la práctica que exige el entorno cloud (sección 7 de la teoría) y la que permite que la
+misma imagen sirva en desarrollo, pruebas y producción.
+
+```python
+visitas = 0   # estado mutable EN MEMORIA
+```
+
+Esto, en cambio, es **deliberadamente incorrecto** para una aplicación cloud. El paso 6
+consiste en comprobar por qué.
+
+Puede ejecutarlo sin Docker para familiarizarse:
+
+```bash
+cd docs/unidad-1/semana-01/laboratorio-01
+```
+
+```bash
+python3 app.py
+```
+
+En otra terminal:
+
+```bash
+curl http://localhost:8000/health
+```
+
+Detenga el servicio con `Ctrl+C` antes de continuar.
+
+---
+
+## Paso 5 — Construir la imagen
+
+Revise [`laboratorio-01/Dockerfile`](laboratorio-01/Dockerfile). Está comentado paso a paso;
+conviene leerlo antes de construir.
+
+```bash
+cd docs/unidad-1/semana-01/laboratorio-01
+```
+
+```bash
+docker build -t servicio-catalogo:1.0 .
+```
+
+Observe la salida: Docker ejecuta las instrucciones en orden y **cada una genera una capa**.
+
+```bash
+docker images servicio-catalogo
+```
+
+```bash
+docker history servicio-catalogo:1.0
+```
+
+Ejecute el contenedor:
+
+```bash
+docker run --rm -d --name catalogo -p 8000:8000 -e INSTANCIA=prueba servicio-catalogo:1.0
+```
+
+```bash
+curl http://localhost:8000/health
+```
+
+Respuesta esperada:
+
+```json
+{
+  "estado": "ok",
+  "instancia": "prueba"
+}
+```
+
+Vea los registros y deténgalo:
+
+```bash
+docker logs catalogo
+```
+
+```bash
+docker stop catalogo
+```
+
+> **Sobre los logs.** La aplicación no escribe en ningún archivo: imprime en salida estándar
+> y el motor de contenedores la captura. En un contenedor, **la salida estándar es el log**.
+> Escribir logs en archivos dentro del contenedor es un antipatrón: se pierden cuando el
+> contenedor desaparece.
+
+### Comprobar la caché de capas
+
+Vuelva a construir sin cambiar nada:
+
+```bash
+docker build -t servicio-catalogo:1.0 .
+```
+
+La construcción es casi instantánea: todas las capas vienen de la caché (`CACHED`). Ahora
+cambie una línea de `app.py` —por ejemplo, agregue un producto— y reconstruya. Solo se
+rehacen las capas desde `COPY app.py` en adelante.
+
+**Por qué importa.** El orden de las instrucciones del `Dockerfile` determina la velocidad
+de las reconstrucciones. Lo que cambia poco va arriba; lo que cambia en cada commit, abajo.
+En un pipeline de integración continua esto es la diferencia entre segundos y minutos.
+
+---
+
+## Paso 6 — El experimento: estado en memoria frente a escalamiento horizontal
+
+Aquí se conecta la práctica con la teoría de la semana.
+
+Levante **tres réplicas de la misma imagen**:
+
+```bash
+docker compose up --build -d
+```
+
+```bash
+docker compose ps
+```
+
+Debe ver `catalogo-1`, `catalogo-2` y `catalogo-3` en los puertos 8001, 8002 y 8003. Son
+tres contenedores **idénticos**, creados a partir de la misma imagen, diferenciados solo por
+variables de entorno. Así es como se escala horizontalmente.
+
+### 6.1 El estado de solo lectura se comporta bien
+
+```bash
+curl -s http://localhost:8001/api/productos
+```
+
+```bash
+curl -s http://localhost:8002/api/productos
+```
+
+Las tres réplicas devuelven el mismo catálogo. Para datos de solo lectura, replicar no
+presenta ningún problema.
+
+### 6.2 El estado mutable en memoria se fragmenta
+
+Envíe tres incrementos, uno a cada réplica —simulando un balanceador que reparte peticiones:
+
+```bash
+curl -s -X POST http://localhost:8001/api/visitas
+```
+
+```bash
+curl -s -X POST http://localhost:8002/api/visitas
+```
+
+```bash
+curl -s -X POST http://localhost:8003/api/visitas
+```
+
+Se registraron **tres visitas en total**. Consulte ahora el contador:
+
+```bash
+curl -s http://localhost:8001/api/visitas
+```
+
+```bash
+curl -s http://localhost:8002/api/visitas
+```
+
+```bash
+curl -s http://localhost:8003/api/visitas
+```
+
+| Réplica | Valor devuelto |
+|---|---|
+| catalogo-1 | `{"instancia": "catalogo-1", "visitas": 1}` |
+| catalogo-2 | `{"instancia": "catalogo-2", "visitas": 1}` |
+| catalogo-3 | `{"instancia": "catalogo-3", "visitas": 1}` |
+
+**Cada réplica cree que hubo una sola visita.** Ninguna conoce el total real. El estado se
+fragmentó entre instancias.
+
+Piense qué pasaría si en lugar de un contador fuera el carrito de compras de un cliente, o
+su sesión autenticada: el usuario vería un comportamiento errático según la réplica que le
+tocara en cada petición.
+
+### 6.3 El estado en memoria además es efímero
+
+```bash
+curl -s -X POST http://localhost:8001/api/visitas
+```
+
+```bash
+curl -s -X POST http://localhost:8001/api/visitas
+```
+
+```bash
+curl -s http://localhost:8001/api/visitas
+```
+
+Reinicie esa réplica y vuelva a consultar:
+
+```bash
+docker compose restart catalogo-1
+```
+
+```bash
+curl -s http://localhost:8001/api/visitas
+```
+
+El contador volvió a cero. En un entorno elástico, donde las instancias se crean y destruyen
+continuamente según la demanda, **cualquier dato guardado solo en memoria desaparece sin
+aviso**.
+
+### 6.4 Limpieza
+
+```bash
+docker compose down
+```
+
+> **Hábito que vale la nota.** Apagar lo que no se usa es exactamente lo que el RAE 3 llama
+> *manejo responsable de los recursos de infraestructura*. En su máquina solo cuesta memoria
+> RAM; en la nube de la Actividad 6, cuesta dinero real.
+
+---
+
+## Paso 7 — Análisis y conclusión
+
+Responda por escrito. Estas respuestas alimentan el Cuestionario 1 de la Semana 2 y son un
+buen insumo para la Actividad 2.
+
+1. En el paso 6.2 se enviaron tres peticiones y ninguna réplica reportó tres visitas.
+   Explique por qué, en términos de **escalamiento horizontal** y **estado local**.
+
+2. ¿Dónde debería almacenarse el contador para que las tres réplicas compartieran el mismo
+   valor? Proponga al menos dos alternativas e indique qué introduce cada una en la
+   arquitectura.
+
+3. En el paso 6.3 el contador se perdió al reiniciar. Relacione esta observación con la
+   característica NIST de **elasticidad rápida**: ¿qué exige la elasticidad respecto del
+   estado de la aplicación?
+
+4. La configuración del servicio llega por variables de entorno y no está escrita en el
+   código. ¿Qué ventaja concreta aporta esto cuando la misma imagen debe correr en
+   desarrollo, pruebas y producción?
+
+5. Los tres contenedores se crearon a partir de **la misma imagen**. ¿Qué propiedad de los
+   contenedores lo hace posible y por qué es relevante para desplegar microservicios?
+
+**Conclusión (un párrafo, 5–8 líneas).** A partir de lo observado, argumente por qué la
+capacidad de aprovechar la elasticidad de la nube depende más del **diseño de la
+aplicación** que de la **infraestructura contratada**.
+
+---
+
+## Problemas frecuentes
+
+| Síntoma | Causa probable | Solución |
+|---|---|---|
+| `Cannot connect to the Docker daemon` | El motor no está corriendo | Abrir Docker Desktop; en Linux `sudo systemctl start docker` |
+| `port is already allocated` | Otro proceso usa el puerto | Cambiar el puerto del anfitrión: `-p 8010:8000` |
+| `curl: (7) Failed to connect` | El contenedor arrancó pero el puerto no se publicó | Verificar la opción `-p`; revisar `docker ps` |
+| El contenedor arranca y se detiene de inmediato | El proceso principal terminó o falló | `docker logs <nombre>` para ver el error |
+| `permission denied` al usar docker en Linux | El usuario no está en el grupo `docker` | `sudo usermod -aG docker $USER` y reiniciar sesión |
+| La reconstrucción no toma los cambios | Caché de capas | `docker build --no-cache -t servicio-catalogo:1.0 .` |
+
+## Comandos de referencia
+
+| Acción | Comando |
+|---|---|
+| Listar contenedores activos | `docker ps` |
+| Listar todos los contenedores | `docker ps -a` |
+| Listar imágenes | `docker images` |
+| Ver registros | `docker logs <nombre>` |
+| Seguir registros en vivo | `docker logs -f <nombre>` |
+| Abrir una shell en el contenedor | `docker exec -it <nombre> /bin/bash` |
+| Detener y eliminar | `docker rm -f <nombre>` |
+| Espacio ocupado por Docker | `docker system df` |
+| Liberar espacio no utilizado | `docker system prune` |
+
+---
+
+| ← | Semana 1 | → |
+|---|---|---|
+| [Teoría](01-fundamentos-cloud.md) | **Laboratorio 01** | [Recursos](04-recursos.md) |
