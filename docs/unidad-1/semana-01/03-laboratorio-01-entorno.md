@@ -25,6 +25,25 @@ Al terminar el laboratorio usted habrá:
 - [ ] Redactado una conclusión breve que relaciona lo observado con la característica NIST
       de *elasticidad rápida*.
 
+## Vocabulario que se usa en este laboratorio
+
+Términos que aparecen en los comandos y conviene tener claros antes de empezar.
+
+| Término | Definición |
+|---|---|
+| **Imagen** | Artefacto inmutable y versionado con la aplicación y sus dependencias. No se ejecuta: se almacena y se distribuye. |
+| **Contenedor** | Instancia en ejecución de una imagen: procesos aislados mediante *namespaces* y limitados mediante *cgroups* del kernel anfitrión. |
+| **Capa** | Resultado de cada instrucción de construcción. Son de solo lectura; el contenedor añade encima una capa escribible que se descarta al destruirlo. |
+| **Registro** | Repositorio del que se descargan y al que se publican imágenes. Docker Hub es el registro público por defecto. |
+| **API** | Conjunto de operaciones que un componente expone, con sus formatos de entrada y salida. Es el contrato completo. |
+| **Endpoint** | Punto concreto donde una operación de la API está disponible: **un verbo más una ruta**. `GET /api/visitas` y `POST /api/visitas` son dos endpoints distintos. |
+| **Recurso** | La entidad del dominio que la API expone. `/api/visitas` no es un archivo en disco: es un nombre que el servicio interpreta. |
+| **JSON** | *JavaScript Object Notation*. Formato de intercambio de datos basado en texto: pares de clave y valor, y listas ordenadas (RFC 8259). |
+| **curl** | *Client URL*. Cliente HTTP de línea de comandos: emite la petición y muestra la respuesta cruda, sin interpretarla. |
+| **Puerto** | Número que identifica a qué proceso de una máquina va dirigida una petición. El contenedor tiene su propio espacio de puertos. |
+| **nginx** | Servidor web y **proxy inverso** de código abierto. Un proxy inverso recibe peticiones en nombre de los servidores que están detrás y las reenvía. Puede además repartir la carga entre varias copias. |
+| **alpine** | Etiqueta que indica una variante de la imagen construida sobre Alpine Linux, una distribución mínima. `nginx:alpine` pesa unos 20 MB frente a los ~190 MB de la imagen completa. |
+
 ## Archivos del laboratorio
 
 Están en la carpeta [`laboratorio-01/`](laboratorio-01/):
@@ -119,6 +138,12 @@ docker ps
 docker stop web-prueba
 ```
 
+> **Qué es `nginx:alpine`.** `nginx` es un servidor web: arranca, se queda escuchando y
+> responde. Lo usamos aquí porque es el contenedor más simple que **no termina de
+> inmediato**, a diferencia de `hello-world`, y permite probar la publicación de puertos.
+> El sufijo `:alpine` es la *etiqueta* de la imagen e indica una variante mínima,
+> construida sobre Alpine Linux: unos 20 MB en lugar de ~190 MB.
+>
 > **`-p 8080:80`** publica el puerto 80 *del contenedor* en el puerto 8080 *del anfitrión*.
 > Sin esta publicación el contenedor funciona, pero es inalcanzable desde fuera. Un
 > contenedor está aislado de la red del anfitrión salvo que se indique lo contrario.
@@ -128,7 +153,7 @@ docker stop web-prueba
 ## Paso 4 — Revisar el código del servicio
 
 Abra [`laboratorio-01/app.py`](laboratorio-01/app.py). Es un microservicio de catálogo con
-cuatro endpoints:
+cuatro **endpoints** —cada uno es un verbo más una ruta—:
 
 | Método | Ruta | Respuesta |
 |---|---|---|
