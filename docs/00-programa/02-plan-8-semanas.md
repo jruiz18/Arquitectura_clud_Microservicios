@@ -13,7 +13,7 @@ independiente (HTI)** en 8 semanas: **6 h HTD + 12 h HTI por semana**.
 flowchart TB
     subgraph U1["Unidad 1 · RAE 1 · Semanas 1-3"]
         direction LR
-        S1["S1<br/>Fundamentos<br/>cloud"] --> S2["S2<br/>Principios de<br/>microservicios"] --> S3["S3<br/>Docker y<br/>Kubernetes"]
+        S1["S1<br/>Fundamentos cloud<br/>+ microservicios"] --> S2["S2<br/>Contenedores<br/>con Docker"] --> S3["S3<br/>Orquestación con<br/>Kubernetes"]
     end
     subgraph U2["Unidad 2 · RAE 2 · Semanas 4-5"]
         direction LR
@@ -30,9 +30,9 @@ flowchart TB
 
 | Sem. | Fecha | Unidad | Tema | HTD | Actividad que cierra |
 |---|---|---|---|---|---|
-| **1** | _____ | 1 | Fundamentos y características de la computación en la nube | 6 h | Evaluación diagnóstica (no calificable) |
-| **2** | _____ | 1 | Principios de arquitectura de microservicios y aplicaciones distribuidas | 6 h | **Actividad 1** · Cuestionario 1 (individual) |
-| **3** | _____ | 1 | Contenedores con Docker y orquestación con Kubernetes | 6 h | **Actividad 2** · Tarea 1 — ABP Paso 1 (colaborativa) |
+| **1** | _____ | 1 | Fundamentos de la computación en la nube **y** principios de arquitectura de microservicios y aplicaciones distribuidas | 6 h | Evaluación diagnóstica (no calificable) |
+| **2** | _____ | 1 | Contenedores y virtualización de aplicaciones con Docker | 6 h | **Actividad 1** · Cuestionario 1 (individual) |
+| **3** | _____ | 1 | Fundamentos de orquestación de contenedores con Kubernetes | 6 h | **Actividad 2** · Tarea 1 — ABP Paso 1 (colaborativa) |
 | **4** | _____ | 2 | Modelos de servicio cloud: IaaS, PaaS y SaaS | 6 h | **Actividad 3** · Cuestionario 2 (individual) |
 | **5** | _____ | 2 | Modelos de despliegue, arquitecturas de referencia, patrones y criterios de selección | 6 h | **Actividad 4** · Tarea 2 — ABP Paso 2 (colaborativa) |
 | **6** | _____ | 3 | Diseño de microservicios con APIs REST y comunicación entre servicios | 6 h | **Actividad 5** · Cuestionario 3 (individual) |

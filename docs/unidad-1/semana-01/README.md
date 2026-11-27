@@ -1,20 +1,32 @@
-# Semana 1 — Fundamentos y características de la computación en la nube
+# Semana 1 — Fundamentos de la computación en la nube y principios de microservicios
 
 **Unidad 1 · RAE 1 · 6 h HTD + 12 h HTI**
 
 ## Propósito de la semana
 
-Establecer una definición precisa y operativa de computación en la nube —no la intuitiva de
-«servidores de otro»— y conectarla con las decisiones de arquitectura que el módulo abordará
-en las semanas siguientes. Al terminar la semana el estudiante debe poder decir, frente a
-una infraestructura concreta, **si es nube o no lo es, y por qué**.
+La semana cubre los **dos primeros contenidos de la Unidad 1** del PAC:
+
+1. Fundamentos y características de la computación en la nube.
+2. Principios de arquitectura de microservicios y aplicaciones distribuidas.
+
+No son dos temas yuxtapuestos. La primera parte establece qué condiciones impone el entorno
+cloud al software; la segunda presenta los microservicios como una **respuesta arquitectónica
+a esas condiciones**. La cadena argumental que une ambos ejes es:
+
+> elasticidad → escalamiento horizontal → instancias intercambiables → sin estado
+> conversacional → externalización del estado → fronteras de propiedad de los datos →
+> descomposición en servicios
+
+Al terminar, el estudiante debe poder clasificar una infraestructura como nube o no, y
+argumentar cuándo la descomposición en microservicios es —y cuándo no es— la alternativa
+adecuada.
 
 ## Objetivos de aprendizaje
 
 Al finalizar la semana, el estudiante estará en capacidad de:
 
-1. Definir la computación en la nube a partir de las **cinco características esenciales**
-   del modelo NIST y aplicar esa definición para clasificar infraestructuras reales.
+1. Fundamentar la definición de computación en la nube en las **cinco características
+   esenciales** del modelo NIST y aplicarla como criterio de clasificación.
 2. Diferenciar **virtualización por hipervisor** y **contenerización**, explicando qué
    comparte cada modelo con el sistema anfitrión y qué implicaciones tiene en densidad,
    arranque y aislamiento.
@@ -24,6 +36,12 @@ Al finalizar la semana, el estudiante estará en capacidad de:
    decisiones de arquitectura.
 5. Identificar las implicaciones de la nube para el **diseño de aplicaciones**: elasticidad,
    fallo como condición normal, servicios gestionados.
+6. Enunciar los **principios de la arquitectura de microservicios** y los criterios de
+   descomposición por contexto acotado.
+7. Reconocer las **clases de fallo propias de los sistemas distribuidos** y las falacias de
+   la computación distribuida.
+8. Evaluar el **costo de distribuir** y juzgar en qué contextos un monolito modular es la
+   decisión correcta.
 
 ## Agenda de la sesión (6 h HTD)
 
@@ -31,11 +49,11 @@ Al finalizar la semana, el estudiante estará en capacidad de:
 |---|---|---|
 | 1 | 30 min | Presentación del módulo, del PAC y de la metodología ABP. Recorrido del repositorio. |
 | 2 | 30 min | **Evaluación diagnóstica** — reconocimiento de saberes previos. |
-| 3 | 90 min | Fundamentos de la computación en la nube: definición NIST, cinco características esenciales, evolución histórica. |
+| 3 | 80 min | **Eje 1** · Fundamentos de la computación en la nube: definición NIST y cinco características esenciales. |
 | — | 20 min | Pausa |
-| 4 | 60 min | Virtualización, contenedores y el sustrato técnico de la nube. |
-| 5 | 60 min | Economía de la nube, responsabilidad compartida y sus efectos sobre la arquitectura. |
-| 6 | 70 min | **Laboratorio 01** — preparación del entorno y primer contenedor. |
+| 4 | 60 min | **Eje 1** · Virtualización y contenedores, responsabilidad compartida, límites de la nube y exigencias sobre el diseño. |
+| 5 | 90 min | **Eje 2** · Principios de arquitectura de microservicios y aplicaciones distribuidas. |
+| 6 | 50 min | **Laboratorio 01** — verificación empírica del estado bajo réplica. |
 | 7 | 20 min | Cierre: discusión guiada y encuadre de la Semana 2. |
 
 [Guion detallado de la sesión →](02-guion-de-clase.md)
