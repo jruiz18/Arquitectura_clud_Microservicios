@@ -8,6 +8,21 @@ Código de apoyo del [Laboratorio 01](../03-laboratorio-01-entorno.md) de la Sem
 | `Dockerfile` | Construcción de la imagen, comentada paso a paso. |
 | `.dockerignore` | Exclusiones del contexto de construcción. |
 | `compose.yaml` | Tres réplicas del mismo servicio en los puertos 8001, 8002 y 8003. |
+| `construir.ps1` | Atajo para Windows: comprueba los archivos, corrige extensiones `.txt` y construye. |
+| `construir.sh` | Lo mismo para Linux y macOS. |
+
+## Atajo
+
+Si algo falla, este script se sitúa solo en la carpeta correcta, corrige el `Dockerfile.txt`
+que crea Windows y construye la imagen.
+
+```bash
+.\construir.ps1
+```
+
+```bash
+bash construir.sh
+```
 
 ## Uso rápido
 
