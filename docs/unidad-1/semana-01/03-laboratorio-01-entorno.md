@@ -25,6 +25,43 @@ Al terminar el laboratorio usted habrá:
 - [ ] Redactado una conclusión breve que relaciona lo observado con la característica NIST
       de *elasticidad rápida*.
 
+## Antes de empezar: descargue los archivos
+
+**No cree los archivos a mano ni los copie uno a uno.** Clone el repositorio: así los cuatro
+archivos del laboratorio llegan con su nombre exacto. Crear un `Dockerfile` con el Bloc de
+notas produce `Dockerfile.txt`, y Docker no lo reconoce.
+
+```bash
+git clone https://github.com/jruiz18/Arquitectura_clud_Microservicios.git
+```
+
+```bash
+cd Arquitectura_clud_Microservicios/docs/unidad-1/semana-01/laboratorio-01
+```
+
+### Atajo: construir con un solo comando
+
+La carpeta incluye un script que se sitúa solo donde debe, comprueba los archivos, corrige
+las extensiones `.txt` que añade Windows y construye la imagen.
+
+En Windows (PowerShell):
+
+```bash
+.\construir.ps1
+```
+
+En Linux y macOS:
+
+```bash
+bash construir.sh
+```
+
+> Si Windows bloquea la ejecución de scripts, ejecute una sola vez en esa terminal:
+> `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
+
+El script es un atajo para quien se atasque. **Los pasos 1 a 8 siguen siendo el laboratorio**:
+conviene ejecutarlos a mano para entender qué hace cada comando.
+
 ## Vocabulario que se usa en este laboratorio
 
 Términos que aparecen en los comandos y conviene tener claros antes de empezar.
