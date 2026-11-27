@@ -420,6 +420,27 @@ aplicación** que de la **infraestructura contratada**.
 
 ## Problemas frecuentes
 
+> Esta imagen se construyó y se ejecutó correctamente con Docker 29 sobre `python:3.12-slim`:
+> tamaño final 119 MB, proceso como `appuser` y comprobación de salud en estado `healthy`.
+> Si a usted le falla, la causa casi siempre está en esta tabla.
+
+### Errores al construir la imagen (`docker build`)
+
+| Mensaje de error | Causa | Solución |
+|---|---|---|
+| `failed to compute cache key: "/app.py": not found` | Está ejecutando el comando **desde otra carpeta**. `COPY app.py` busca el archivo en la carpeta actual. | `cd docs/unidad-1/semana-01/laboratorio-01` y vuelva a intentarlo. Compruebe con `dir` (Windows) o `ls` que ve `Dockerfile` y `app.py`. |
+| `failed to read dockerfile: open Dockerfile: no such file or directory` | Misma causa: no hay `Dockerfile` en la carpeta actual. | Igual que arriba. |
+| `error during connect: ... The system cannot find the file specified` | Docker Desktop no está corriendo. | Ábralo y espere a que el indicador quede en verde. |
+| `429 Too Many Requests` | Límite de descargas anónimas de Docker Hub. | Espere unos minutos y reintente, o inicie sesión con `docker login`. |
+| `failed to resolve source metadata for docker.io/library/python:3.12-slim` | Sin acceso a Docker Hub: red, proxy corporativo o VPN. | Compruebe la conexión. Tras un proxy corporativo, configúrelo en Docker Desktop → Settings → Resources → Proxies. |
+| `exec /usr/local/bin/python: no such file or directory` al **ejecutar** | El archivo se clonó con finales de línea de Windows (CRLF). | El repositorio incluye `.gitattributes` para evitarlo. Si ya clonó antes: `git rm --cached -r . && git reset --hard`. |
+| `permission denied` en Linux | Su usuario no está en el grupo `docker`. | `sudo usermod -aG docker $USER` y reiniciar sesión. |
+
+> **El punto final del comando es parte del comando.** `docker build -t servicio-catalogo:1.0 .`
+> Ese punto indica «el contexto de construcción es esta carpeta». Sin él, el comando falla.
+
+### Otros problemas
+
 | Síntoma | Causa probable | Solución |
 |---|---|---|
 | `Cannot connect to the Docker daemon` | El motor no está corriendo | Abrir Docker Desktop; en Linux `sudo systemctl start docker` |

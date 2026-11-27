@@ -1,0 +1,10 @@
+# Normalizar finales de línea al clonar.
+# En Windows, Git con core.autocrlf=true convierte a CRLF al descargar, lo que puede
+# romper archivos que se ejecutan dentro de un contenedor Linux.
+* text=auto eol=lf
+
+# Binarios: no tocar.
+*.png binary
+*.jpg binary
+*.pdf binary
+*.woff2 binary
