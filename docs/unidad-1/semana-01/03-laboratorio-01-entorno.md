@@ -55,7 +55,7 @@ docker compose version
 ```
 
 ```bash
-curl --version
+curl --version o curl.exe --version
 ```
 
 | Herramienta | Versión mínima recomendada | Si falta |
