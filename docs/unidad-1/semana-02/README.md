@@ -1,4 +1,4 @@
-# Semana 2 — Principios de arquitectura de microservicios y aplicaciones distribuidas
+# Semana 2 — Contenedores y virtualización de aplicaciones con Docker
 
 **Unidad 1 · RAE 1 · 6 h HTD + 12 h HTI**
 
@@ -6,11 +6,12 @@
 
 ## Contenidos previstos
 
-- Arquitectura monolítica: características, ventajas y limitaciones.
-- Principios de la arquitectura de microservicios.
-- Aplicaciones distribuidas: características y desafíos.
-- Criterios de descomposición en servicios.
-- Trade-offs: cuándo los microservicios **no** son la opción adecuada.
+- Arquitectura de Docker: cliente, demonio, registro.
+- Imágenes, capas y sistema de archivos de unión.
+- Buenas prácticas de construcción: imágenes mínimas, usuario sin privilegios, caché.
+- Redes y volúmenes de contenedores.
+- Docker Compose para aplicaciones multiservicio.
+- Externalización del estado: montaje de volúmenes y almacenes externos.
 
 ## Qué se evalúa esta semana
 

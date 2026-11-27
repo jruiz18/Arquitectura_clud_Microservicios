@@ -1,4 +1,4 @@
-# Semana 3 — Contenedores con Docker y orquestación con Kubernetes
+# Semana 3 — Fundamentos de orquestación de contenedores con Kubernetes
 
 **Unidad 1 · RAE 1 · 6 h HTD + 12 h HTI**
 
@@ -6,11 +6,12 @@
 
 ## Contenidos previstos
 
-- Docker en profundidad: imágenes, capas, registros, redes y volúmenes.
-- Buenas prácticas de construcción de imágenes.
-- Docker Compose para aplicaciones multiservicio.
-- Fundamentos de Kubernetes: arquitectura del clúster y objetos principales.
-- Despliegue de una aplicación en un clúster local.
+- Por qué hace falta un orquestador: el salto de N contenedores a un clúster.
+- Arquitectura del clúster: plano de control y nodos.
+- Objetos fundamentales: Pod, ReplicaSet, Deployment, Service.
+- Configuración y secretos: ConfigMap y Secret.
+- Sondas de salud y estrategias de despliegue.
+- Despliegue de una aplicación multiservicio en un clúster local.
 
 ## Qué se evalúa esta semana
 

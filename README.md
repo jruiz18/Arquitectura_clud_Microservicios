@@ -28,9 +28,9 @@ Repositorio de documentación, material de clase y recursos prácticos del módu
 docs/
 ├── 00-programa/        Plan analítico, cronograma, evaluación, bibliografía
 ├── unidad-1/           Fundamentos cloud, microservicios, contenedores y orquestación
-│   ├── semana-01/      Fundamentos y características de la computación en la nube
-│   ├── semana-02/      Principios de arquitectura de microservicios
-│   └── semana-03/      Contenedores con Docker y orquestación con Kubernetes
+│   ├── semana-01/      Fundamentos cloud y principios de microservicios
+│   ├── semana-02/      Contenedores y virtualización con Docker
+│   └── semana-03/      Orquestación de contenedores con Kubernetes
 ├── unidad-2/           Modelos de servicio, despliegue y diseño de arquitecturas cloud
 │   ├── semana-04/      Modelos de servicio IaaS, PaaS y SaaS
 │   └── semana-05/      Modelos de despliegue, arquitecturas de referencia y patrones
@@ -77,9 +77,9 @@ en la Actividad 6.
 
 | Semana | Contenido | Estado |
 |---|---|---|
-| 1 | Fundamentos y características de la computación en la nube | ✅ Completo |
-| 2 | Principios de arquitectura de microservicios | 🔜 Pendiente |
-| 3 | Contenedores con Docker y orquestación con Kubernetes | 🔜 Pendiente |
+| 1 | Fundamentos cloud y principios de arquitectura de microservicios | ✅ Completo |
+| 2 | Contenedores y virtualización de aplicaciones con Docker | 🔜 Pendiente |
+| 3 | Fundamentos de orquestación de contenedores con Kubernetes | 🔜 Pendiente |
 | 4 | Modelos de servicio cloud | 🔜 Pendiente |
 | 5 | Modelos de despliegue, arquitecturas de referencia y patrones | 🔜 Pendiente |
 | 6 | Diseño de microservicios con APIs REST | 🔜 Pendiente |
