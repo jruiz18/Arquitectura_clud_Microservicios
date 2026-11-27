@@ -87,6 +87,15 @@ curl --version o curl.exe --version
 > **Windows.** Docker Desktop requiere WSL 2. Si `docker --version` responde pero
 > `docker run` falla, abra Docker Desktop y espere a que el indicador de estado quede en
 > verde: el cliente está instalado pero el *daemon* no está activo.
+>
+> **Diferencias de Windows que afectan a este laboratorio.** Los comandos de Docker y de
+> Git son idénticos en los tres sistemas; estos tres no:
+>
+> | Linux y macOS | Windows (PowerShell) |
+> |---|---|
+> | `curl ...` | `curl.exe ...` — `curl` a secas es un alias de PowerShell y no acepta las mismas opciones |
+> | `python3 app.py` | `python app.py` (o `py app.py`) |
+> | `ls` | `dir` |
 
 ---
 
@@ -180,15 +189,27 @@ visitas = 0   # estado mutable EN MEMORIA
 Esto, en cambio, es **deliberadamente incorrecto** para una aplicación cloud. El paso 6
 consiste en comprobar por qué.
 
-Puede ejecutarlo sin Docker para familiarizarse:
+Puede ejecutarlo sin Docker para familiarizarse. **Sitúese primero en la carpeta del
+laboratorio**, partiendo de la raíz del repositorio:
 
 ```bash
 cd docs/unidad-1/semana-01/laboratorio-01
 ```
 
+Ahora ejecútelo. En Linux y macOS:
+
 ```bash
 python3 app.py
 ```
+
+En Windows, el intérprete no se llama `python3`:
+
+```bash
+python app.py
+```
+
+> Si `python` tampoco responde, pruebe con `py app.py`. En Windows, `python3` solo existe
+> si se instaló expresamente con ese nombre.
 
 En otra terminal:
 
@@ -205,13 +226,49 @@ Detenga el servicio con `Ctrl+C` antes de continuar.
 Revise [`laboratorio-01/Dockerfile`](laboratorio-01/Dockerfile). Está comentado paso a paso;
 conviene leerlo antes de construir.
 
+### 5.1 · Sitúese en la carpeta correcta
+
+Este es el paso donde más gente se atasca. `docker build` **no busca el `Dockerfile` en el
+repositorio: lo busca en la carpeta donde usted está parado**. Si no está ahí, falla con:
+
+```
+failed to read dockerfile: open Dockerfile: no such file or directory
+```
+
+Desde la raíz del repositorio:
+
 ```bash
 cd docs/unidad-1/semana-01/laboratorio-01
 ```
 
+### 5.2 · Compruebe antes de construir
+
+No ejecute el siguiente comando sin haber visto `Dockerfile` y `app.py` en la lista. En
+Linux y macOS:
+
+```bash
+ls
+```
+
+En Windows:
+
+```bash
+dir
+```
+
+> **¿No aparecen?** Entonces no está en la carpeta correcta. En Windows, para localizarla:
+> `Get-ChildItem -Recurse -Filter Dockerfile | Select-Object FullName`
+> En Linux o macOS: `find . -name Dockerfile`
+> Después haga `cd` a la carpeta que le indique el resultado.
+
+### 5.3 · Construya
+
 ```bash
 docker build -t servicio-catalogo:1.0 .
 ```
+
+> **El punto final es parte del comando.** Significa «el contexto de construcción es esta
+> carpeta». Sin él, el comando no funciona.
 
 Observe la salida: Docker ejecuta las instrucciones en orden y **cada una genera una capa**.
 
