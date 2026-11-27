@@ -261,6 +261,39 @@ dir
 > En Linux o macOS: `find . -name Dockerfile`
 > Después haga `cd` a la carpeta que le indique el resultado.
 
+> ⚠️ **¿Ve `Dockerfile.txt` en lugar de `Dockerfile`?** Es el problema más frecuente en
+> Windows y produce **el mismo mensaje de error**, aunque el archivo esté delante de sus
+> ojos. El archivo debe llamarse `Dockerfile`, **sin ninguna extensión**.
+>
+> Windows oculta por defecto las extensiones conocidas, así que el Explorador le muestra
+> `Dockerfile` mientras el nombre real es `Dockerfile.txt`. Ocurre al crear el archivo con
+> el Bloc de notas o al descargarlo suelto en vez de clonar el repositorio.
+>
+> **Compruébelo** en PowerShell, que sí muestra el nombre real:
+>
+> ```
+> Get-ChildItem Dockerfile*
+> ```
+>
+> **Solución recomendada**, renombrar:
+>
+> ```
+> Rename-Item Dockerfile.txt Dockerfile
+> ```
+>
+> **Alternativa**, si prefiere no renombrar, indíquele a Docker qué archivo usar con `-f`:
+>
+> ```
+> docker build -f Dockerfile.txt -t servicio-catalogo:1.0 .
+> ```
+>
+> **Para que no vuelva a pasar**, active la vista de extensiones en el Explorador:
+> pestaña *Vista* → marcar *Extensiones de nombre de archivo*.
+>
+> **La forma de evitarlo del todo** es clonar el repositorio con Git en vez de crear o
+> descargar los archivos a mano: así los cuatro archivos del laboratorio llegan con su
+> nombre correcto.
+
 ### 5.3 · Construya
 
 ```bash
@@ -486,7 +519,7 @@ aplicación** que de la **infraestructura contratada**.
 | Mensaje de error | Causa | Solución |
 |---|---|---|
 | `failed to compute cache key: "/app.py": not found` | Está ejecutando el comando **desde otra carpeta**. `COPY app.py` busca el archivo en la carpeta actual. | `cd docs/unidad-1/semana-01/laboratorio-01` y vuelva a intentarlo. Compruebe con `dir` (Windows) o `ls` que ve `Dockerfile` y `app.py`. |
-| `failed to read dockerfile: open Dockerfile: no such file or directory` | Misma causa: no hay `Dockerfile` en la carpeta actual. | Igual que arriba. |
+| `failed to read dockerfile: open Dockerfile: no such file or directory` | **Dos causas posibles.** (a) No hay `Dockerfile` en la carpeta actual. (b) El archivo se llama `Dockerfile.txt`: Windows oculta las extensiones y el Explorador se lo muestra como `Dockerfile`. | (a) `cd` a la carpeta correcta. (b) `Rename-Item Dockerfile.txt Dockerfile`, o construir con `docker build -f Dockerfile.txt -t servicio-catalogo:1.0 .` |
 | `error during connect: ... The system cannot find the file specified` | Docker Desktop no está corriendo. | Ábralo y espere a que el indicador quede en verde. |
 | `429 Too Many Requests` | Límite de descargas anónimas de Docker Hub. | Espere unos minutos y reintente, o inicie sesión con `docker login`. |
 | `failed to resolve source metadata for docker.io/library/python:3.12-slim` | Sin acceso a Docker Hub: red, proxy corporativo o VPN. | Compruebe la conexión. Tras un proxy corporativo, configúrelo en Docker Desktop → Settings → Resources → Proxies. |
