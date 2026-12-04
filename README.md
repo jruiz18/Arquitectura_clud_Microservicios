@@ -27,17 +27,17 @@ Repositorio de documentación, material de clase y recursos prácticos del módu
 ```
 docs/
 ├── 00-programa/        Plan analítico, cronograma, evaluación, bibliografía
-├── unidad-1/           Fundamentos cloud, microservicios, contenedores y orquestación
-│   ├── semana-01/      Fundamentos cloud y principios de microservicios
-│   ├── semana-02/      Contenedores y virtualización con Docker
-│   └── semana-03/      Orquestación de contenedores con Kubernetes
-├── unidad-2/           Modelos de servicio, despliegue y diseño de arquitecturas cloud
-│   ├── semana-04/      Modelos de servicio IaaS, PaaS y SaaS
-│   └── semana-05/      Modelos de despliegue, arquitecturas de referencia y patrones
-├── unidad-3/           Desarrollo, integración y despliegue de microservicios
-│   ├── semana-06/      Diseño de microservicios con APIs REST y comunicación entre servicios
-│   ├── semana-07/      Implementación y despliegue con Docker y Kubernetes
-│   └── semana-08/      Monitoreo, optimización y gestión responsable de recursos
+├── unidad-1/           Fundamentos, microservicios, contenedores y orquestación
+│   ├── semana-01/      Teoría · Fundamentos de la nube y microservicios
+│   ├── semana-02/      Laboratorio 01 · Contenerización con Docker
+│   ├── semana-03/      Teoría · Orquestación con Kubernetes
+│   └── semana-04/      Laboratorio 02 · Despliegue en un clúster
+├── unidad-2/           Modelos de servicio, despliegue y diseño de arquitecturas
+│   ├── semana-05/      Teoría · Modelos de servicio y despliegue
+│   └── semana-06/      Laboratorio 03 · Arquitecturas de referencia
+├── unidad-3/           Desarrollo, integración y despliegue
+│   ├── semana-07/      Teoría · APIs REST y comunicación entre servicios
+│   └── semana-08/      Laboratorio 04 · Despliegue cloud y monitoreo
 ├── actividades/        Fichas de las 6 actividades calificables
 └── recursos/           Plantillas, glosario y material transversal
 ```
@@ -75,13 +75,13 @@ en la Actividad 6.
 
 ## Estado del material
 
-| Semana | Contenido | Estado |
-|---|---|---|
-| 1 | Fundamentos cloud y principios de arquitectura de microservicios | ✅ Completo |
-| 2 | Contenedores y virtualización de aplicaciones con Docker | 🔜 Pendiente |
-| 3 | Fundamentos de orquestación de contenedores con Kubernetes | 🔜 Pendiente |
-| 4 | Modelos de servicio cloud | 🔜 Pendiente |
-| 5 | Modelos de despliegue, arquitecturas de referencia y patrones | 🔜 Pendiente |
-| 6 | Diseño de microservicios con APIs REST | 🔜 Pendiente |
-| 7 | Implementación y despliegue con Docker y Kubernetes | 🔜 Pendiente |
-| 8 | Monitoreo, optimización y uso responsable de recursos | 🔜 Pendiente |
+| Semana | Modalidad | Contenido | Estado |
+|---|---|---|---|
+| 1 | Teoría | Fundamentos de la nube y principios de microservicios | ✅ Completo |
+| 2 | Laboratorio | Laboratorio 01 · Contenerización con Docker | ✅ Completo |
+| 3 | Teoría | Fundamentos de orquestación con Kubernetes | ✅ Completo |
+| 4 | Laboratorio | Laboratorio 02 · Despliegue y orquestación | ✅ Completo |
+| 5 | Teoría | Modelos de servicio y despliegue | 🔜 Pendiente |
+| 6 | Laboratorio | Laboratorio 03 · Arquitecturas de referencia | 🔜 Pendiente |
+| 7 | Teoría | APIs REST y comunicación entre servicios | 🔜 Pendiente |
+| 8 | Laboratorio | Laboratorio 04 · Despliegue cloud y monitoreo | 🔜 Pendiente |

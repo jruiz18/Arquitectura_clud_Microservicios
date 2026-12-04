@@ -1,21 +1,21 @@
-# Semana 7 — Implementación y despliegue de microservicios con Docker y Kubernetes
+# Semana 7 — Diseño de microservicios con APIs REST y comunicación entre servicios
 
-**Unidad 3 · RAE 3 y 4 · 6 h HTD + 12 h HTI**
+**Unidad 3 · RAE 3 y 4 · Semana de teoría · 6 h HTD + 12 h HTI**
 
-> 🔜 **Material en preparación.** Esta semana aún no está desarrollada.
+> 🔜 **Material en preparación.**
 
 ## Contenidos previstos
 
-- Contenerización de una aplicación multiservicio.
-- Manifiestos de Kubernetes: Deployment, Service, ConfigMap, Secret, Ingress.
-- Estrategias de despliegue y reversión.
-- Gestión de configuración y secretos.
-- Introducción a la integración y entrega continua (CI/CD).
-- Revisión en clase del avance del proyecto base.
+- Principios de diseño de APIs REST: recursos, verbos, códigos de estado, idempotencia.
+- Documentación de contratos con OpenAPI.
+- Versionado de APIs y evolución sin romper a los consumidores.
+- Comunicación síncrona frente a asíncrona. Mensajería y eventos.
+- Gestión de datos: base de datos por servicio y consistencia eventual.
+- Prácticas de integración y entrega continua.
 
 ## Qué se evalúa esta semana
 
-No hay entrega calificable. Se revisa en clase el **avance de la Actividad 6**.
+**Actividad 5 · Cuestionario 3** (individual). Ver [ficha](../../actividades/actividad-5-cuestionario-3.md).
 
 ## Material previsto
 
@@ -23,7 +23,6 @@ No hay entrega calificable. Se revisa en clase el **avance de la Actividad 6**.
 |---|---|---|
 | 01 | Contenido teórico | Pendiente |
 | 02 | Guion de clase | Pendiente |
-| 03 | Laboratorio | Pendiente |
 | 04 | Recursos y lecturas | Pendiente |
 
 ## Referencias

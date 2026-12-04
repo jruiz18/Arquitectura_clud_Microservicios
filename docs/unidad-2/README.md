@@ -3,7 +3,7 @@
 **RAE 2.** Evaluar los modelos de servicio y despliegue en la nube (IaaS, PaaS, SaaS) y su
 impacto en el diseño de arquitecturas basadas en microservicios.
 
-**Duración:** semanas 4 y 5 · 12 h HTD · 24 h HTI
+**Duración:** semanas 5 y 6 · 12 h HTD · 24 h HTI
 
 ## Contenidos previstos (PAC)
 
@@ -15,17 +15,17 @@ impacto en el diseño de arquitecturas basadas en microservicios.
 
 ## Semanas
 
-| Semana | Tema | Material |
-|---|---|---|
-| 4 | Modelos de servicio cloud: IaaS, PaaS y SaaS | [Ir →](semana-04/README.md) |
-| 5 | Modelos de despliegue, arquitecturas de referencia, patrones y criterios de selección | [Ir →](semana-05/README.md) |
+| Semana | Modalidad | Tema | Material |
+|---|---|---|---|
+| 5 | Teoría | Modelos de servicio IaaS, PaaS y SaaS, y modelos de despliegue | [Ir →](semana-05/README.md) |
+| 6 | Laboratorio | Arquitecturas de referencia, patrones y criterios de selección | [Ir →](semana-06/README.md) |
 
 ## Actividades evaluadas
 
 | Actividad | Modalidad | Semana | Ficha |
 |---|---|---|---|
-| 3 · Cuestionario 2 | Individual | 4 | [Ver](../actividades/actividad-3-cuestionario-2.md) |
-| 4 · Tarea 2 (ABP Paso 2) | Colaborativa 2–3 | 5 | [Ver](../actividades/actividad-4-tarea-2.md) |
+| 3 · Cuestionario 2 | Individual | 5 | [Ver](../actividades/actividad-3-cuestionario-2.md) |
+| 4 · Tarea 2 (ABP Paso 2) | Colaborativa 2–3 | 6 | [Ver](../actividades/actividad-4-tarea-2.md) |
 
 ## Bibliografía
 

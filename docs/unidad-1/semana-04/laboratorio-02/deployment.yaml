@@ -1,0 +1,71 @@
+# Laboratorio 02 — Despliegue del servicio de catálogo en Kubernetes
+# Arquitecturas cloud y microservicios · IBERO
+#
+# Un Deployment declara el ESTADO DESEADO: "quiero 3 copias de esta imagen".
+# Kubernetes compara continuamente el estado real con este y corrige la diferencia.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogo
+  labels:
+    app: catalogo
+spec:
+  # El número de copias que quiero. No "crea 3": MANTÉN 3.
+  replicas: 3
+
+  # Cómo sabe el Deployment qué pods le pertenecen.
+  selector:
+    matchLabels:
+      app: catalogo
+
+  template:
+    metadata:
+      labels:
+        app: catalogo
+    spec:
+      containers:
+        - name: catalogo
+          image: servicio-catalogo:1.0
+
+          # No descargar del registro: usamos la imagen que ya está en el nodo.
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: 8000
+
+          env:
+            # El puerto, igual que en el Laboratorio 01.
+            - name: PUERTO
+              value: "8000"
+
+            # La identidad de la instancia es el nombre del propio pod.
+            # Así cada copia se identifica sola y podremos ver cuál respondió.
+            - name: INSTANCIA
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+
+          # Sondas: cómo sabe Kubernetes si el contenedor está sano.
+          readinessProbe:          # ¿puede recibir tráfico ya?
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+
+          livenessProbe:           # ¿sigue vivo? si falla, lo reinicia
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          # Límites de consumo. Sin esto, un pod puede ahogar al nodo.
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"

@@ -11,33 +11,37 @@ independiente (HTI)** en 8 semanas: **6 h HTD + 12 h HTI por semana**.
 
 ```mermaid
 flowchart TB
-    subgraph U1["Unidad 1 · RAE 1 · Semanas 1-3"]
+    subgraph U1["Unidad 1 · RAE 1 · Semanas 1-4"]
         direction LR
-        S1["S1<br/>Fundamentos cloud<br/>+ microservicios"] --> S2["S2<br/>Contenedores<br/>con Docker"] --> S3["S3<br/>Orquestación con<br/>Kubernetes"]
+        S1["S1 · teoría<br/>Fundamentos cloud<br/>+ microservicios"] --> S2["S2 · laboratorio<br/>Contenerización<br/>con Docker"] --> S3["S3 · teoría<br/>Orquestación<br/>con Kubernetes"]
     end
-    subgraph U2["Unidad 2 · RAE 2 · Semanas 4-5"]
+    subgraph U2["Unidad 2 · RAE 2 · Semanas 5-6"]
         direction LR
-        S4["S4<br/>Modelos de<br/>servicio"] --> S5["S5<br/>Despliegue<br/>y patrones"]
+        S4["S4 · laboratorio<br/>Despliegue en<br/>Kubernetes"] --> S5["S5 · teoría<br/>Modelos de servicio<br/>y despliegue"]
     end
-    subgraph U3["Unidad 3 · RAE 3 y 4 · Semanas 6-8"]
+    subgraph U3["Unidad 3 · RAE 3 y 4 · Semanas 7-8"]
         direction LR
-        S6["S6<br/>APIs REST y<br/>comunicacion"] --> S7["S7<br/>Implementacion<br/>y despliegue"] --> S8["S8<br/>Monitoreo y<br/>optimizacion"]
+        S6["S6 · laboratorio<br/>Arquitecturas de<br/>referencia"] --> S7["S7 · teoría<br/>APIs REST y<br/>comunicacion"] --> S8["S8 · laboratorio<br/>Despliegue cloud<br/>y monitoreo"]
     end
     U1 --> U2 --> U3
 ```
 
 ## Detalle semanal
 
-| Sem. | Fecha | Unidad | Tema | HTD | Actividad que cierra |
+| Sem. | Fecha | Unidad | Modalidad | Tema | Actividad que cierra |
 |---|---|---|---|---|---|
-| **1** | _____ | 1 | Fundamentos de la computación en la nube **y** principios de arquitectura de microservicios y aplicaciones distribuidas | 6 h | Evaluación diagnóstica (no calificable) |
-| **2** | _____ | 1 | Contenedores y virtualización de aplicaciones con Docker | 6 h | **Actividad 1** · Cuestionario 1 (individual) |
-| **3** | _____ | 1 | Fundamentos de orquestación de contenedores con Kubernetes | 6 h | **Actividad 2** · Tarea 1 — ABP Paso 1 (colaborativa) |
-| **4** | _____ | 2 | Modelos de servicio cloud: IaaS, PaaS y SaaS | 6 h | **Actividad 3** · Cuestionario 2 (individual) |
-| **5** | _____ | 2 | Modelos de despliegue, arquitecturas de referencia, patrones y criterios de selección | 6 h | **Actividad 4** · Tarea 2 — ABP Paso 2 (colaborativa) |
-| **6** | _____ | 3 | Diseño de microservicios con APIs REST y comunicación entre servicios | 6 h | **Actividad 5** · Cuestionario 3 (individual) |
-| **7** | _____ | 3 | Implementación y despliegue de microservicios con Docker y Kubernetes | 6 h | Avance de la Actividad 6 (revisión en clase) |
-| **8** | _____ | 3 | Monitoreo, optimización y gestión responsable de recursos cloud | 6 h | **Actividad 6** · Tarea 3 — ABP Pasos 3 y 4 + autoevaluación |
+| **1** | _____ | 1 | Teoría | Fundamentos de la computación en la nube y principios de arquitectura de microservicios | Evaluación diagnóstica (no calificable) |
+| **2** | _____ | 1 | **Laboratorio** | **Laboratorio 01** · Contenerización con Docker y estado bajo réplica | **Actividad 1** · Cuestionario 1 (individual) |
+| **3** | _____ | 1 | Teoría | Fundamentos de orquestación de contenedores con Kubernetes | — |
+| **4** | _____ | 1 | **Laboratorio** | **Laboratorio 02** · Despliegue y orquestación en Kubernetes | **Actividad 2** · Tarea 1 — ABP Paso 1 (colaborativa) |
+| **5** | _____ | 2 | Teoría | Modelos de servicio IaaS, PaaS y SaaS, y modelos de despliegue | **Actividad 3** · Cuestionario 2 (individual) |
+| **6** | _____ | 2 | **Laboratorio** | **Laboratorio 03** · Arquitecturas de referencia y criterios de selección | **Actividad 4** · Tarea 2 — ABP Paso 2 (colaborativa) |
+| **7** | _____ | 3 | Teoría | Diseño de microservicios con APIs REST, comunicación e integración | **Actividad 5** · Cuestionario 3 (individual) |
+| **8** | _____ | 3 | **Laboratorio** | **Laboratorio 04** · Despliegue cloud, monitoreo y uso responsable de recursos | **Actividad 6** · Tarea 3 — ABP Pasos 3 y 4 + autoevaluación |
+
+> **Ritmo del curso.** Las semanas impares desarrollan la teoría y las pares la llevan al
+> laboratorio. Cada laboratorio retoma el artefacto de la semana anterior, de modo que el
+> servicio que se contenedoriza en la Semana 2 es el mismo que se orquesta en la Semana 4.
 
 ## Distribución del trabajo independiente (HTI)
 

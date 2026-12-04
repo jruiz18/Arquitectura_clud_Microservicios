@@ -6,7 +6,7 @@ recursos de infraestructura en entornos empresariales.
 **RAE 4.** Desarrollar aplicaciones distribuidas en plataformas cloud aplicando buenas
 prácticas de integración y despliegue.
 
-**Duración:** semanas 6 a 8 · 18 h HTD · 36 h HTI
+**Duración:** semanas 7 y 8 · 12 h HTD · 24 h HTI
 
 ## Contenidos previstos (PAC)
 
@@ -18,17 +18,16 @@ prácticas de integración y despliegue.
 
 ## Semanas
 
-| Semana | Tema | Material |
-|---|---|---|
-| 6 | Diseño de microservicios con APIs REST y comunicación entre servicios | [Ir →](semana-06/README.md) |
-| 7 | Implementación y despliegue de microservicios con Docker y Kubernetes | [Ir →](semana-07/README.md) |
-| 8 | Monitoreo, optimización y gestión responsable de recursos cloud | [Ir →](semana-08/README.md) |
+| Semana | Modalidad | Tema | Material |
+|---|---|---|---|
+| 7 | Teoría | Diseño de microservicios con APIs REST y comunicación entre servicios | [Ir →](semana-07/README.md) |
+| 8 | Laboratorio | Despliegue cloud, monitoreo y uso responsable de recursos | [Ir →](semana-08/README.md) |
 
 ## Actividades evaluadas
 
 | Actividad | Modalidad | Semana | Ficha |
 |---|---|---|---|
-| 5 · Cuestionario 3 | Individual | 6 | [Ver](../actividades/actividad-5-cuestionario-3.md) |
+| 5 · Cuestionario 3 | Individual | 7 | [Ver](../actividades/actividad-5-cuestionario-3.md) |
 | 6 · Tarea 3 (ABP Pasos 3 y 4) | Colaborativa 2–3 | 8 | [Ver](../actividades/actividad-6-tarea-3.md) |
 
 ## Proyecto base
