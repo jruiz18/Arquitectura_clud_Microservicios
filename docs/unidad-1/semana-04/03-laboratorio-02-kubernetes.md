@@ -42,56 +42,54 @@ Están en [`laboratorio-02/`](laboratorio-02/):
 ## Antes de empezar: dónde está cada cosa
 
 Este laboratorio ejecuta comandos **desde una carpeta concreta**. Si los ejecuta desde otra,
-fallarán aunque los archivos existan. Dedique dos minutos a esto.
+fallarán aunque los archivos existan.
 
-### Si todavía no descargó el repositorio
+### La carpeta de trabajo es la que contiene los dos manifiestos
 
-Elija dónde quiere que quede y sitúese ahí **antes** de clonar. El comando crea una carpeta
-nueva en el lugar donde usted esté parado.
+No importa dónde haya dejado el material: la carpeta de trabajo de este laboratorio es
+**aquella en la que están `deployment.yaml` y `service.yaml`**. Identifíquela por su
+contenido, no por una ruta memorizada.
 
-En Windows, por ejemplo en su carpeta de documentos:
+Según cómo haya obtenido el material, estará en uno de estos dos sitios:
+
+**Si clonó el repositorio completo:**
+
+```
+...\Arquitectura_clud_Microservicios\docs\unidad-1\semana-04\laboratorio-02
+```
+
+**Si solo copió la carpeta `docs` a su equipo:**
+
+```
+C:\Users\<su-usuario>\docs\unidad-1\semana-04\laboratorio-02
+```
+
+### Si no sabe dónde quedó, pregúnteselo al sistema
+
+En Windows (PowerShell):
 
 ```bash
-cd $HOME\Documents
+Get-ChildItem -Path $HOME -Recurse -Filter deployment.yaml | Select-Object FullName
 ```
 
 En Linux o macOS:
 
 ```bash
-cd ~/Documentos
+find ~ -name deployment.yaml
 ```
 
-Y ahora sí:
+El resultado es la ruta completa del archivo. Quite el nombre del archivo y lo que queda es
+su carpeta de trabajo.
+
+### Sitúese ahí y compruebe
+
+Pegue **su** ruta, la que acaba de obtener:
 
 ```bash
-git clone https://github.com/jruiz18/Arquitectura_clud_Microservicios.git
+cd C:\Users\<su-usuario>\docs\unidad-1\semana-04\laboratorio-02
 ```
 
-### La carpeta que acaba de aparecer
-
-```
-Arquitectura_clud_Microservicios/     ← la raíz del repositorio
-└── docs/
-    └── unidad-1/
-        ├── semana-01/
-        │   └── laboratorio-01/       ← Dockerfile, app.py  (Laboratorio 01)
-        └── semana-04/
-            └── laboratorio-02/       ← deployment.yaml, service.yaml  (AQUÍ)
-```
-
-### La carpeta de trabajo de este laboratorio
-
-**Todos** los comandos de los pasos 2 a 6 se ejecutan desde `laboratorio-02`. Sitúese ahí
-una vez y quédese:
-
-```bash
-cd Arquitectura_clud_Microservicios/docs/unidad-1/semana-04/laboratorio-02
-```
-
-> En Windows la ruta se escribe con barras invertidas, pero PowerShell acepta las dos:
-> `cd Arquitectura_clud_Microservicios\docs\unidad-1\semana-04\laboratorio-02`
-
-Compruebe que llegó. Debe ver `deployment.yaml` y `service.yaml`:
+No siga sin ver los dos archivos en la lista:
 
 ```bash
 dir
@@ -100,6 +98,10 @@ dir
 ```bash
 ls
 ```
+
+> **Atajo.** Los scripts `desplegar.ps1` y `desplegar.sh` de esta misma carpeta se sitúan
+> solos donde deben, así que puede invocarlos desde cualquier sitio. El resto de los
+> comandos del laboratorio, no.
 
 ### Dónde NO hay archivos que buscar
 
@@ -213,7 +215,7 @@ Declararlos es parte de la gestión responsable de recursos que evalúa el RAE 3
 actual: si no está ahí, verá `error: the path "deployment.yaml" does not exist`.
 
 ```bash
-cd Arquitectura_clud_Microservicios/docs/unidad-1/semana-04/laboratorio-02
+cd C:\Users\<su-usuario>\docs\unidad-1\semana-04\laboratorio-02
 ```
 
 ```bash
