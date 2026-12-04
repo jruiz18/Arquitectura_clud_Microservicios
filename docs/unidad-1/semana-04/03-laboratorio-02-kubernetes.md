@@ -289,66 +289,120 @@ teoría.
 
 ## Paso 5 — El contador, otra vez
 
-Ahora las peticiones pasan por un repartidor real. En el Laboratorio 01 dirigíamos cada
-petición a mano, a tres puertos distintos; aquí hay **una sola dirección**.
+Ahora las peticiones deben pasar por un repartidor real. En el Laboratorio 01 dirigíamos
+cada petición a mano, a tres puertos distintos; aquí hay **una sola dirección**.
 
-### 5.1 · Hacen falta dos terminales
+### 5.1 · La trampa: `port-forward` no reparte
 
-Este paso es el único del laboratorio que necesita **dos terminales abiertas a la vez**.
-Conviene tenerlo claro antes de empezar:
-
-| Terminal | Qué corre | Se queda ocupada |
-|---|---|---|
-| **A** | `kubectl port-forward` | **Sí.** No devuelve el control: debe quedar abierta |
-| **B** | Los `curl` de consulta | No |
-
-**En la terminal A**, desde `laboratorio-02`:
+Parece natural usar esto, y es un error:
 
 ```bash
 kubectl port-forward service/catalogo 8000:8000
 ```
 
-Verá `Forwarding from 127.0.0.1:8000 -> 8000` y el cursor se queda quieto. **Es correcto:
-no está colgado.** Déjela así y no la cierre hasta el final del paso.
+**`kubectl port-forward` elige un pod y abre un túnel directo hasta él.** Aunque usted
+escriba `service/catalogo`, el comando solo usa el Service para *averiguar* qué pods hay,
+elige uno y le manda todo. **No pasa por el repartidor del clúster.** El resultado es que
+todas las peticiones las atiende el mismo pod y el experimento no muestra nada.
 
-### 5.2 · Consultar desde la terminal B
-
-Abra una terminal nueva. Aquí la carpeta da igual, porque `curl` no lee archivos. Consulte
-varias veces seguidas:
+Compruébelo usted mismo. El Service conoce tres destinos:
 
 ```bash
-curl http://localhost:8000/health
+kubectl get endpoints catalogo
+```
+
+Verá tres direcciones IP. El `port-forward` usa una sola de ellas.
+
+> **Esto no es un defecto, es su propósito.** `port-forward` existe para depurar *un* pod,
+> no para probar el reparto. Es la herramienta correcta para otra cosa.
+
+### 5.2 · La forma correcta: entrar por el NodePort
+
+El manifiesto declara un `Service` de tipo `NodePort` en el puerto **30080**. Ese camino sí
+atraviesa el repartidor del clúster.
+
+**Con Kubernetes de Docker Desktop**, la dirección es directa:
+
+```bash
+curl http://localhost:30080/health
+```
+
+**Con minikube**, pida la dirección y úsela en lugar de `localhost:30080`:
+
+```bash
+minikube service catalogo --url
+```
+
+> Ese comando imprime algo como `http://192.168.49.2:30080`. Copie esa dirección y
+> sustitúyala en todos los `curl` que siguen. **En algunas instalaciones de minikube el
+> comando abre un túnel y ocupa la terminal**: si eso pasa, déjelo corriendo y use una
+> segunda terminal para los `curl`, igual que con `port-forward`.
+
+### 5.3 · Compruebe que ahora sí reparte
+
+Lance la misma consulta varias veces seguidas y mire el campo `instancia`:
+
+```bash
+curl http://localhost:30080/health
 ```
 
 ```bash
-curl http://localhost:8000/health
+curl http://localhost:30080/health
 ```
 
 ```bash
-curl http://localhost:8000/health
-```
-
-Observe el campo `instancia`: cambia. Cada petición la atiende un pod distinto, y usted no
-eligió cuál.
-
-Ahora repita el experimento del Laboratorio 01, enviando tres incrementos:
-
-```bash
-curl -X POST http://localhost:8000/api/visitas
+curl http://localhost:30080/health
 ```
 
 ```bash
-curl -X POST http://localhost:8000/api/visitas
+curl http://localhost:30080/health
 ```
 
 ```bash
-curl -X POST http://localhost:8000/api/visitas
+curl http://localhost:30080/health
+```
+
+```bash
+curl http://localhost:30080/health
+```
+
+**Debe ver nombres distintos.** Si repitiera, no se alarme en seguida: el reparto es
+aleatorio, así que con tres pods hay una posibilidad entre nueve de que dos seguidas caigan
+en el mismo. Por eso se lanzan seis y no dos.
+
+> **Por qué cada `curl` cae en un pod distinto.** El reparto del clúster se decide **por
+> conexión**, no por petición. Cada `curl` abre una conexión nueva, así que cada uno puede
+> ir a un pod distinto. Un navegador o un cliente que reutilice la conexión se quedaría
+> pegado a un solo pod, y es un detalle que sorprende en producción.
+
+### 5.4 · El experimento
+
+Ahora sí, repita lo del Laboratorio 01. Tres incrementos:
+
+```bash
+curl -X POST http://localhost:30080/api/visitas
+```
+
+```bash
+curl -X POST http://localhost:30080/api/visitas
+```
+
+```bash
+curl -X POST http://localhost:30080/api/visitas
 ```
 
 Y consulte el total varias veces:
 
 ```bash
-curl http://localhost:8000/api/visitas
+curl http://localhost:30080/api/visitas
+```
+
+```bash
+curl http://localhost:30080/api/visitas
+```
+
+```bash
+curl http://localhost:30080/api/visitas
 ```
 
 **El número que recibe cambia según el pod que responda.** El mismo defecto del Laboratorio
@@ -359,11 +413,9 @@ curl http://localhost:8000/api/visitas
 > estado conversacional en memoria sigue roto en un clúster, y lo está de forma más difícil
 > de diagnosticar, porque ahora el reparto es invisible.
 
----
-
 ## Paso 6 — Limpieza
 
-Primero cierre el `port-forward` de la **terminal A** con `Ctrl+C`. Después, desde
+Si dejó corriendo un túnel de `minikube service`, ciérrelo con `Ctrl+C`. Después, desde
 `laboratorio-02`:
 
 ```bash
@@ -392,13 +444,16 @@ Docker y Kubernetes y explicar cómo se complementan.
 3. Compare `docker run` con `kubectl apply`: ¿cuál es imperativo y cuál declarativo, y qué
    consecuencia práctica tiene la diferencia cuando una máquina del clúster se apaga?
 
-4. En el paso 5, el contador devuelve valores distintos según la petición. Esto ya ocurría
+4. `kubectl port-forward` hacia un Service siempre devolvía el mismo pod. Explique por qué,
+   y qué diferencia hay entre **un túnel a un pod** y **el tráfico que atraviesa el Service**.
+
+5. En el paso 5, el contador devuelve valores distintos según la petición. Esto ya ocurría
    en el Laboratorio 01. **¿Qué cambió y qué no cambió** al pasar a Kubernetes?
 
-5. Proponga dos formas concretas de arreglar el contador para que las tres réplicas
+6. Proponga dos formas concretas de arreglar el contador para que las tres réplicas
    informen el mismo total. Indique qué introduce cada una en la arquitectura.
 
-6. `requests` y `limits` están declarados en el manifiesto. ¿Qué pasaría si se omitieran, y
+7. `requests` y `limits` están declarados en el manifiesto. ¿Qué pasaría si se omitieran, y
    qué relación tiene eso con el uso responsable de recursos que evalúa el RAE 3?
 
 **Conclusión (un párrafo).** A partir de los dos laboratorios, argumente qué aporta Docker,
@@ -413,12 +468,14 @@ aplicación.
 |---|---|---|
 | `error: the path "deployment.yaml" does not exist` | No está en `laboratorio-02`. Los nombres del comando son relativos a la carpeta actual. | `cd` a la carpeta y compruebe con `dir` o `ls` que ve los dos `.yaml`. |
 | No encuentra los `.yaml` por ninguna parte | No clonó el repositorio, o lo clonó en otro sitio. | Windows: `Get-ChildItem -Recurse -Filter deployment.yaml \| Select-Object FullName`. Linux o macOS: `find ~ -name deployment.yaml`. |
-| El `port-forward` «se queda colgado» | No está colgado: es su comportamiento normal, ocupa la terminal mientras el túnel vive. | Déjelo corriendo y abra una **segunda terminal** para los `curl`. |
+| **Siempre responde el mismo pod** | Está usando `kubectl port-forward`, que abre un túnel a **un solo pod** y no pasa por el repartidor del clúster. | Entre por el NodePort: `curl http://localhost:30080/health`. Con minikube, la dirección la da `minikube service catalogo --url`. |
+| El `port-forward` «se queda colgado» | No está colgado: ocupa la terminal mientras el túnel vive. | Para depurar un pod concreto está bien. Para el paso 5, no sirve: use el NodePort. |
+| `connection refused` en el puerto 30080 | El clúster no publica el NodePort en `localhost`, cosa que ocurre con minikube. | `minikube service catalogo --url` y use la dirección que imprima. |
 | `ErrImagePull` / `ImagePullBackOff` | El clúster no tiene la imagen: busca en Docker Hub, donde no existe. | Paso 1: `minikube image load servicio-catalogo:1.0`. Compruebe que el manifiesto lleva `imagePullPolicy: IfNotPresent`. |
 | Los pods quedan en `Pending` | El nodo no tiene recursos para las `requests` declaradas. | `kubectl describe pod <nombre>` y leer *Events*. Baje las `requests` o dé más memoria al clúster. |
 | `CrashLoopBackOff` | El contenedor arranca y muere. | `kubectl logs <nombre>` para ver el error de la aplicación. |
 | `0/1 Running` que nunca llega a `1/1` | La `readinessProbe` falla: el servicio no responde en `/health`. | `kubectl describe pod <nombre>`; compruebe que el puerto del manifiesto coincide con el de la aplicación. |
-| `connection refused` en el `port-forward` | El `port-forward` se cerró o el Service no tiene endpoints. | Déjelo corriendo en su terminal. Compruebe con `kubectl get endpoints catalogo` que lista las IP de los pods. |
+| `connection refused` al consultar | El Service no tiene endpoints: ningún pod está en estado `Ready`. | `kubectl get endpoints catalogo` debe listar las IP de los pods. Si sale vacío, revise las sondas con `kubectl describe pod`. |
 | `The connection to the server ... was refused` | El clúster no está arrancado. | `minikube start`, o habilitar Kubernetes en Docker Desktop. |
 
 ## Comandos de referencia

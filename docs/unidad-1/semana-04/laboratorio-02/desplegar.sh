@@ -48,7 +48,12 @@ kubectl wait --for=condition=available --timeout=120s deployment/catalogo || tru
 echo
 kubectl get pods -l app=catalogo
 echo
-echo "Listo. Para acceder al servicio:"
-echo "  kubectl port-forward service/catalogo 8000:8000"
-echo "y en otra terminal:"
-echo "  curl http://localhost:8000/health"
+echo "Listo. Para acceder al servicio a traves del repartidor del cluster:"
+if command -v minikube >/dev/null 2>&1 && minikube status >/dev/null 2>&1; then
+  echo "  curl \$(minikube service catalogo --url)/health"
+else
+  echo "  curl http://localhost:30080/health"
+fi
+echo
+echo "No use kubectl port-forward para el paso 5: abre un tunel a UN solo pod"
+echo "y no pasa por el repartidor, asi que siempre respondera el mismo." 

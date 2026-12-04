@@ -35,12 +35,17 @@ kubectl get pods -l app=catalogo
 ```
 
 ```bash
-kubectl port-forward service/catalogo 8000:8000
+curl http://localhost:30080/health
 ```
 
 ```bash
 kubectl delete -f deployment.yaml -f service.yaml
 ```
+
+> ⚠️ **No use `kubectl port-forward` para el paso 5.** Abre un túnel a **un solo pod** y no
+> pasa por el repartidor del clúster: siempre respondería el mismo y el experimento no
+> mostraría nada. Entre por el NodePort 30080; con minikube, por la dirección que dé
+> `minikube service catalogo --url`.
 
 ## Qué demuestra
 
@@ -48,5 +53,5 @@ kubectl delete -f deployment.yaml -f service.yaml
 |---|---|
 | Borrar un pod | Reaparece otro con nombre distinto: el **bucle de estado deseado** |
 | `kubectl scale` | Elasticidad en ambos sentidos con un solo comando |
-| Consultar `/health` varias veces | El campo `instancia` cambia: el Service **reparte** |
+| Consultar `/health` varias veces por el NodePort | El campo `instancia` cambia: el Service **reparte** |
 | Consultar `/api/visitas` | El contador **sigue fragmentado**: Kubernetes no arregla el diseño |
