@@ -316,27 +316,67 @@ Verá tres direcciones IP. El `port-forward` usa una sola de ellas.
 > **Esto no es un defecto, es su propósito.** `port-forward` existe para depurar *un* pod,
 > no para probar el reparto. Es la herramienta correcta para otra cosa.
 
-### 5.2 · La forma correcta: entrar por el NodePort
+### 5.2 · Averigüe primero qué clúster tiene
 
-El manifiesto declara un `Service` de tipo `NodePort` en el puerto **30080**. Ese camino sí
-atraviesa el repartidor del clúster.
-
-**Con Kubernetes de Docker Desktop**, la dirección es directa:
+La forma de llegar al Service **depende del clúster**, y confundirse aquí es la causa más
+frecuente de «no es posible conectar con el servidor remoto».
 
 ```bash
-curl http://localhost:30080/health
+kubectl config current-context
 ```
 
-**Con minikube**, pida la dirección y úsela en lugar de `localhost:30080`:
+| Si responde… | Cómo se llega al Service |
+|---|---|
+| `docker-desktop` | El NodePort se publica en `localhost`. Use **`http://localhost:30080`** |
+| `minikube` | El NodePort **no** está en `localhost`: vive dentro del contenedor de minikube. Pida la dirección con `minikube service catalogo --url` |
+| `kind-...` u otro | Como minikube: no asuma `localhost`. Use el método universal de 5.2.b |
+
+> **Cómo reconocer minikube sin mirar el contexto:** si las IP de
+> `kubectl get endpoints catalogo` empiezan por **`10.244.`**, es minikube o kind. Docker
+> Desktop usa el rango `10.1.`.
+
+#### 5.2.a · Con minikube
 
 ```bash
 minikube service catalogo --url
 ```
 
-> Ese comando imprime algo como `http://192.168.49.2:30080`. Copie esa dirección y
-> sustitúyala en todos los `curl` que siguen. **En algunas instalaciones de minikube el
-> comando abre un túnel y ocupa la terminal**: si eso pasa, déjelo corriendo y use una
-> segunda terminal para los `curl`, igual que con `port-forward`.
+Imprime una dirección como `http://127.0.0.1:51234`. **Cópiela y úsela en lugar de
+`http://localhost:30080` en todos los comandos que siguen.**
+
+> En Windows, con el driver de Docker, este comando **abre un túnel y ocupa la terminal**.
+> Déjelo corriendo y abra una segunda terminal para los `curl`.
+
+#### 5.2.b · Método universal: consultar desde dentro del clúster
+
+Funciona en cualquier clúster, sin túneles ni puertos publicados. Lanza un contenedor
+temporal dentro del propio clúster y consulta el Service por su nombre:
+
+```bash
+kubectl run probador --rm -it --image=curlimages/curl --restart=Never -- sh
+```
+
+Cuando aparezca el símbolo del sistema del contenedor, lance seis consultas seguidas:
+
+```bash
+for i in 1 2 3 4 5 6; do curl -s http://catalogo:8000/health; echo; done
+```
+
+Salga con `exit`; el contenedor se borra solo.
+
+> **Por qué este método es el más limpio:** el tráfico nace dentro del clúster y va al
+> Service por su nombre DNS, así que atraviesa el repartidor sin intermediarios. Es además
+> la forma en que se hablan los microservicios entre sí, que es lo que estudiaremos en la
+> Unidad 3.
+
+### 5.2.c · En Windows, `curl` no es curl
+
+En PowerShell, `curl` es un alias de `Invoke-WebRequest`, que **no acepta las mismas
+opciones** y falla con `-X POST`. Escriba siempre **`curl.exe`**:
+
+```bash
+curl.exe http://localhost:30080/health
+```
 
 ### 5.3 · Compruebe que ahora sí reparte
 
@@ -470,7 +510,8 @@ aplicación.
 | No encuentra los `.yaml` por ninguna parte | No clonó el repositorio, o lo clonó en otro sitio. | Windows: `Get-ChildItem -Recurse -Filter deployment.yaml \| Select-Object FullName`. Linux o macOS: `find ~ -name deployment.yaml`. |
 | **Siempre responde el mismo pod** | Está usando `kubectl port-forward`, que abre un túnel a **un solo pod** y no pasa por el repartidor del clúster. | Entre por el NodePort: `curl http://localhost:30080/health`. Con minikube, la dirección la da `minikube service catalogo --url`. |
 | El `port-forward` «se queda colgado» | No está colgado: ocupa la terminal mientras el túnel vive. | Para depurar un pod concreto está bien. Para el paso 5, no sirve: use el NodePort. |
-| `connection refused` en el puerto 30080 | El clúster no publica el NodePort en `localhost`, cosa que ocurre con minikube. | `minikube service catalogo --url` y use la dirección que imprima. |
+| `No es posible conectar con el servidor remoto` o `connection refused` en el 30080 | El clúster **no publica el NodePort en `localhost`**. Le pasa a minikube y a kind. Compruébelo: si los endpoints empiezan por `10.244.`, es su caso. | `minikube service catalogo --url` y use esa dirección, o el método universal del paso 5.2.b. |
+| `curl : No es posible conectar...` con `InvokeWebRequestCommand` en el error | Está usando el alias `curl` de PowerShell, que es `Invoke-WebRequest`. | Escriba `curl.exe`. Con `-X POST` el alias falla siempre. |
 | `ErrImagePull` / `ImagePullBackOff` | El clúster no tiene la imagen: busca en Docker Hub, donde no existe. | Paso 1: `minikube image load servicio-catalogo:1.0`. Compruebe que el manifiesto lleva `imagePullPolicy: IfNotPresent`. |
 | Los pods quedan en `Pending` | El nodo no tiene recursos para las `requests` declaradas. | `kubectl describe pod <nombre>` y leer *Events*. Baje las `requests` o dé más memoria al clúster. |
 | `CrashLoopBackOff` | El contenedor arranca y muere. | `kubectl logs <nombre>` para ver el error de la aplicación. |
