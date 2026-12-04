@@ -471,6 +471,27 @@ for i in 1 2 3 4 5 6; do curl -s http://catalogo:8000/api/visitas; echo; done
 **El número que recibe cambia según el pod que responda.** El mismo defecto del Laboratorio
 01, ahora a través de un balanceador de verdad y sin que usted haya hecho nada a mano.
 
+### Qué debería ver, con una salida real
+
+```
+{ "instancia": "catalogo-6fd4f58645-rwzjb", "visitas": 1  }
+{ "instancia": "catalogo-6fd4f58645-wg6w6", "visitas": 13 }
+{ "instancia": "catalogo-6fd4f58645-wg6w6", "visitas": 14 }
+```
+
+Tres observaciones sobre esta salida, que es de una ejecución real del laboratorio:
+
+1. **Responden nombres distintos.** El reparto funciona: usted no eligió cuál.
+2. **Ninguna copia informa «3».** Se enviaron tres visitas y los contadores dicen 1 y 14.
+   El total existe en el sistema, pero no está en ningún sitio donde se pueda consultar.
+3. **Los números están muy desparejos.** Una copia va por 14 y otra por 1. Eso delata que
+   el tráfico anterior se concentró en una sola —normalmente, pruebas hechas antes con
+   `port-forward`—. Es la huella del problema del paso 5.1, visible en los datos.
+
+> Si en seis consultas solo ve dos nombres distintos y esperaba tres, compruebe que las
+> tres réplicas estén listas: `kubectl get pods -l app=catalogo`. Una que no llegue a
+> `1/1` no recibe tráfico.
+
 > **La conclusión de las dos semanas juntas:** Kubernetes resuelve la disponibilidad, el
 > reparto y el escalado. **No resuelve el diseño de la aplicación.** Un servicio que guarda
 > estado conversacional en memoria sigue roto en un clúster, y lo está de forma más difícil
