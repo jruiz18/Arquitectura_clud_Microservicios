@@ -31,8 +31,10 @@ Al terminar el laboratorio usted habrá:
 archivos del laboratorio llegan con su nombre exacto. Crear un `Dockerfile` con el Bloc de
 notas produce `Dockerfile.txt`, y Docker no lo reconoce.
 
-**El comando crea una carpeta nueva donde usted esté parado.** Así que primero elija el
-sitio. En Windows, por ejemplo en Documentos:
+### Opción recomendada: clonar
+
+El comando crea una carpeta nueva **donde usted esté parado**, así que elija el sitio
+primero. En Windows, por ejemplo en Documentos:
 
 ```bash
 cd $HOME\Documents
@@ -50,32 +52,51 @@ Y ahora sí:
 git clone https://github.com/jruiz18/Arquitectura_clud_Microservicios.git
 ```
 
-### Qué apareció y dónde está lo que necesita
+> **Por qué clonar y no copiar los archivos a mano:** los nombres llegan exactos —nada de
+> `Dockerfile.txt`— y después basta un `git pull` para recibir las correcciones del curso.
+
+### La carpeta de trabajo es la que contiene el Dockerfile
+
+No importa cómo haya obtenido el material: la carpeta de trabajo de este laboratorio es
+**aquella en la que están `Dockerfile` y `app.py`**. Identifíquela por su contenido.
+
+**Si clonó el repositorio:**
 
 ```
-Arquitectura_clud_Microservicios/     ← la raíz del repositorio
-└── docs/
-    └── unidad-1/
-        └── semana-01/
-            └── laboratorio-01/       ← AQUÍ trabajamos
-                ├── Dockerfile
-                ├── app.py
-                ├── compose.yaml
-                ├── construir.ps1
-                └── construir.sh
+...\Arquitectura_clud_Microservicios\docs\unidad-1\semana-01\laboratorio-01
 ```
 
-**Todos los comandos de los pasos 4 a 6 se ejecutan desde `laboratorio-01`.** Sitúese ahí
-una vez y quédese:
+**Si solo copió la carpeta `docs` a su equipo:**
+
+```
+C:\Users\<su-usuario>\docs\unidad-1\semana-01\laboratorio-01
+```
+
+### Si no sabe dónde quedó
+
+En Windows (PowerShell):
 
 ```bash
-cd Arquitectura_clud_Microservicios/docs/unidad-1/semana-01/laboratorio-01
+Get-ChildItem -Path $HOME -Recurse -Filter Dockerfile | Select-Object FullName
 ```
 
-> En Windows la ruta lleva barras invertidas, pero PowerShell acepta las dos:
-> `cd Arquitectura_clud_Microservicios\docs\unidad-1\semana-01\laboratorio-01`
+En Linux o macOS:
 
-Compruebe que llegó:
+```bash
+find ~ -name Dockerfile
+```
+
+Quite el nombre del archivo del resultado y lo que queda es su carpeta de trabajo.
+
+### Sitúese ahí y compruebe
+
+Pegue **su** ruta:
+
+```bash
+cd C:\Users\<su-usuario>\docs\unidad-1\semana-01\laboratorio-01
+```
+
+No siga sin ver `Dockerfile` y `app.py` en la lista:
 
 ```bash
 dir
@@ -85,28 +106,8 @@ dir
 ls
 ```
 
-### Atajo: construir con un solo comando
-
-La carpeta incluye un script que se sitúa solo donde debe, comprueba los archivos, corrige
-las extensiones `.txt` que añade Windows y construye la imagen.
-
-En Windows (PowerShell):
-
-```bash
-.\construir.ps1
-```
-
-En Linux y macOS:
-
-```bash
-bash construir.sh
-```
-
-> Si Windows bloquea la ejecución de scripts, ejecute una sola vez en esa terminal:
-> `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`
-
-El script es un atajo para quien se atasque. **Los pasos 1 a 8 siguen siendo el laboratorio**:
-conviene ejecutarlos a mano para entender qué hace cada comando.
+> ⚠️ **Si ve `Dockerfile.txt` en vez de `Dockerfile`**, Windows le añadió la extensión al
+> crear el archivo a mano. Está explicado en el Paso 5, con la solución.
 
 ## Vocabulario que se usa en este laboratorio
 
@@ -276,7 +277,7 @@ Puede ejecutarlo sin Docker para familiarizarse. **Sitúese primero en la carpet
 laboratorio**, partiendo de la raíz del repositorio:
 
 ```bash
-cd docs/unidad-1/semana-01/laboratorio-01
+cd C:\Users\<su-usuario>\docs\unidad-1\semana-01\laboratorio-01
 ```
 
 Ahora ejecútelo. En Linux y macOS:
@@ -319,10 +320,10 @@ repositorio: lo busca en la carpeta donde usted está parado**. Si no está ahí
 failed to read dockerfile: open Dockerfile: no such file or directory
 ```
 
-Desde la raíz del repositorio:
+Sitúese en la carpeta que contiene el `Dockerfile` —la misma del paso 4—:
 
 ```bash
-cd docs/unidad-1/semana-01/laboratorio-01
+cd C:\Users\<su-usuario>\docs\unidad-1\semana-01\laboratorio-01
 ```
 
 ### 5.2 · Compruebe antes de construir
