@@ -31,12 +31,58 @@ Al terminar el laboratorio usted habrá:
 archivos del laboratorio llegan con su nombre exacto. Crear un `Dockerfile` con el Bloc de
 notas produce `Dockerfile.txt`, y Docker no lo reconoce.
 
+**El comando crea una carpeta nueva donde usted esté parado.** Así que primero elija el
+sitio. En Windows, por ejemplo en Documentos:
+
+```bash
+cd $HOME\Documents
+```
+
+En Linux o macOS:
+
+```bash
+cd ~/Documentos
+```
+
+Y ahora sí:
+
 ```bash
 git clone https://github.com/jruiz18/Arquitectura_clud_Microservicios.git
 ```
 
+### Qué apareció y dónde está lo que necesita
+
+```
+Arquitectura_clud_Microservicios/     ← la raíz del repositorio
+└── docs/
+    └── unidad-1/
+        └── semana-01/
+            └── laboratorio-01/       ← AQUÍ trabajamos
+                ├── Dockerfile
+                ├── app.py
+                ├── compose.yaml
+                ├── construir.ps1
+                └── construir.sh
+```
+
+**Todos los comandos de los pasos 4 a 6 se ejecutan desde `laboratorio-01`.** Sitúese ahí
+una vez y quédese:
+
 ```bash
 cd Arquitectura_clud_Microservicios/docs/unidad-1/semana-01/laboratorio-01
+```
+
+> En Windows la ruta lleva barras invertidas, pero PowerShell acepta las dos:
+> `cd Arquitectura_clud_Microservicios\docs\unidad-1\semana-01\laboratorio-01`
+
+Compruebe que llegó:
+
+```bash
+dir
+```
+
+```bash
+ls
 ```
 
 ### Atajo: construir con un solo comando
@@ -248,7 +294,8 @@ python app.py
 > Si `python` tampoco responde, pruebe con `py app.py`. En Windows, `python3` solo existe
 > si se instaló expresamente con ese nombre.
 
-En otra terminal:
+**Este comando no devuelve el control:** el servicio queda escuchando y el cursor se queda
+quieto. Es correcto, no está colgado. Deje esa terminal abierta y **abra una segunda**:
 
 ```bash
 curl http://localhost:8000/health
@@ -345,6 +392,12 @@ Observe la salida: Docker ejecuta las instrucciones en orden y **cada una genera
 ```bash
 docker images servicio-catalogo
 ```
+
+> **La imagen no es un archivo de su carpeta.** No la busque con `dir`: no está ahí.
+> Docker la guarda en un almacén interno propio, y la única forma de verla es
+> `docker images`. Lo mismo vale para los contenedores, que se listan con `docker ps`.
+> Esto desconcierta la primera vez y explica por qué el Laboratorio 02 necesita un paso
+> entero solo para pasar la imagen al clúster.
 
 ```bash
 docker history servicio-catalogo:1.0

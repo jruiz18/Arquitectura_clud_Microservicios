@@ -39,6 +39,81 @@ Están en [`laboratorio-02/`](laboratorio-02/):
 
 ---
 
+## Antes de empezar: dónde está cada cosa
+
+Este laboratorio ejecuta comandos **desde una carpeta concreta**. Si los ejecuta desde otra,
+fallarán aunque los archivos existan. Dedique dos minutos a esto.
+
+### Si todavía no descargó el repositorio
+
+Elija dónde quiere que quede y sitúese ahí **antes** de clonar. El comando crea una carpeta
+nueva en el lugar donde usted esté parado.
+
+En Windows, por ejemplo en su carpeta de documentos:
+
+```bash
+cd $HOME\Documents
+```
+
+En Linux o macOS:
+
+```bash
+cd ~/Documentos
+```
+
+Y ahora sí:
+
+```bash
+git clone https://github.com/jruiz18/Arquitectura_clud_Microservicios.git
+```
+
+### La carpeta que acaba de aparecer
+
+```
+Arquitectura_clud_Microservicios/     ← la raíz del repositorio
+└── docs/
+    └── unidad-1/
+        ├── semana-01/
+        │   └── laboratorio-01/       ← Dockerfile, app.py  (Laboratorio 01)
+        └── semana-04/
+            └── laboratorio-02/       ← deployment.yaml, service.yaml  (AQUÍ)
+```
+
+### La carpeta de trabajo de este laboratorio
+
+**Todos** los comandos de los pasos 2 a 6 se ejecutan desde `laboratorio-02`. Sitúese ahí
+una vez y quédese:
+
+```bash
+cd Arquitectura_clud_Microservicios/docs/unidad-1/semana-04/laboratorio-02
+```
+
+> En Windows la ruta se escribe con barras invertidas, pero PowerShell acepta las dos:
+> `cd Arquitectura_clud_Microservicios\docs\unidad-1\semana-04\laboratorio-02`
+
+Compruebe que llegó. Debe ver `deployment.yaml` y `service.yaml`:
+
+```bash
+dir
+```
+
+```bash
+ls
+```
+
+### Dónde NO hay archivos que buscar
+
+Dos cosas de este laboratorio **no viven en ninguna carpeta**, y conviene saberlo para no
+perder tiempo buscándolas:
+
+| Cosa | Dónde está en realidad |
+|---|---|
+| La **imagen** `servicio-catalogo:1.0` | En el almacén interno de Docker, no en un archivo. Se consulta con `docker images`, no con `dir`. |
+| Los **pods** que va a crear | En el clúster, no en su disco. Se consultan con `kubectl get pods`. |
+
+> Por eso el Paso 1 existe: hay que pasar la imagen del almacén de Docker al del clúster.
+> Son dos almacenes distintos, y ninguno de los dos es una carpeta.
+
 ## Paso 0 — Preparar el clúster
 
 No hace falta nube: un clúster de un nodo en su propia máquina basta.
@@ -134,6 +209,13 @@ Declararlos es parte de la gestión responsable de recursos que evalúa el RAE 3
 
 ## Paso 3 — Desplegar
 
+**Desde `laboratorio-02`.** Los nombres de archivo del comando son relativos a la carpeta
+actual: si no está ahí, verá `error: the path "deployment.yaml" does not exist`.
+
+```bash
+cd Arquitectura_clud_Microservicios/docs/unidad-1/semana-04/laboratorio-02
+```
+
 ```bash
 kubectl apply -f deployment.yaml -f service.yaml
 ```
@@ -208,13 +290,29 @@ teoría.
 Ahora las peticiones pasan por un repartidor real. En el Laboratorio 01 dirigíamos cada
 petición a mano, a tres puertos distintos; aquí hay **una sola dirección**.
 
-Abra el acceso al Service:
+### 5.1 · Hacen falta dos terminales
+
+Este paso es el único del laboratorio que necesita **dos terminales abiertas a la vez**.
+Conviene tenerlo claro antes de empezar:
+
+| Terminal | Qué corre | Se queda ocupada |
+|---|---|---|
+| **A** | `kubectl port-forward` | **Sí.** No devuelve el control: debe quedar abierta |
+| **B** | Los `curl` de consulta | No |
+
+**En la terminal A**, desde `laboratorio-02`:
 
 ```bash
 kubectl port-forward service/catalogo 8000:8000
 ```
 
-En otra terminal, consulte varias veces seguidas:
+Verá `Forwarding from 127.0.0.1:8000 -> 8000` y el cursor se queda quieto. **Es correcto:
+no está colgado.** Déjela así y no la cierre hasta el final del paso.
+
+### 5.2 · Consultar desde la terminal B
+
+Abra una terminal nueva. Aquí la carpeta da igual, porque `curl` no lee archivos. Consulte
+varias veces seguidas:
 
 ```bash
 curl http://localhost:8000/health
@@ -263,6 +361,9 @@ curl http://localhost:8000/api/visitas
 
 ## Paso 6 — Limpieza
 
+Primero cierre el `port-forward` de la **terminal A** con `Ctrl+C`. Después, desde
+`laboratorio-02`:
+
 ```bash
 kubectl delete -f deployment.yaml -f service.yaml
 ```
@@ -308,6 +409,9 @@ aplicación.
 
 | Síntoma | Causa | Solución |
 |---|---|---|
+| `error: the path "deployment.yaml" does not exist` | No está en `laboratorio-02`. Los nombres del comando son relativos a la carpeta actual. | `cd` a la carpeta y compruebe con `dir` o `ls` que ve los dos `.yaml`. |
+| No encuentra los `.yaml` por ninguna parte | No clonó el repositorio, o lo clonó en otro sitio. | Windows: `Get-ChildItem -Recurse -Filter deployment.yaml \| Select-Object FullName`. Linux o macOS: `find ~ -name deployment.yaml`. |
+| El `port-forward` «se queda colgado» | No está colgado: es su comportamiento normal, ocupa la terminal mientras el túnel vive. | Déjelo corriendo y abra una **segunda terminal** para los `curl`. |
 | `ErrImagePull` / `ImagePullBackOff` | El clúster no tiene la imagen: busca en Docker Hub, donde no existe. | Paso 1: `minikube image load servicio-catalogo:1.0`. Compruebe que el manifiesto lleva `imagePullPolicy: IfNotPresent`. |
 | Los pods quedan en `Pending` | El nodo no tiene recursos para las `requests` declaradas. | `kubectl describe pod <nombre>` y leer *Events*. Baje las `requests` o dé más memoria al clúster. |
 | `CrashLoopBackOff` | El contenedor arranca y muere. | `kubectl logs <nombre>` para ver el error de la aplicación. |
