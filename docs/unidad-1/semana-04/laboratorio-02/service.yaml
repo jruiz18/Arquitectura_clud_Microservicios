@@ -1,0 +1,26 @@
+# Laboratorio 02 — Punto de entrada único a las tres copias
+# Arquitecturas cloud y microservicios · IBERO
+#
+# Un Service es el repartidor de carga del clúster: una sola dirección estable
+# por delante de N pods que van y vienen. Es el papel que en el Laboratorio 01
+# hacíamos a mano con tres puertos distintos.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogo
+spec:
+  # NodePort expone el servicio fuera del clúster, en un puerto del nodo.
+  # Es lo más simple para un clúster local de práctica.
+  type: NodePort
+
+  # A qué pods manda el tráfico: a los que lleven esta etiqueta.
+  # Si aparecen o desaparecen pods, el Service se entera solo.
+  selector:
+    app: catalogo
+
+  ports:
+    - name: http
+      port: 8000         # puerto del Service dentro del clúster
+      targetPort: 8000   # puerto del contenedor
+      nodePort: 30080    # puerto del nodo, accesible desde fuera
