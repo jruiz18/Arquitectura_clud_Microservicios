@@ -378,6 +378,19 @@ opciones** y falla con `-X POST`. Escriba siempre **`curl.exe`**:
 curl.exe http://localhost:30080/health
 ```
 
+### 5.2.d · La dirección que usará de aquí en adelante
+
+Los comandos de los pasos 5.3 y 5.4 están escritos con `http://localhost:30080`.
+**Sustitúyala por la suya**, según el camino que haya elegido:
+
+| Camino | Dirección a usar | Dónde escribe los comandos |
+|---|---|---|
+| Docker Desktop | `http://localhost:30080` | Su terminal normal |
+| minikube con `--url` | La que imprimió el comando, p. ej. `http://127.0.0.1:51234` | Una segunda terminal |
+| Pod temporal (5.2.b) | `http://catalogo:8000` | Dentro del pod `probador` |
+
+> En el pod `probador` el comando es `curl`, no `curl.exe`: dentro del contenedor es Linux.
+
 ### 5.3 · Compruebe que ahora sí reparte
 
 Lance la misma consulta varias veces seguidas y mire el campo `instancia`:
@@ -445,6 +458,16 @@ curl http://localhost:30080/api/visitas
 curl http://localhost:30080/api/visitas
 ```
 
+**Si está dentro del pod `probador`**, todo el experimento cabe en dos líneas:
+
+```bash
+for i in 1 2 3; do curl -s -X POST http://catalogo:8000/api/visitas; echo; done
+```
+
+```bash
+for i in 1 2 3 4 5 6; do curl -s http://catalogo:8000/api/visitas; echo; done
+```
+
 **El número que recibe cambia según el pod que responda.** El mismo defecto del Laboratorio
 01, ahora a través de un balanceador de verdad y sin que usted haya hecho nada a mano.
 
@@ -455,8 +478,9 @@ curl http://localhost:30080/api/visitas
 
 ## Paso 6 — Limpieza
 
-Si dejó corriendo un túnel de `minikube service`, ciérrelo con `Ctrl+C`. Después, desde
-`laboratorio-02`:
+Primero salga de donde esté: si está dentro del pod `probador`, escriba `exit` y el
+contenedor se borra solo; si dejó corriendo un túnel de `minikube service`, ciérrelo con
+`Ctrl+C`. Después, desde `laboratorio-02`:
 
 ```bash
 kubectl delete -f deployment.yaml -f service.yaml
