@@ -1,0 +1,122 @@
+# Laboratorio 04 — servicio-contador
+# Arquitecturas cloud y microservicios · IBERO
+#
+# UNA SOLA RÉPLICA, Y ES A PROPÓSITO.
+#
+# Todo lo demás en este laboratorio se replica. Esto no, y entender por qué es
+# la mitad de la lección: el contador es el ÚNICO DUEÑO del estado mutable. Dos
+# réplicas serían dos contadores distintos, y volveríamos al problema del
+# Laboratorio 02.
+#
+# Eso tiene un precio, y hay que decirlo: este servicio es un punto único de
+# fallo. Si su pod se cae, el catálogo no puede contar visitas. En un sistema
+# real este papel lo hace una base de datos replicada con persistencia en
+# disco, no un servicio en memoria. Aquí se simula para no añadir dependencias
+# de instalación al laboratorio.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: contador
+  labels:
+    app: contador
+spec:
+  replicas: 1          # <-- UNA. Ver el comentario de arriba.
+  selector:
+    matchLabels:
+      app: contador
+  template:
+    metadata:
+      # Anotaciones que le dicen al recolector de métricas dónde buscar.
+      # Prometheus, configurado para descubrir pods, lee estas tres y sabe
+      # que este pod expone métricas, en qué puerto y en qué ruta.
+      #
+      # OJO: son solo una CONVENCIÓN, no una característica de Kubernetes.
+      # Si no hay un Prometheus configurado para leerlas, no hacen nada. Se
+      # ponen igualmente: cuando se instale, el sistema ya está listo.
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+      labels:
+        app: contador
+    spec:
+      # ------------------------------------------------ seguridad del pod
+      # CAMBIO RESPECTO AL LABORATORIO 03. Estas restricciones no se piden
+      # porque suenen bien: cada una cierra una vía concreta.
+      securityContext:
+        # No arrancar si la imagen pretende correr como root. Es una red de
+        # seguridad: si alguien quita el USER del Dockerfile, el pod no
+        # arranca en lugar de arrancar con privilegios en silencio.
+        runAsNonRoot: true
+        # El uid 1000 es el de `appuser`, creado en el Dockerfile. Comprobado
+        # con `docker run --rm servicio-catalogo:2.0 id`.
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: contador
+          image: servicio-contador:2.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PUERTO
+              value: "8000"
+            - name: INSTANCIA
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            # Retardo artificial. En 0 no hace nada; el paso 7 lo sube para
+            # provocar que al catálogo se le agote la espera.
+            - name: RETARDO_MS
+              value: "0"
+          # ------------------------------------------ seguridad del contenedor
+          securityContext:
+            # Impide que un proceso dentro del contenedor gane privilegios.
+            allowPrivilegeEscalation: false
+            # El sistema de archivos de la imagen, de solo lectura. Un atacante
+            # no puede dejar nada escrito. Comprobado: estos servicios de Python
+            # funcionan así sin cambios, porque no escriben archivos.
+            readOnlyRootFilesystem: true
+            capabilities:
+              # Ninguna capacidad del kernel. Un servicio HTTP que escucha en
+              # un puerto por encima de 1024 no necesita ninguna.
+              drop: ["ALL"]
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "48Mi"
+            limits:
+              cpu: "100m"
+              memory: "128Mi"
+
+---
+# Un Service de tipo ClusterIP: visible DENTRO del clúster y en ningún otro
+# sitio. No hay forma de llegar al contador desde fuera, y así debe ser.
+apiVersion: v1
+kind: Service
+metadata:
+  name: contador
+spec:
+  type: ClusterIP
+  selector:
+    app: contador
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

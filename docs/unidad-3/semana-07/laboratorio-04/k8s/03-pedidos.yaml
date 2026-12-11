@@ -1,0 +1,137 @@
+# Laboratorio 04 — servicio-pedidos
+# Arquitecturas cloud y microservicios · IBERO
+#
+# DOS RÉPLICAS, y aquí hay una trampa deliberada.
+#
+# Los pedidos se guardan en la memoria de cada réplica. Con dos réplicas, cada
+# una tiene su propia lista: un pedido creado por una no lo ve la otra. Es
+# exactamente el defecto que el contador acaba de dejar de tener.
+#
+# Está así a propósito. Encontrarlo es parte del análisis del laboratorio, y
+# arreglarlo es parte de la Actividad 6.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pedidos
+  labels:
+    app: pedidos
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pedidos
+  template:
+    metadata:
+      # Anotaciones que le dicen al recolector de métricas dónde buscar.
+      # Prometheus, configurado para descubrir pods, lee estas tres y sabe
+      # que este pod expone métricas, en qué puerto y en qué ruta.
+      #
+      # OJO: son solo una CONVENCIÓN, no una característica de Kubernetes.
+      # Si no hay un Prometheus configurado para leerlas, no hacen nada. Se
+      # ponen igualmente: cuando se instale, el sistema ya está listo.
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+      labels:
+        app: pedidos
+    spec:
+      # ------------------------------------------------ seguridad del pod
+      # CAMBIO RESPECTO AL LABORATORIO 03. Estas restricciones no se piden
+      # porque suenen bien: cada una cierra una vía concreta.
+      securityContext:
+        # No arrancar si la imagen pretende correr como root. Es una red de
+        # seguridad: si alguien quita el USER del Dockerfile, el pod no
+        # arranca en lugar de arrancar con privilegios en silencio.
+        runAsNonRoot: true
+        # El uid 1000 es el de `appuser`, creado en el Dockerfile. Comprobado
+        # con `docker run --rm servicio-catalogo:2.0 id`.
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: pedidos
+          image: servicio-pedidos:2.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PUERTO
+              value: "8000"
+            - name: INSTANCIA
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: CATALOGO_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: ajustes
+                  key: CATALOGO_URL
+            - name: TIEMPO_ESPERA_MS
+              valueFrom:
+                configMapKeyRef:
+                  name: ajustes
+                  key: TIEMPO_ESPERA_MS
+            - name: REINTENTOS
+              valueFrom:
+                configMapKeyRef:
+                  name: ajustes
+                  key: REINTENTOS
+            # El token administrativo viene de un SECRET, no de un ConfigMap.
+            # Fijese en que la unica diferencia en el manifiesto es la palabra
+            # secretKeyRef. El codigo del servicio no sabe de donde viene: lee
+            # una variable de entorno. Esa indiferencia es la que permite que
+            # manana el secreto venga de Vault sin tocar una linea de Python.
+            - name: TOKEN_ADMIN
+              valueFrom:
+                secretKeyRef:
+                  name: credenciales
+                  key: TOKEN_ADMIN
+          # ------------------------------------------ seguridad del contenedor
+          securityContext:
+            # Impide que un proceso dentro del contenedor gane privilegios.
+            allowPrivilegeEscalation: false
+            # El sistema de archivos de la imagen, de solo lectura. Un atacante
+            # no puede dejar nada escrito. Comprobado: estos servicios de Python
+            # funcionan así sin cambios, porque no escriben archivos.
+            readOnlyRootFilesystem: true
+            capabilities:
+              # Ninguna capacidad del kernel. Un servicio HTTP que escucha en
+              # un puerto por encima de 1024 no necesita ninguna.
+              drop: ["ALL"]
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pedidos
+spec:
+  type: ClusterIP
+  selector:
+    app: pedidos
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

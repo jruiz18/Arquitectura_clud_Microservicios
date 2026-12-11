@@ -1,0 +1,128 @@
+# Laboratorio 04 — puerta de entrada única
+# Arquitecturas cloud y microservicios · IBERO
+#
+# LA ÚNICA PIEZA EXPUESTA AL EXTERIOR.
+#
+# OJO: el puerto 30080 es el mismo que usaba el Service del Laboratorio 02. Si
+# aquel sigue desplegado, este manifiesto fallará con un conflicto de puerto.
+#     kubectl delete service catalogo --ignore-not-found
+#
+# POR QUÉ LA SEGURIDAD DE ESTE POD ES DISTINTA A LA DE LOS OTROS TRES
+# -------------------------------------------------------------------
+# Los tres servicios de Python corren con `runAsNonRoot: true` y uid 1000. Este
+# no, y conviene explicar por qué en lugar de dejarlo pasar.
+#
+# La imagen oficial `nginx:alpine` está diseñada para arrancar como root: su
+# script de entrada ajusta la configuración y crea directorios de trabajo antes
+# de ceder los procesos obreros al usuario `nginx`. Comprobado:
+#
+#     docker run --rm --entrypoint id puerta:2.0
+#     uid=0(root) ...
+#
+# Si se le fuerza un usuario sin privilegios, falla al arrancar:
+#
+#     mkdir() "/var/cache/nginx/client_temp" failed (13: Permission denied)
+#
+# Qué SÍ se puede hacer, y está hecho aquí: sistema de archivos de solo
+# lectura, con volúmenes temporales en los dos directorios que nginx necesita
+# escribir. Comprobado que funciona.
+#
+# Qué sería lo correcto en producción: usar `nginxinc/nginx-unprivileged`, una
+# variante oficial preparada para correr sin root. No se usa en el laboratorio
+# para no introducir una imagen más, pero es la respuesta a la pregunta 10 del
+# análisis.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: puerta
+  labels:
+    app: puerta
+spec:
+  # Dos réplicas, no una. En el Laboratorio 03 había una, y era un punto único
+  # de fallo: si se caía, el sistema entero quedaba inalcanzable aunque los
+  # otros siete pods estuvieran perfectos. Replicar la puerta es lo primero que
+  # hay que hacer antes de llamar «disponible» a este sistema.
+  replicas: 2
+  selector:
+    matchLabels:
+      app: puerta
+  template:
+    metadata:
+      labels:
+        app: puerta
+      # La puerta no expone /metrics en formato Prometheus: expone
+      # /nginx_status, que es otro formato. Por eso NO lleva las anotaciones de
+      # recolección. Para incluirla haría falta nginx-prometheus-exporter, un
+      # proceso aparte que traduzca. Su observabilidad, hoy, es su registro en
+      # JSON, que es el único sitio del sistema donde se ve la diferencia entre
+      # el tiempo total y el tiempo del servicio interno.
+      annotations:
+        observabilidad/registro: "json"
+        observabilidad/estado: "/nginx_status"
+    spec:
+      containers:
+        - name: puerta
+          image: puerta:2.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            # Solo lectura, igual que los demás. Los dos directorios que nginx
+            # necesita escribir van en volúmenes temporales, más abajo.
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+
+          # Los dos directorios que nginx necesita escribir. `emptyDir` crea un
+          # volumen vacío que vive y muere con el pod: no persiste nada, que es
+          # exactamente lo que queremos para archivos temporales.
+          volumeMounts:
+            - name: cache
+              mountPath: /var/cache/nginx
+            - name: ejecucion
+              mountPath: /var/run
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "32Mi"
+            limits:
+              cpu: "100m"
+              memory: "64Mi"
+
+      volumes:
+        - name: cache
+          emptyDir: {}
+        - name: ejecucion
+          emptyDir: {}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: puerta
+spec:
+  type: NodePort
+  selector:
+    app: puerta
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      nodePort: 30080     # la dirección pública del sistema

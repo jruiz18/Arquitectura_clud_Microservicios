@@ -1,0 +1,26 @@
+# Lo que NO debe entrar en el contexto de construccion.
+# Arquitecturas cloud y microservicios · IBERO
+#
+# El contexto de este laboratorio es la carpeta completa, para que los
+# Dockerfile puedan copiar `comun/observabilidad.py`. Eso significa que, sin
+# este archivo, Docker enviaria al motor TODO lo que hay aqui: manifiestos,
+# scripts, documentacion y el contrato. Nada de eso tiene que estar dentro de
+# una imagen.
+#
+# Dos razones para cuidarlo:
+#   1. Tamano. Cada archivo del contexto se envia al motor en cada construccion.
+#   2. Seguridad. Lo que entra en la imagen se distribuye con ella. Un archivo
+#      con credenciales que se cuele en el contexto queda en la imagen para
+#      siempre, incluso si una capa posterior lo borra.
+
+k8s/
+*.md
+*.yaml
+*.yml
+*.sh
+*.ps1
+.dockerignore
+
+# Artefactos de Python
+__pycache__/
+*.pyc
