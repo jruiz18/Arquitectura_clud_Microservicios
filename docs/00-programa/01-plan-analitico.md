@@ -82,7 +82,7 @@ cloud y microservicios, optimizando escalabilidad, resiliencia y despliegue ági
 ## 6. Unidades de aprendizaje y contenidos
 
 ### Unidad 1 — Fundamentos de computación en la nube y arquitecturas de microservicios
-*(RAE 1 · Semanas 1 a 3)*
+*(RAE 1 · Semanas 1 a 4)*
 
 - Fundamentos y características de la computación en la nube.
 - Principios de arquitectura de microservicios y aplicaciones distribuidas.
@@ -90,7 +90,7 @@ cloud y microservicios, optimizando escalabilidad, resiliencia y despliegue ági
 - Fundamentos de orquestación de contenedores con Kubernetes.
 
 ### Unidad 2 — Modelos de servicio, despliegue y diseño de arquitecturas cloud
-*(RAE 2 · Semanas 4 y 5)*
+*(RAE 2 · Semana 5)*
 
 - Modelos de servicio cloud: IaaS, PaaS y SaaS.
 - Modelos de despliegue en la nube: pública, privada, híbrida y multinube.
@@ -99,7 +99,7 @@ cloud y microservicios, optimizando escalabilidad, resiliencia y despliegue ági
   seguridad y costos.
 
 ### Unidad 3 — Desarrollo, integración y despliegue de microservicios en cloud
-*(RAE 3 y RAE 4 · Semanas 6 a 8)*
+*(RAE 3 y RAE 4 · Semanas 6 y 7)*
 
 - Diseño y desarrollo de microservicios mediante APIs REST.
 - Comunicación e integración de servicios en aplicaciones distribuidas.

@@ -10,11 +10,11 @@ productos exigidos. Fuente: PAC, numeral 7 (Sistema de evaluación pedagógica) 
 |---|---|---|---|---|---|---|---|---|
 | — | Reconociendo saberes previos | — | — | 1 | Individual | Diagnóstica | — | Respuesta a la actividad planteada |
 | 1 | Identificando los fundamentos de la computación en la nube y principios de microservicios | 1 | RAE 1 | 2 | Individual | **Cuestionario 1** (autocalificable) | — | Respuesta al cuestionario |
-| 2 | Analizando tecnologías de contenedores y orquestación en arquitecturas de microservicios | 1 | RAE 1 | 3 | Colaborativa (2–3) | **Tarea 1** | Paso 1 | Informe de análisis de Docker y Kubernetes aplicado a un caso empresarial |
-| 3 | Reconociendo los modelos de servicio y despliegue en la nube para soluciones empresariales | 2 | RAE 2 | 4 | Individual | **Cuestionario 2** | — | Respuesta al cuestionario |
-| 4 | Evaluando alternativas de arquitecturas cloud para responder a necesidades empresariales | 2 | RAE 2 | 5 | Colaborativa (2–3) | **Tarea 2** | Paso 2 | Informe de evaluación y selección de arquitectura cloud + matriz comparativa |
+| 2 | Analizando tecnologías de contenedores y orquestación en arquitecturas de microservicios | 1 | RAE 1 | 4 | Colaborativa (2–3) | **Tarea 1** | Paso 1 | Informe de análisis de Docker y Kubernetes aplicado a un caso empresarial |
+| 3 | Reconociendo los modelos de servicio y despliegue en la nube para soluciones empresariales | 2 | RAE 2 | 5 | Individual | **Cuestionario 2** | — | Respuesta al cuestionario |
+| 4 | Evaluando alternativas de arquitecturas cloud para responder a necesidades empresariales | 2 | RAE 2 | 6 | Colaborativa (2–3) | **Tarea 2** | Paso 2 | Informe de evaluación y selección de arquitectura cloud + matriz comparativa |
 | 5 | Identificando las prácticas de desarrollo, integración y despliegue de aplicaciones basadas en microservicios | 3 | RAE 3 | 6 | Individual | **Cuestionario 3** | — | Respuesta al cuestionario |
-| 6 | Implementando aplicación basada en microservicios y valorando el uso responsable de recursos cloud | 3 | RAE 3 y RAE 4 | 8 | Colaborativa (2–3) | **Tarea 3** | Pasos 3 y 4 | Aplicación distribuida funcional + informe técnico con evidencias + rúbrica |
+| 6 | Implementando aplicación basada en microservicios y valorando el uso responsable de recursos cloud | 3 | RAE 3 y RAE 4 | 7 | Colaborativa (2–3) | **Tarea 3** | Pasos 3 y 4 | Aplicación distribuida funcional + informe técnico con evidencias + rúbrica |
 | — | Autoevaluación (metacognición: ser, saber, hacer) | — | — | 8 | Individual | Autoevaluación | — | Desarrollo de la autoevaluación |
 
 ## Saberes evaluados por actividad
@@ -37,9 +37,9 @@ flowchart TD
     RAE3["RAE 3 · Innovación y<br/>responsabilidad sobre<br/>la infraestructura"]
     RAE4["RAE 4 · Aplicaciones<br/>distribuidas en cloud"]
 
-    RAE1 --> U1["Unidad 1<br/>Semanas 1–3"]
-    RAE2 --> U2["Unidad 2<br/>Semanas 4–5"]
-    RAE3 --> U3["Unidad 3<br/>Semanas 6–8"]
+    RAE1 --> U1["Unidad 1<br/>Semanas 1–4"]
+    RAE2 --> U2["Unidad 2<br/>Semana 5"]
+    RAE3 --> U3["Unidad 3<br/>Semanas 6–7"]
     RAE4 --> U3
 
     U1 --> E1["Cuestionario 1<br/>+ Informe Docker/Kubernetes"]

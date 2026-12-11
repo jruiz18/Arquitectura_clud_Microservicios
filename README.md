@@ -13,7 +13,7 @@ Repositorio de documentación, material de clase y recursos prácticos del módu
 | Tipo de módulo | Teórico – práctico |
 | Ámbito | Formación para la transformación profesional |
 | Créditos | 3 |
-| Duración | 8 semanas |
+| Duración | 8 semanas · 7 de contenido + 1 de cierre |
 | Horas de trabajo directo (HTD) | 48 |
 | Horas de trabajo independiente (HTI) | 96 |
 | Total | 144 horas |
@@ -33,11 +33,12 @@ docs/
 │   ├── semana-03/      Teoría · Orquestación con Kubernetes
 │   └── semana-04/      Laboratorio 02 · Despliegue en un clúster
 ├── unidad-2/           Modelos de servicio, despliegue y diseño de arquitecturas
-│   ├── semana-05/      Teoría · Modelos de servicio y despliegue
-│   └── semana-06/      Laboratorio 03 · Arquitecturas de referencia
+│   └── semana-05/      Teoría · Modelos de servicio, despliegue y arquitecturas
 ├── unidad-3/           Desarrollo, integración y despliegue
-│   ├── semana-07/      Teoría · APIs REST y comunicación entre servicios
-│   └── semana-08/      Laboratorio 04 · Despliegue cloud y monitoreo
+│   ├── semana-06/      Laboratorio 03 · Comunicación entre microservicios
+│   └── semana-07/      Laboratorio 04 · Despliegue cloud y observabilidad
+├── cierre/
+│   └── semana-08/      Socialización de notas, retroalimentación y autoevaluación
 ├── actividades/        Fichas de las 6 actividades calificables
 └── recursos/           Plantillas, glosario y material transversal
 ```
@@ -47,7 +48,7 @@ docs/
 | Si busca… | Vaya a |
 |---|---|
 | Qué se estudia y con qué propósito | [Plan analítico del módulo](docs/00-programa/01-plan-analitico.md) |
-| Qué se hace cada semana | [Cronograma de 8 semanas](docs/00-programa/02-plan-8-semanas.md) |
+| Qué se hace cada semana | [Cronograma: 7 semanas de contenido + 1 de cierre](docs/00-programa/02-plan-8-semanas.md) |
 | Qué se entrega y cuándo | [Mapa de actividades y entregables](docs/00-programa/03-mapa-actividades.md) |
 | Cómo se califica | [Sistema de evaluación y rúbricas](docs/00-programa/04-evaluacion-y-rubricas.md) |
 | Qué leer | [Bibliografía del módulo](docs/00-programa/05-bibliografia.md) |
@@ -81,7 +82,13 @@ en la Actividad 6.
 | 2 | Laboratorio | Laboratorio 01 · Contenerización con Docker | ✅ Completo |
 | 3 | Teoría | Fundamentos de orquestación con Kubernetes | ✅ Completo |
 | 4 | Laboratorio | Laboratorio 02 · Despliegue y orquestación | ✅ Completo |
-| 5 | Teoría | Modelos de servicio y despliegue | 🔜 Pendiente |
-| 6 | Laboratorio | Laboratorio 03 · Arquitecturas de referencia | 🔜 Pendiente |
-| 7 | Teoría | APIs REST y comunicación entre servicios | 🔜 Pendiente |
-| 8 | Laboratorio | Laboratorio 04 · Despliegue cloud y monitoreo | 🔜 Pendiente |
+| 5 | Teoría | Modelos de servicio, despliegue, arquitecturas de referencia y criterios de selección | 🔜 Pendiente |
+| 6 | Laboratorio | Laboratorio 03 · Comunicación entre microservicios | 🔜 Pendiente |
+| 7 | Laboratorio | Laboratorio 04 · Despliegue cloud, observabilidad y uso responsable | 🔜 Pendiente |
+| 8 | Cierre | Socialización de notas, retroalimentación y autoevaluación | 🔜 Pendiente |
+
+> **Sobre el reparto.** Todo el contenido del módulo —las tres unidades, los cuatro
+> laboratorios y las seis actividades calificables— se desarrolla en las **semanas 1 a 7**.
+> La **semana 8** se reserva para la socialización de notas, la retroalimentación de la
+> Actividad 6 y la autoevaluación. Ver el
+> [cronograma](docs/00-programa/02-plan-8-semanas.md).

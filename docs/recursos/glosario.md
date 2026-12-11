@@ -50,8 +50,8 @@ Términos que se van incorporando a medida que avanzan las unidades.
 
 ## Unidad 2
 
-> Se completa en las semanas 4 y 5.
+> Se completa en la semana 5.
 
 ## Unidad 3
 
-> Se completa en las semanas 6 a 8.
+> Se completa en las semanas 6 y 7.
