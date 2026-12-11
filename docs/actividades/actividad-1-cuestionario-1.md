@@ -45,8 +45,16 @@ El cuestionario cubre el contenido de las semanas 1 y 2. Repase en particular:
 | Imagen, contenedor y capas; estado en memoria bajo réplica | [Semana 2 · Laboratorio 01](../unidad-1/semana-01/03-laboratorio-01-entorno.md) |
 | Responsabilidad compartida | [Semana 1 · Teoría, §5](../unidad-1/semana-01/01-fundamentos-cloud.md) |
 | Qué exige el entorno cloud al diseño de la aplicación | [Semana 1 · Teoría, §7](../unidad-1/semana-01/01-fundamentos-cloud.md) |
-| Monolito frente a microservicios; principios de microservicios | [Semana 1 · Teoría, §1 y §7](../unidad-1/semana-01/01-fundamentos-cloud.md) y presentación de la Semana 1 |
+| Monolito frente a microservicios; qué se rompe de verdad en un monolito | [Semana 1 · Eje 2, §1 y §2](../unidad-1/semana-01/02-microservicios.md) |
+| Los principios de microservicios; despliegue independiente como criterio | [Semana 1 · Eje 2, §3](../unidad-1/semana-01/02-microservicios.md) |
+| Contexto acotado y criterios de descomposición | [Semana 1 · Eje 2, §4](../unidad-1/semana-01/02-microservicios.md) |
+| El monolito distribuido: cómo reconocerlo | [Semana 1 · Eje 2, §5](../unidad-1/semana-01/02-microservicios.md) |
+| Las ocho falacias de la computación distribuida y el costo de distribuir | [Semana 1 · Eje 2, §6](../unidad-1/semana-01/02-microservicios.md) |
+| Cuándo **no** conviene distribuir | [Semana 1 · Eje 2, §8](../unidad-1/semana-01/02-microservicios.md) |
 | Nociones de orquestación: estado deseado y reconciliación | Presentación de la Semana 1, bloque de orquestación |
+
+> El cuestionario evalúa el RAE 1 completo, que incluye **los dos ejes de la Semana 1**. Las
+> seis filas que remiten al eje 2 pesan tanto como las que remiten al eje 1.
 
 Las preguntas del paso 7 del [Laboratorio 01](../unidad-1/semana-01/03-laboratorio-01-entorno.md)
 son una buena autoevaluación previa.

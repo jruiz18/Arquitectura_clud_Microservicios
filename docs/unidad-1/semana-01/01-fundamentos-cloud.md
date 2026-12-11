@@ -477,4 +477,4 @@ desafíos de seguridad y respuesta. *Revista Vínculos, 21*(1), 1–16.
 
 | ← | Semana 1 | → |
 |---|---|---|
-| [Guía de la semana](README.md) | **Teoría** | [Laboratorio 01](03-laboratorio-01-entorno.md) |
+| [Guía de la semana](README.md) | **Teoría · eje 1** | [Microservicios](02-microservicios.md) |

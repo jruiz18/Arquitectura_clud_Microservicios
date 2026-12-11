@@ -52,6 +52,20 @@ identificado, y **Paso 4**, reflexionar sobre el proceso y los resultados obteni
 4. **Despliegue en un entorno cloud.** Implementar la aplicación en un entorno cloud de
    práctica. Documentar las configuraciones realizadas y comprobar que los componentes se
    ejecutan correctamente.
+
+   > **Qué cuenta como «entorno cloud de práctica».** Lo que se evalúa es que el despliegue
+   > sea **declarativo y reproducible**: que los mismos manifiestos levanten el sistema en
+   > cualquier clúster conforme, en una máquina que no es la de desarrollo. **No se exige una
+   > cuenta de pago.** El [paso 11 del Laboratorio 04](../unidad-3/semana-07/03-laboratorio-04-despliegue-cloud.md)
+   > describe los dos caminos admitidos:
+   >
+   > - **Camino A — clúster que no es el propio** (el de un compañero del equipo, uno recreado
+   >   desde cero, o un segundo contexto). **Suficiente para la entrega, sin costo.**
+   > - **Camino B — nube real**, publicando las imágenes en un registro y exponiendo con
+   >   `LoadBalancer`. **Opcional**, para quien disponga de cuenta o nivel gratuito.
+   >
+   > Lo que **no** se acepta por ninguno de los dos caminos es un despliegue hecho a mano con
+   > `docker run` en un servidor: eso no demuestra reproducibilidad.
 5. **Verificación y análisis.** Ejecutar pruebas funcionales y registrar sus resultados.
    Identificar dificultades de integración, disponibilidad, rendimiento y administración de
    los servicios.
@@ -90,9 +104,9 @@ Mínimo recomendable de evidencias:
 | Construcción de imágenes | Salida del `build` concluido correctamente |
 | Servicios en ejecución | Listado de contenedores o pods activos y saludables |
 | Comunicación entre servicios | Petición y respuesta de una operación que atraviese más de un microservicio |
-| Despliegue cloud | Consola del proveedor o estado del clúster con los servicios desplegados |
+| Despliegue cloud | **Camino A:** `kubectl get pods` y `kubectl config current-context` en el clúster de destino, más una petición funcionando contra él. **Camino B:** consola del proveedor con el clúster y el balanceador |
 | Prueba funcional | Operación principal del caso, de extremo a extremo |
-| Consumo y costos | Panel de costos o métricas de consumo del proveedor |
+| Consumo y costos | **Camino A:** `kubectl top pods` frente a las `requests` declaradas, con la estimación de [`costos.md`](../unidad-3/semana-07/laboratorio-04/costos.md). **Camino B:** panel de costos del proveedor |
 
 ### Sobre la reproducibilidad
 
@@ -118,7 +132,10 @@ tipo «las tres réplicas del servicio de reportes estuvieron por debajo del 10 
 durante todas las pruebas; reducirlas a una y activar escalado automático a partir del 70 %
 mantendría la función y reduciría el consumo» sí lo hace.
 
-> **Recordatorio operativo.** Elimine o apague los recursos cloud al terminar. Documentar
+> **Recordatorio operativo.** Elimine o apague los recursos cloud al terminar. Si siguió el
+> Camino B, borre además el balanceador y el clúster desde la consola del proveedor: un
+> clúster gestionado vacío sigue facturando el plano de control, y un balanceador se factura
+> por hora aunque no reciba una sola petición. Documentar
 > que se hizo —y mostrarlo— es parte de la gestión responsable que la actividad evalúa.
 
 ## Consideraciones y criterios
@@ -158,7 +175,7 @@ mantendría la función y reduciría el consumo» sí lo hace.
 - [ ] ¿La aplicación **se ejecuta** y los servicios se comunican entre sí?
 - [ ] ¿Hay un diagrama de arquitectura con los mecanismos de comunicación?
 - [ ] ¿Las evidencias son legibles y cubren construcción, ejecución, integración y despliegue?
-- [ ] ¿Se documentó el procedimiento de despliegue en el entorno cloud?
+- [ ] ¿Se documentó el procedimiento de despliegue, y se indicó qué camino (A o B) se siguió?
 - [ ] ¿Se entregan código fuente, archivos de configuración e instrucciones de reproducción?
 - [ ] ¿El análisis de uso responsable tiene **datos propios** y **acciones concretas**?
 - [ ] ¿Cada integrante aportó su reflexión personal?

@@ -1379,8 +1379,14 @@ ofrece 2000m y 4096Mi a las aplicaciones.
 
 ## Paso 11 — Sacar el sistema de su portátil
 
-El RAE 4 pide desplegar en una plataforma cloud. Hay dos caminos, y **el primero es
-suficiente para la entrega**.
+El RAE 4 pide desplegar en una plataforma cloud. Hay dos caminos.
+
+> **Decisión del módulo: el Camino A es el camino calificable.** No se exige una cuenta de
+> pago ni un nivel gratuito de ningún proveedor para obtener la nota completa de la Actividad
+> 6. El Camino B es opcional, para quien disponga de cuenta y quiera hacerlo; no otorga
+> puntos adicionales, y quien lo siga asume la responsabilidad de apagar lo que cree (paso
+> 12.3). Así está recogido en la
+> [ficha de la Actividad 6](../../actividades/actividad-6-tarea-3.md).
 
 ### Camino A — Un clúster que no es el suyo (suficiente para la Actividad 6)
 
