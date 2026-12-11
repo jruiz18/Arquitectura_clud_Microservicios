@@ -83,7 +83,7 @@ en la Actividad 6.
 | 2 | Laboratorio | Laboratorio 01 · Contenerización con Docker | ✅ Completo |
 | 3 | Teoría | Fundamentos de orquestación con Kubernetes | ✅ Completo |
 | 4 | Laboratorio | Laboratorio 02 · Despliegue y orquestación | ✅ Completo |
-| 5 | Teoría | Modelos de servicio, despliegue, arquitecturas de referencia y criterios de selección | 🔜 Pendiente |
+| 5 | Teoría | Modelos de servicio, despliegue, arquitecturas de referencia y criterios de selección | ✅ Completo |
 | 6 | Laboratorio | Laboratorio 03 · Comunicación entre microservicios | ✅ Completo |
 | 7 | Laboratorio | Laboratorio 04 · Despliegue cloud, observabilidad y uso responsable | ✅ Completo |
 | 8 | Cierre | Socialización de notas, retroalimentación y autoevaluación | 🔜 Pendiente |

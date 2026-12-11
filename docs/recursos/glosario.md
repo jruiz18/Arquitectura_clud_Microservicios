@@ -73,7 +73,55 @@ Términos que se van incorporando a medida que avanzan las unidades.
 
 ## Unidad 2
 
-> Se completa en la semana 5.
+Glosarios completos, con su justificación y sus fuentes, en
+[§5 del eje 1](../unidad-2/semana-05/01-modelos-de-servicio-y-despliegue.md) y
+[§10 del eje 2](../unidad-2/semana-05/02-arquitecturas-y-criterios-de-seleccion.md).
+
+### Modelos de servicio y de despliegue
+
+| Término | Definición |
+|---|---|
+| **IaaS** | Modelo en que el proveedor ofrece cómputo, almacenamiento y red, y el cliente gestiona desde el sistema operativo hacia arriba (NIST SP 800-145). |
+| **PaaS** | Modelo en que el proveedor gestiona también el sistema operativo y el entorno de ejecución; el cliente aporta la aplicación y su configuración. |
+| **SaaS** | Modelo en que el cliente usa una aplicación operada íntegramente por el proveedor, con configuración limitada. |
+| **CaaS** | Contenedores gestionados: el proveedor opera el plano de control y los nodos; el cliente aporta imágenes y manifiestos. **No** está en la taxonomía de NIST. Es el modelo que este módulo practica. |
+| **FaaS** | Funciones como servicio: se despliega una función y su disparador. Escala a cero. |
+| **DBaaS** | Base de datos gestionada: el proveedor opera motor, respaldos y réplicas. |
+| **Nube pública** | Infraestructura abierta al público general, propiedad y operación del proveedor. |
+| **Nube privada** | Infraestructura de uso exclusivo de una organización, en sus instalaciones o alojada por un tercero. |
+| **Nube comunitaria** | Uso exclusivo de una comunidad de organizaciones con intereses compartidos. Está en NIST y suele omitirse. |
+| **Nube híbrida** | Composición de dos o más modelos de despliegue **distintos**, unidos por tecnología que permite portabilidad de datos y aplicaciones. |
+| **Multinube** | Uso simultáneo de **varios proveedores públicos**. No es un modelo de NIST. |
+| **Mínimo común denominador** | Capacidades disponibles en todos los proveedores usados; límite efectivo de una carga multinube. |
+| **Portabilidad efectiva** | Capacidad real de mover una carga, medida en costo de salida, ventana de parada y código a reescribir. |
+| **Residencia de datos** | Exigencia sobre la ubicación geográfica en que los datos pueden almacenarse y tratarse. |
+| **Transferencia internacional de datos** | Envío de datos personales a un responsable situado en otro país. Regulada por la Ley 1581 de 2012, título VIII. |
+| **Datos sensibles** | Categoría con régimen reforzado: salud, biometría, origen étnico, convicciones, orientación política y sexual. |
+| **Arranque en frío** (*cold start*) | Latencia añadida de la primera petición a una función sin instancia activa. |
+
+### Arquitecturas, patrones y criterios
+
+| Término | Definición |
+|---|---|
+| **Arquitectura de referencia** | Solución documentada y reutilizable para una clase de problema, con sus componentes, relaciones y razones. No es un diagrama para copiar. |
+| **Marco de buena arquitectura** | Preguntas de evaluación organizadas por pilares: fiabilidad, seguridad, costos, operación, desempeño y sostenibilidad. |
+| **Patrón** | Solución conocida a un problema recurrente en un contexto, **con sus consecuencias**. Sin el problema, es complejidad gratuita. |
+| **Backend for Frontend (BFF)** | Una puerta de entrada por tipo de cliente, adaptada a sus necesidades. |
+| **Mamparo** (*bulkhead*) | Aislamiento de recursos por dependencia, para que la saturación de una no agote las demás. |
+| **Composición por API** | Resolver una consulta que cruza servicios llamándolos y combinando sus respuestas. Suma latencia y multiplica disponibilidad. |
+| **Bandeja de salida transaccional** | Escribir el evento en una tabla propia dentro de la misma transacción que el dato, y publicarlo después desde ahí. |
+| **CQRS** | Separación del modelo de escritura y el de lectura, sincronizados de forma asíncrona. Implica consistencia eventual entre ambos. |
+| **Abastecimiento de eventos** (*event sourcing*) | Almacenar la secuencia de eventos como fuente de verdad y derivar el estado reproduciéndolos. Choca con el derecho de supresión de datos personales. |
+| **Proyección** | Vista derivada del estado, construida a partir de los eventos. |
+| **RTO** | Objetivo de tiempo de recuperación: cuánto puede tardar el servicio en volver. |
+| **RPO** | Objetivo de punto de recuperación: cuántos datos, medidos en tiempo, se puede perder. |
+| **Disponibilidad en serie** | Disponibilidad de una cadena de dependencias; se multiplica y por tanto **disminuye**. |
+| **Disponibilidad en paralelo** | Disponibilidad con réplicas **independientes**; se compensa y por tanto aumenta. |
+| **Mínimo privilegio** | Cada componente tiene exactamente los permisos que necesita y ninguno más. |
+| **Defensa en profundidad** | Varios controles independientes, de modo que el fallo de uno no abra el sistema. |
+| **Costo total de propiedad (TCO)** | Costo completo de una opción, incluidas las horas de ingeniería y el costo de salida. |
+| **Análisis de sensibilidad** | Comprobación de si la decisión cambia al variar los pesos de los criterios. |
+| **ADR** | Registro de decisión arquitectónica: documento corto con contexto, decisión y **consecuencias positivas y negativas**. |
 
 ## Unidad 3
 
