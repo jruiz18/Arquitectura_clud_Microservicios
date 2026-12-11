@@ -34,6 +34,15 @@ flowchart LR
 |---|---|---|---|
 | 5 | Teoría | Modelos de servicio y despliegue · arquitecturas de referencia y criterios de selección | [Ir →](semana-05/README.md) |
 
+## Material de la unidad
+
+| # | Documento | Cubre |
+|---|---|---|
+| 01 | [Modelos de servicio y modelos de despliegue](semana-05/01-modelos-de-servicio-y-despliegue.md) | Los dos primeros contenidos del PAC |
+| 02 | [Arquitecturas de referencia, patrones y criterios de selección](semana-05/02-arquitecturas-y-criterios-de-seleccion.md) | Los dos últimos contenidos del PAC |
+| 04 | [Recursos y lecturas](semana-05/04-recursos.md) | Bibliografía, normativa y calculadoras |
+| 06 | [Guion de clase](semana-05/06-guion-de-clase.md) | Conducción de la sesión, para el docente |
+
 ## Actividades evaluadas
 
 | Actividad | Modalidad | Semana de entrega | Ficha |
