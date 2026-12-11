@@ -54,6 +54,7 @@ docs/
 | Qué leer | [Bibliografía del módulo](docs/00-programa/05-bibliografia.md) |
 | Cómo trabajar en el curso | [Guía del estudiante](docs/00-programa/06-guia-del-estudiante.md) |
 | Empezar las clases | [Semana 1](docs/unidad-1/semana-01/README.md) |
+| Los cuatro laboratorios | [01 · Docker](docs/unidad-1/semana-01/03-laboratorio-01-entorno.md) · [02 · Kubernetes](docs/unidad-1/semana-04/03-laboratorio-02-kubernetes.md) · [03 · Comunicación](docs/unidad-3/semana-06/03-laboratorio-03-comunicacion.md) · [04 · Observabilidad](docs/unidad-3/semana-07/03-laboratorio-04-despliegue-cloud.md) |
 
 ## Estructura pedagógica
 
@@ -83,8 +84,8 @@ en la Actividad 6.
 | 3 | Teoría | Fundamentos de orquestación con Kubernetes | ✅ Completo |
 | 4 | Laboratorio | Laboratorio 02 · Despliegue y orquestación | ✅ Completo |
 | 5 | Teoría | Modelos de servicio, despliegue, arquitecturas de referencia y criterios de selección | 🔜 Pendiente |
-| 6 | Laboratorio | Laboratorio 03 · Comunicación entre microservicios | 🔜 Pendiente |
-| 7 | Laboratorio | Laboratorio 04 · Despliegue cloud, observabilidad y uso responsable | 🔜 Pendiente |
+| 6 | Laboratorio | Laboratorio 03 · Comunicación entre microservicios | ✅ Completo |
+| 7 | Laboratorio | Laboratorio 04 · Despliegue cloud, observabilidad y uso responsable | ✅ Completo |
 | 8 | Cierre | Socialización de notas, retroalimentación y autoevaluación | 🔜 Pendiente |
 
 > **Sobre el reparto.** Todo el contenido del módulo —las tres unidades, los cuatro

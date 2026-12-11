@@ -1,0 +1,85 @@
+# Laboratorio 04 — Escalado automático horizontal del catálogo
+# Arquitecturas cloud y microservicios · IBERO
+#
+# QUÉ HACE
+# --------
+# Vigila el consumo de CPU de los pods del catálogo y ajusta el número de
+# réplicas: sube si el consumo medio pasa del objetivo, baja si queda por
+# debajo. Es la elasticidad de la Semana 1, aplicada de verdad.
+#
+# REQUISITO QUE SE OLVIDA SIEMPRE
+# -------------------------------
+# Esto NO funciona sin `metrics-server` instalado en el clúster. Compruébelo:
+#
+#     kubectl top pods
+#
+# Si responde "error: Metrics API not available", falta instalarlo:
+#
+#     minikube addons enable metrics-server
+#
+#   o, en cualquier clúster:
+#     kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+#
+#   (en un clúster local, metrics-server puede necesitar --kubelet-insecure-tls;
+#    el laboratorio explica cómo verlo si se queda sin arrancar)
+#
+# SEGUNDO REQUISITO, Y ES EL IMPORTANTE
+# -------------------------------------
+# El objetivo es un PORCENTAJE DE LAS `requests`, no del límite ni de la
+# máquina. Con `requests: cpu: 50m` y un objetivo del 70 %, el autoescalador
+# actúa cuando el consumo medio pasa de 35m.
+#
+# Consecuencia: si las `requests` están mal puestas, el autoescalado se
+# comporta de forma absurda. Unas `requests` demasiado altas hacen que el
+# porcentaje nunca suba y nunca escale; demasiado bajas, que escale sin motivo.
+#
+# Por eso el paso 6 del laboratorio —medir el consumo real y ajustar las
+# `requests` con ese dato— va ANTES de este manifiesto. Autoescalar sobre
+# `requests` inventadas es automatizar una decisión equivocada.
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: catalogo
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: catalogo
+
+  # Nunca menos de 2: una sola réplica no sobrevive a la pérdida de un nodo.
+  minReplicas: 2
+  # Nunca más de 6: un techo protege del gasto desbocado si algo genera
+  # tráfico anómalo. Un autoescalador sin techo es una factura sin techo.
+  maxReplicas: 6
+
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+
+  # Cómo se comporta al subir y al bajar. Los valores por omisión son
+  # razonables, pero se declaran aquí para dejar visible una asimetría
+  # deliberada:
+  behavior:
+    scaleUp:
+      # Subir rápido: el coste de tener una réplica de más un minuto es
+      # despreciable frente al de rechazar peticiones.
+      stabilizationWindowSeconds: 30
+      policies:
+        - type: Percent
+          value: 100          # puede duplicar el número de réplicas
+          periodSeconds: 30
+    scaleDown:
+      # Bajar despacio: cinco minutos de observación antes de retirar una
+      # réplica. Sin esta ventana, un tráfico irregular provoca que el
+      # autoescalador suba y baje sin parar. Se llama oscilación (flapping) y
+      # consume más que el exceso de capacidad que pretendía evitar.
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 50
+          periodSeconds: 60

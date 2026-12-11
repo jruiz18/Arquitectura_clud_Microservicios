@@ -1,0 +1,84 @@
+# Laboratorio 03 — servicio-contador
+# Arquitecturas cloud y microservicios · IBERO
+#
+# UNA SOLA RÉPLICA, Y ES A PROPÓSITO.
+#
+# Todo lo demás en este laboratorio se replica. Esto no, y entender por qué es
+# la mitad de la lección: el contador es el ÚNICO DUEÑO del estado mutable. Dos
+# réplicas serían dos contadores distintos, y volveríamos al problema del
+# Laboratorio 02.
+#
+# Eso tiene un precio, y hay que decirlo: este servicio es un punto único de
+# fallo. Si su pod se cae, el catálogo no puede contar visitas. En un sistema
+# real este papel lo hace una base de datos replicada con persistencia en
+# disco, no un servicio en memoria. Aquí se simula para no añadir dependencias
+# de instalación al laboratorio.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: contador
+  labels:
+    app: contador
+spec:
+  replicas: 1          # <-- UNA. Ver el comentario de arriba.
+  selector:
+    matchLabels:
+      app: contador
+  template:
+    metadata:
+      labels:
+        app: contador
+    spec:
+      containers:
+        - name: contador
+          image: servicio-contador:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PUERTO
+              value: "8000"
+            - name: INSTANCIA
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            # Retardo artificial. En 0 no hace nada; el paso 7 lo sube para
+            # provocar que al catálogo se le agote la espera.
+            - name: RETARDO_MS
+              value: "0"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "48Mi"
+            limits:
+              cpu: "100m"
+              memory: "128Mi"
+
+---
+# Un Service de tipo ClusterIP: visible DENTRO del clúster y en ningún otro
+# sitio. No hay forma de llegar al contador desde fuera, y así debe ser.
+apiVersion: v1
+kind: Service
+metadata:
+  name: contador
+spec:
+  type: ClusterIP
+  selector:
+    app: contador
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

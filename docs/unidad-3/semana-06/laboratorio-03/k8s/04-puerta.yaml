@@ -1,0 +1,70 @@
+# Laboratorio 03 — puerta de entrada única
+# Arquitecturas cloud y microservicios · IBERO
+#
+# LA ÚNICA PIEZA EXPUESTA AL EXTERIOR.
+#
+# En el Laboratorio 02, el NodePort 30080 llevaba al catálogo. Ahora lleva aquí,
+# y el catálogo ha quedado en la red interna. Desde fuera, el sistema entero
+# tiene UNA dirección.
+#
+# OJO: el puerto 30080 es el mismo que usaba el Service del Laboratorio 02. Si
+# aquel sigue desplegado, este manifiesto fallará con un conflicto de puerto.
+# Bórrelo antes:
+#     kubectl delete service catalogo --ignore-not-found
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: puerta
+  labels:
+    app: puerta
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: puerta
+  template:
+    metadata:
+      labels:
+        app: puerta
+    spec:
+      containers:
+        - name: puerta
+          image: puerta:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "32Mi"
+            limits:
+              cpu: "100m"
+              memory: "64Mi"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: puerta
+spec:
+  type: NodePort
+  selector:
+    app: puerta
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      nodePort: 30080     # la dirección pública del sistema

@@ -1,0 +1,89 @@
+# Laboratorio 03 — servicio-pedidos
+# Arquitecturas cloud y microservicios · IBERO
+#
+# DOS RÉPLICAS, y aquí hay una trampa deliberada.
+#
+# Los pedidos se guardan en la memoria de cada réplica. Con dos réplicas, cada
+# una tiene su propia lista: un pedido creado por una no lo ve la otra. Es
+# exactamente el defecto que el contador acaba de dejar de tener.
+#
+# Está así a propósito. Encontrarlo es parte del análisis del laboratorio, y
+# arreglarlo es parte de la Actividad 6.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pedidos
+  labels:
+    app: pedidos
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: pedidos
+  template:
+    metadata:
+      labels:
+        app: pedidos
+    spec:
+      containers:
+        - name: pedidos
+          image: servicio-pedidos:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PUERTO
+              value: "8000"
+            - name: INSTANCIA
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: CATALOGO_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: ajustes
+                  key: CATALOGO_URL
+            - name: TIEMPO_ESPERA_MS
+              valueFrom:
+                configMapKeyRef:
+                  name: ajustes
+                  key: TIEMPO_ESPERA_MS
+            - name: REINTENTOS
+              valueFrom:
+                configMapKeyRef:
+                  name: ajustes
+                  key: REINTENTOS
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pedidos
+spec:
+  type: ClusterIP
+  selector:
+    app: pedidos
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

@@ -1,0 +1,122 @@
+# Archivos del Laboratorio 03
+
+Código y manifiestos del sistema de cuatro servicios de la Semana 6.
+La guía paso a paso está en
+[`03-laboratorio-03-comunicacion.md`](../03-laboratorio-03-comunicacion.md).
+
+## Qué hay aquí
+
+| Carpeta o archivo | Contenido |
+|---|---|
+| `contador/` | `servicio-contador`: el único dueño del estado mutable. 1 réplica, y es a propósito. |
+| `catalogo/` | `servicio-catalogo` versión 2: ya no cuenta visitas, las pregunta. |
+| `pedidos/` | `servicio-pedidos`: servicio nuevo que depende del catálogo para validar productos. |
+| `puerta/` | La puerta de entrada única: nginx con una configuración, sin código propio. |
+| `k8s/` | Los cinco manifiestos, numerados en el orden en que se aplican. |
+| `contrato.yaml` | La API pública en OpenAPI 3.0. Se puede abrir en editor.swagger.io. |
+| `construir.sh` · `construir.ps1` | Construyen las cuatro imágenes. Se sitúan solos. |
+| `desplegar.sh` · `desplegar.ps1` | Cargan las imágenes y aplican los manifiestos en orden. |
+
+## Arranque rápido
+
+En Windows (PowerShell):
+
+```bash
+.\construir.ps1
+```
+
+```bash
+.\desplegar.ps1
+```
+
+En Linux o macOS:
+
+```bash
+bash construir.sh
+```
+
+```bash
+bash desplegar.sh
+```
+
+Los cuatro scripts se sitúan solos en esta carpeta, así que se pueden invocar desde
+cualquier sitio. **El resto de los comandos del laboratorio, no**: hay que hacer `cd` aquí.
+
+## Las cuatro imágenes
+
+| Imagen | Base | Tamaño aproximado |
+|---|---|---|
+| `servicio-contador:1.0` | `python:3.12-slim` | 119 MB |
+| `servicio-catalogo:2.0` | `python:3.12-slim` | 119 MB |
+| `servicio-pedidos:1.0` | `python:3.12-slim` | 119 MB |
+| `puerta:1.0` | `nginx:1.27-alpine` | 48 MB |
+
+> El catálogo es `2.0` y no `1.0` porque su código cambió respecto al Laboratorio 01.
+> Reutilizar una etiqueta para código distinto es la forma más rápida de no saber nunca qué
+> está corriendo.
+
+## Ninguno necesita instalar dependencias
+
+Los tres servicios de Python usan **solo la biblioteca estándar**: ni `pip install` ni
+archivos de requisitos. Es una decisión del laboratorio para que el tiempo se vaya en los
+conceptos y no en la gestión de paquetes.
+
+## Probar sin Kubernetes
+
+Los tres servicios de Python se pueden correr directamente, útil para depurar. Cada uno en
+una terminal distinta:
+
+```bash
+PUERTO=9001 INSTANCIA=contador-1 python3 contador/app.py
+```
+
+```bash
+PUERTO=9002 INSTANCIA=catalogo-a CONTADOR_URL=http://127.0.0.1:9001 python3 catalogo/app.py
+```
+
+```bash
+PUERTO=9003 INSTANCIA=pedidos-1 CATALOGO_URL=http://127.0.0.1:9002 python3 pedidos/app.py
+```
+
+En Windows, `python` en lugar de `python3`, y las variables se ponen antes, por separado:
+
+```bash
+$env:PUERTO=9001; $env:INSTANCIA="contador-1"; python contador\app.py
+```
+
+Después:
+
+```bash
+curl http://127.0.0.1:9002/api/visitas
+```
+
+> La puerta nginx **no** se puede probar así: espera resolver los nombres `catalogo` y
+> `pedidos`, que solo existen dentro del clúster.
+
+## Variables de entorno
+
+| Variable | Servicios | Por omisión | Para qué |
+|---|---|---|---|
+| `PUERTO` | los tres | `8000` | Puerto de escucha |
+| `INSTANCIA` | los tres | nombre del host | Con qué nombre se identifica el servicio |
+| `RETARDO_MS` | contador | `0` | Retardo artificial. El paso 8 lo usa para provocar esperas agotadas |
+| `CONTADOR_URL` | catálogo | `http://contador:8000` | Dónde está el contador |
+| `CATALOGO_URL` | pedidos | `http://catalogo:8000` | Dónde está el catálogo |
+| `TIEMPO_ESPERA_MS` | catálogo, pedidos | `2000` | Cuánto se espera a una dependencia |
+| `REINTENTOS` | catálogo, pedidos | `0` | Cuántas veces se reintenta una llamada fallida |
+
+En el clúster, las cuatro últimas se leen del ConfigMap `ajustes`, no están escritas en los
+manifiestos. Así se cambian sin reconstruir imágenes.
+
+## Defectos deliberados
+
+Dos, y están en `pedidos`:
+
+1. **Los pedidos viven en memoria**, en cada una de las dos réplicas. La lista depende de
+   quién responda.
+2. **La tabla de claves de idempotencia también vive en memoria**, así que un reintento que
+   caiga en la otra réplica duplica el pedido igualmente.
+
+No son descuidos: son el problema que la
+[Actividad 6](../../../actividades/actividad-6-tarea-3.md) pide resolver. El paso 12 del
+laboratorio los saca a la luz.

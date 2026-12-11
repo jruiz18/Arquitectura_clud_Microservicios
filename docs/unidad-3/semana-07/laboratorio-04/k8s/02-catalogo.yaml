@@ -1,0 +1,132 @@
+# Laboratorio 04 — servicio-catalogo v2
+# Arquitecturas cloud y microservicios · IBERO
+#
+# TRES RÉPLICAS, y ahora las tres informan el mismo número de visitas.
+# No porque se hayan puesto de acuerdo entre ellas, sino porque ninguna de las
+# tres guarda el contador: las tres preguntan al mismo sitio.
+#
+# Diferencia con el Laboratorio 02, en una línea: el Service ya no es NodePort.
+# El catálogo deja de estar expuesto al exterior y solo se alcanza a través de
+# la puerta. Es el patrón de puerta de entrada única.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogo
+  labels:
+    app: catalogo
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: catalogo
+  template:
+    metadata:
+      # Anotaciones que le dicen al recolector de métricas dónde buscar.
+      # Prometheus, configurado para descubrir pods, lee estas tres y sabe
+      # que este pod expone métricas, en qué puerto y en qué ruta.
+      #
+      # OJO: son solo una CONVENCIÓN, no una característica de Kubernetes.
+      # Si no hay un Prometheus configurado para leerlas, no hacen nada. Se
+      # ponen igualmente: cuando se instale, el sistema ya está listo.
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+      labels:
+        app: catalogo
+    spec:
+      # ------------------------------------------------ seguridad del pod
+      # CAMBIO RESPECTO AL LABORATORIO 03. Estas restricciones no se piden
+      # porque suenen bien: cada una cierra una vía concreta.
+      securityContext:
+        # No arrancar si la imagen pretende correr como root. Es una red de
+        # seguridad: si alguien quita el USER del Dockerfile, el pod no
+        # arranca en lugar de arrancar con privilegios en silencio.
+        runAsNonRoot: true
+        # El uid 1000 es el de `appuser`, creado en el Dockerfile. Comprobado
+        # con `docker run --rm servicio-catalogo:2.0 id`.
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: catalogo
+          image: servicio-catalogo:2.0      # misma etiqueta, codigo con observabilidad
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: PUERTO
+              value: "8000"
+            - name: INSTANCIA
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            # Los tres siguientes NO están escritos aquí: se leen del ConfigMap
+            # `ajustes`. Así se pueden cambiar sin reconstruir la imagen.
+            - name: CONTADOR_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: ajustes
+                  key: CONTADOR_URL
+            - name: TIEMPO_ESPERA_MS
+              valueFrom:
+                configMapKeyRef:
+                  name: ajustes
+                  key: TIEMPO_ESPERA_MS
+            - name: REINTENTOS
+              valueFrom:
+                configMapKeyRef:
+                  name: ajustes
+                  key: REINTENTOS
+          # La sonda consulta /health, que NO llama al contador. Si lo hiciera,
+          # una caída del contador reiniciaría los tres catálogos, que están
+          # sanos. Un fallo de una dependencia se informa en la respuesta
+          # (con un 503), no en la sonda de vida.
+          # ------------------------------------------ seguridad del contenedor
+          securityContext:
+            # Impide que un proceso dentro del contenedor gane privilegios.
+            allowPrivilegeEscalation: false
+            # El sistema de archivos de la imagen, de solo lectura. Un atacante
+            # no puede dejar nada escrito. Comprobado: estos servicios de Python
+            # funcionan así sin cambios, porque no escriben archivos.
+            readOnlyRootFilesystem: true
+            capabilities:
+              # Ninguna capacidad del kernel. Un servicio HTTP que escucha en
+              # un puerto por encima de 1024 no necesita ninguna.
+              drop: ["ALL"]
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogo
+spec:
+  type: ClusterIP       # <-- ya no NodePort. Solo se entra por la puerta.
+  selector:
+    app: catalogo
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

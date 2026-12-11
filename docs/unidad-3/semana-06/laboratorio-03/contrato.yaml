@@ -1,0 +1,418 @@
+# Contrato de la API pública del sistema — Laboratorio 03
+# Arquitecturas cloud y microservicios · IBERO
+#
+# QUÉ ES ESTE ARCHIVO
+# -------------------
+# La descripción formal de lo que el sistema ofrece al exterior, escrita en
+# OpenAPI 3.0. No es documentación decorativa: es el CONTRATO.
+#
+# Para qué sirve de verdad:
+#   - Un cliente puede escribirse contra este archivo antes de que el servidor
+#     exista. Las dos partes trabajan en paralelo.
+#   - Herramientas como Swagger UI lo convierten en documentación navegable, y
+#     openapi-generator en código cliente, sin escribir una línea a mano.
+#   - Un cambio que rompa a los consumidores se ve aquí como una diferencia en
+#     el archivo, antes de desplegarlo.
+#
+# LO QUE NO DESCRIBE, Y ES DELIBERADO
+# -----------------------------------
+# El servicio-contador no aparece. No es un olvido: el contador es un detalle
+# interno del sistema y no forma parte de lo que se promete al exterior. Un
+# contrato describe la frontera, no las tripas. Si mañana el contador se
+# reemplaza por Redis, este archivo no cambia, y por eso se puede reemplazar.
+#
+# CÓMO VERLO EN UNA PÁGINA NAVEGABLE
+#   1. Abra https://editor.swagger.io
+#   2. File -> Import file -> elija este contrato.yaml
+#   3. La columna derecha muestra la documentación generada.
+
+openapi: 3.0.3
+
+info:
+  title: Sistema de catálogo y pedidos
+  description: |
+    API pública del sistema construido en los Laboratorios 01 a 03 del módulo
+    Arquitecturas cloud y microservicios.
+
+    Todas las rutas se sirven a través de la **puerta de entrada** (patrón API
+    Gateway). Los servicios internos —catálogo, pedidos y contador— no tienen
+    dirección pública.
+
+    **Correlación.** Toda petición puede traer la cabecera `X-Correlacion`. Si
+    no la trae, la puerta genera una y la propaga a todos los servicios
+    internos. La respuesta siempre la devuelve, y aparece en los registros de
+    cada servicio que participó. Es el mecanismo para seguir una petición por
+    todo el sistema.
+  version: "1.0.0"
+  contact:
+    name: Maestría en Ingeniería de Software · IBERO
+
+servers:
+  - url: http://localhost:30080
+    description: Clúster local, a través del NodePort de la puerta
+  - url: http://puerta:8080
+    description: Desde dentro del clúster, por el nombre del Service
+
+tags:
+  - name: productos
+    description: Catálogo de productos (solo lectura)
+  - name: visitas
+    description: Contador de visitas del catálogo
+  - name: pedidos
+    description: Registro de pedidos
+
+paths:
+  /health:
+    get:
+      tags: [productos]
+      summary: Salud de la puerta
+      description: |
+        Responde la puerta misma, sin consultar a los servicios internos.
+        Informa que la puerta está en pie, **no** que el sistema entero lo esté.
+      responses:
+        "200":
+          description: La puerta responde
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estado: { type: string, example: ok }
+                  servicio: { type: string, example: puerta }
+
+  /api/productos:
+    get:
+      tags: [productos]
+      summary: Lista el catálogo completo
+      parameters:
+        - $ref: "#/components/parameters/Correlacion"
+      responses:
+        "200":
+          description: Catálogo de productos
+          headers:
+            X-Instancia:
+              $ref: "#/components/headers/XInstancia"
+            X-Correlacion:
+              $ref: "#/components/headers/XCorrelacion"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  instancia:
+                    type: string
+                    description: Réplica del catálogo que atendió
+                  productos:
+                    type: array
+                    items: { $ref: "#/components/schemas/Producto" }
+        "502":
+          $ref: "#/components/responses/PuertaSinRespuesta"
+
+  /api/productos/{id}:
+    get:
+      tags: [productos]
+      summary: Un producto por su identificador
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, example: 2 }
+        - $ref: "#/components/parameters/Correlacion"
+      responses:
+        "200":
+          description: El producto existe
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  instancia: { type: string }
+                  producto: { $ref: "#/components/schemas/Producto" }
+        "404":
+          description: No existe un producto con ese identificador
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /api/visitas:
+    get:
+      tags: [visitas]
+      summary: Consulta el contador de visitas
+      description: |
+        El catálogo **no** guarda este número: lo pide al servicio-contador.
+        Por eso todas las réplicas del catálogo informan el mismo valor.
+
+        Si el contador no responde, esta ruta devuelve **503** mientras
+        `/api/productos` sigue funcionando: es degradación parcial, no caída
+        total.
+      parameters:
+        - $ref: "#/components/parameters/Correlacion"
+      responses:
+        "200":
+          description: Valor actual del contador
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Visitas" }
+        "503":
+          $ref: "#/components/responses/DependenciaNoDisponible"
+    post:
+      tags: [visitas]
+      summary: Incrementa el contador en uno
+      description: |
+        **No es idempotente.** Dos llamadas idénticas suman dos. Es el caso que
+        el paso 8 del laboratorio usa para demostrar el peligro del reintento
+        automático.
+      parameters:
+        - $ref: "#/components/parameters/Correlacion"
+      responses:
+        "201":
+          description: Contador incrementado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Visitas" }
+        "503":
+          $ref: "#/components/responses/DependenciaNoDisponible"
+
+  /api/pedidos:
+    get:
+      tags: [pedidos]
+      summary: Lista los pedidos registrados
+      description: |
+        **Advertencia conocida.** Los pedidos viven en la memoria de la réplica
+        que los creó. Con dos réplicas, esta lista depende de cuál responda.
+        Es un defecto deliberado del proyecto base: corregirlo es parte de la
+        Actividad 6.
+      parameters:
+        - $ref: "#/components/parameters/Correlacion"
+      responses:
+        "200":
+          description: Pedidos de la réplica que respondió
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  instancia: { type: string }
+                  total: { type: integer }
+                  pedidos:
+                    type: array
+                    items: { $ref: "#/components/schemas/Pedido" }
+    post:
+      tags: [pedidos]
+      summary: Crea un pedido
+      description: |
+        Antes de crear el pedido, el servicio valida el producto consultando al
+        catálogo. De ahí salen los códigos de respuesta:
+
+        | Código | Significado |
+        |---|---|
+        | 201 | Pedido creado |
+        | 200 | La `Idempotency-Key` ya se había usado; se devuelve el pedido existente y **no** se crea otro |
+        | 400 | La petición está mal formada |
+        | 404 | El producto no existe (el catálogo respondió que no) |
+        | 503 | El catálogo no respondió; no se pudo validar, y por tanto no se creó nada |
+
+        La diferencia entre **404** y **503** es el punto: el primero es un dato
+        del catálogo, el segundo una avería. Confundirlos hace que el cliente
+        reintente lo que nunca va a funcionar, o se rinda ante lo que sí.
+      parameters:
+        - $ref: "#/components/parameters/Correlacion"
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: |
+            Clave elegida por el cliente que identifica **esta** intención de
+            pedido. Si llega dos veces la misma clave, el servidor devuelve el
+            pedido ya creado en lugar de crear otro. Es la defensa contra el
+            reintento que duplica.
+          schema: { type: string, example: "pedido-juan-2026-03-14-001" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [producto_id]
+              properties:
+                producto_id:
+                  type: integer
+                  description: Identificador de un producto del catálogo
+                  example: 2
+                cantidad:
+                  type: integer
+                  minimum: 1
+                  default: 1
+                  example: 3
+      responses:
+        "201":
+          description: Pedido creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  instancia: { type: string }
+                  pedido: { $ref: "#/components/schemas/Pedido" }
+        "200":
+          description: Clave de idempotencia repetida; no se creó un pedido nuevo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  instancia: { type: string }
+                  pedido: { $ref: "#/components/schemas/Pedido" }
+                  repetido: { type: boolean, example: true }
+                  nota: { type: string }
+        "400":
+          description: Petición mal formada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404":
+          description: El producto no existe en el catálogo
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "503":
+          $ref: "#/components/responses/DependenciaNoDisponible"
+
+  /api/pedidos/{id}:
+    get:
+      tags: [pedidos]
+      summary: Un pedido por su identificador
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, example: "3164b4f9" }
+        - $ref: "#/components/parameters/Correlacion"
+      responses:
+        "200":
+          description: El pedido existe en la réplica que respondió
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  instancia: { type: string }
+                  pedido: { $ref: "#/components/schemas/Pedido" }
+        "404":
+          description: |
+            No se encontró. Ojo: puede existir **en otra réplica**. Ver la
+            advertencia de `GET /api/pedidos`.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+components:
+  parameters:
+    Correlacion:
+      name: X-Correlacion
+      in: header
+      required: false
+      description: |
+        Identificador de la petición. Si no se envía, la puerta genera uno.
+        Viaja a todos los servicios internos y aparece en sus registros.
+      schema: { type: string, example: "a1b2c3d4e5f6" }
+
+  headers:
+    XInstancia:
+      description: Nombre de la réplica que atendió la petición
+      schema: { type: string, example: "catalogo-6fd4f58645-rwzjb" }
+    XCorrelacion:
+      description: El identificador de correlación de esta petición
+      schema: { type: string }
+
+  responses:
+    DependenciaNoDisponible:
+      description: |
+        Un servicio del que este depende no respondió. **No es un error del
+        cliente**: la petición era válida. Un cliente bien escrito puede
+        reintentar un 503; no debe reintentar un 500.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string, example: "dependencia no disponible" }
+              dependencia: { type: string, example: "servicio-contador" }
+              motivo:
+                type: string
+                example: "tiempo de espera agotado (2000 ms)"
+              intentos:
+                type: integer
+                description: Cuántas veces se intentó antes de rendirse
+                example: 1
+              instancia: { type: string }
+
+    PuertaSinRespuesta:
+      description: |
+        Generado por la **puerta**, no por un servicio interno. Significa que
+        el servicio de destino no respondió en absoluto (502) o tardó más de
+        los 5 s que la puerta espera (504).
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error: { type: string }
+              origen: { type: string, example: "puerta" }
+
+  schemas:
+    Producto:
+      type: object
+      properties:
+        id: { type: integer, example: 2 }
+        nombre: { type: string, example: "Monitor 27 pulgadas" }
+        precio:
+          type: integer
+          description: Precio en pesos colombianos, sin decimales
+          example: 1150000
+
+    Visitas:
+      type: object
+      properties:
+        instancia:
+          type: string
+          description: Réplica del catálogo que atendió
+        visitas:
+          type: integer
+          description: Total de visitas, igual para todas las réplicas
+          example: 3
+        contador:
+          type: string
+          description: Instancia del servicio-contador que dio el número
+          example: "contador-7d9f4b8c5-k2mxp"
+
+    Pedido:
+      type: object
+      properties:
+        id: { type: string, example: "3164b4f9" }
+        producto_id: { type: integer, example: 2 }
+        producto_nombre: { type: string, example: "Monitor 27 pulgadas" }
+        cantidad: { type: integer, example: 3 }
+        precio_unitario: { type: integer, example: 1150000 }
+        total:
+          type: integer
+          description: precio_unitario x cantidad
+          example: 3450000
+        creado:
+          type: string
+          format: date-time
+          example: "2026-12-11T05:14:07+00:00"
+        atendido_por:
+          type: string
+          description: Réplica de pedidos que creó el pedido
+        catalogo_consultado:
+          type: string
+          description: Réplica del catálogo que validó el producto
+        correlacion:
+          type: string
+          description: Identificador con el que se puede rastrear esta operación
+
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        instancia: { type: string }

@@ -1,0 +1,41 @@
+# Laboratorio 03 — Configuración compartida
+# Arquitecturas cloud y microservicios · IBERO
+#
+# POR QUÉ ESTO ESTÁ AQUÍ Y NO EN LAS IMÁGENES
+# -------------------------------------------
+# Los tiempos de espera y el número de reintentos son CONFIGURACIÓN, no código.
+# Dependen de dónde corra el sistema: en un portátil lento conviene esperar más
+# que en un centro de datos.
+#
+# Si estuvieran escritos en app.py, cambiar un tiempo de espera obligaría a
+# reconstruir la imagen y volver a desplegar. Estando aquí, se cambian con un
+# comando y un reinicio:
+#
+#     kubectl edit configmap ajustes
+#     kubectl rollout restart deployment/catalogo
+#
+# Es el tercer factor de la metodología Twelve-Factor App: la configuración vive
+# en el entorno, no en el artefacto.
+#
+# LO QUE NO VA AQUÍ: contraseñas, claves ni tokens. Un ConfigMap se guarda en
+# texto plano y cualquiera con acceso al clúster lo lee. Para eso están los
+# Secret, que se ven en el Laboratorio 04.
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ajustes
+data:
+  # Cuánto se espera a un servicio del que dependemos antes de rendirse.
+  # 2000 ms es generoso para una red local; en producción sería menos.
+  TIEMPO_ESPERA_MS: "2000"
+
+  # Cuántas veces se vuelve a intentar una llamada fallida.
+  # Arranca en 0 a propósito: el paso 8 del laboratorio lo sube a 2 para
+  # demostrar que reintentar una operación no idempotente duplica trabajo.
+  REINTENTOS: "0"
+
+  # Direcciones internas. Son nombres de Service, no de máquinas: el DNS del
+  # clúster los resuelve y el Service reparte entre las réplicas.
+  CONTADOR_URL: "http://contador:8000"
+  CATALOGO_URL: "http://catalogo:8000"
