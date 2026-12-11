@@ -7,7 +7,7 @@
 | **Instrumento** | Tarea 3 — Aplicación funcional + informe técnico |
 | **Modalidad** | Colaborativa · los mismos equipos de 2 a 3 estudiantes |
 | **Paso ABP** | **Paso 3 — Desarrollo de soluciones** y **Paso 4 — Evaluación y reflexión** |
-| **Semana sugerida de entrega** | 8 |
+| **Semana sugerida de entrega** | 7 |
 | **Entregable** | Aplicación distribuida funcional + informe técnico en PDF + código fuente |
 
 ## Saberes evaluados

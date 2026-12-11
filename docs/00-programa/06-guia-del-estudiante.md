@@ -2,7 +2,7 @@
 
 ## 1. Cómo está organizado el módulo
 
-Ocho semanas, tres unidades, seis actividades calificables. Cada semana tiene su propia
+Ocho semanas —siete de contenido y una de cierre—, tres unidades y seis actividades calificables. Cada semana tiene su propia
 carpeta con cinco piezas:
 
 | Archivo | Para qué sirve |
@@ -23,7 +23,7 @@ Antes de la Semana 3 debe tener funcionando:
 | **Docker Desktop** o **Docker Engine + Compose** | Contenerización (Unidad 1 y 3) | `docker run hello-world` |
 | **Editor de código** (VS Code recomendado) | Desarrollo | — |
 | **Cliente HTTP** (curl, Postman o Insomnia) | Pruebas de APIs (Unidad 3) | `curl --version` |
-| **kubectl + minikube / kind / Docker Desktop K8s** | Orquestación (Semanas 3 y 7) | `kubectl version --client` |
+| **kubectl + minikube / kind / Docker Desktop K8s** | Orquestación (Semanas 3, 4, 6 y 7) | `kubectl version --client` |
 | **Cuenta en una nube de práctica** | Despliegue (Actividad 6) | Capa gratuita de AWS, Azure o GCP |
 
 La [Semana 1](../unidad-1/semana-01/README.md) incluye el laboratorio de preparación del

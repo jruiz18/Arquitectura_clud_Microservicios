@@ -396,8 +396,8 @@ App** (https://12factor.net), referencia técnica que acompañará las semanas 2
 flowchart LR
     C["<b>Entorno cloud</b><br/>elástico, medido,<br/>multiinquilino,<br/>falible"]
     A["<b>Aplicación</b><br/>sin estado, replicable,<br/>configurable, tolerante<br/>a fallos"]
-    M["<b>Microservicios</b><br/>Semana 2"]
-    D["<b>Contenedores</b><br/>Semana 3"]
+    M["<b>Microservicios</b><br/>Semana 1"]
+    D["<b>Contenedores</b><br/>Semana 2"]
     C -->|"impone"| A
     A -->|"se organiza como"| M
     A -->|"se empaqueta en"| D

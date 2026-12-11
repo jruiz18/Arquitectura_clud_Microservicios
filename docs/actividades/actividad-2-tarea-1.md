@@ -7,7 +7,7 @@
 | **Instrumento** | Tarea 1 — Informe de análisis |
 | **Modalidad** | Colaborativa · equipos de 2 a 3 estudiantes, conformados libremente |
 | **Paso ABP** | **Paso 1 — Identificación del problema** |
-| **Semana sugerida de entrega** | 3 |
+| **Semana sugerida de entrega** | 4 |
 | **Entregable** | Informe en Word o PDF, Normas APA |
 
 ## Saberes evaluados

@@ -41,10 +41,10 @@ comunicación entre servicios, la contenerización y el despliegue de aplicacion
 |---|---|
 | Diseño de APIs REST: recursos, verbos, códigos de estado, versionado | Semana 6 |
 | Comunicación entre microservicios: síncrona y asíncrona | Semana 6 |
-| Contenerización y buenas prácticas de imágenes | Semanas 3 y 7 |
-| Despliegue con Kubernetes: objetos y manifiestos | Semana 7 |
-| Automatización: integración y entrega continua | Semana 7 |
-| Uso responsable de recursos de infraestructura | Semana 8 |
+| Contenerización y buenas prácticas de imágenes | [Semana 2 · Laboratorio 01](../unidad-1/semana-01/03-laboratorio-01-entorno.md) |
+| Despliegue con Kubernetes: objetos y manifiestos | [Semana 3 · Teoría, §4](../unidad-1/semana-03/01-orquestacion-kubernetes.md) y [Semana 4 · Laboratorio 02](../unidad-1/semana-04/03-laboratorio-02-kubernetes.md) |
+| Automatización: integración y entrega continua | Semana 6 |
+| Uso responsable de recursos de infraestructura | Semana 5 · criterios de costos · y [Semana 3 · Teoría, §7](../unidad-1/semana-03/01-orquestacion-kubernetes.md) |
 
 ## Bibliografía de la actividad
 

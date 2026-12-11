@@ -42,10 +42,11 @@ El cuestionario cubre el contenido de las semanas 1 y 2. Repase en particular:
 | Definición NIST y las cinco características esenciales | [Semana 1 · Teoría, §2 y §3](../unidad-1/semana-01/01-fundamentos-cloud.md) |
 | Escalabilidad frente a elasticidad; vertical frente a horizontal | [Semana 1 · Teoría, §3.4](../unidad-1/semana-01/01-fundamentos-cloud.md) |
 | Máquinas virtuales frente a contenedores | [Semana 1 · Teoría, §4](../unidad-1/semana-01/01-fundamentos-cloud.md) |
+| Imagen, contenedor y capas; estado en memoria bajo réplica | [Semana 2 · Laboratorio 01](../unidad-1/semana-01/03-laboratorio-01-entorno.md) |
 | Responsabilidad compartida | [Semana 1 · Teoría, §5](../unidad-1/semana-01/01-fundamentos-cloud.md) |
 | Qué exige el entorno cloud al diseño de la aplicación | [Semana 1 · Teoría, §7](../unidad-1/semana-01/01-fundamentos-cloud.md) |
-| Monolito frente a microservicios; principios de microservicios | Semana 2 |
-| Fundamentos de orquestación | Semana 2 y 3 |
+| Monolito frente a microservicios; principios de microservicios | [Semana 1 · Teoría, §1 y §7](../unidad-1/semana-01/01-fundamentos-cloud.md) y presentación de la Semana 1 |
+| Nociones de orquestación: estado deseado y reconciliación | Presentación de la Semana 1, bloque de orquestación |
 
 Las preguntas del paso 7 del [Laboratorio 01](../unidad-1/semana-01/03-laboratorio-01-entorno.md)
 son una buena autoevaluación previa.

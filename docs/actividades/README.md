@@ -6,11 +6,11 @@ conceptual y una **tarea colaborativa** aplicada a un caso empresarial.
 | # | Actividad | Unidad | RAE | Semana | Modalidad | Paso ABP |
 |---|---|---|---|---|---|---|
 | [1](actividad-1-cuestionario-1.md) | Identificando los fundamentos de la computación en la nube y principios de microservicios | 1 | 1 | 2 | Individual | — |
-| [2](actividad-2-tarea-1.md) | Analizando tecnologías de contenedores y orquestación | 1 | 1 | 3 | Colaborativa | Paso 1 |
-| [3](actividad-3-cuestionario-2.md) | Reconociendo los modelos de servicio y despliegue en la nube | 2 | 2 | 4 | Individual | — |
-| [4](actividad-4-tarea-2.md) | Evaluando alternativas de arquitecturas cloud | 2 | 2 | 5 | Colaborativa | Paso 2 |
+| [2](actividad-2-tarea-1.md) | Analizando tecnologías de contenedores y orquestación | 1 | 1 | 4 | Colaborativa | Paso 1 |
+| [3](actividad-3-cuestionario-2.md) | Reconociendo los modelos de servicio y despliegue en la nube | 2 | 2 | 5 | Individual | — |
+| [4](actividad-4-tarea-2.md) | Evaluando alternativas de arquitecturas cloud | 2 | 2 | 6 | Colaborativa | Paso 2 |
 | [5](actividad-5-cuestionario-3.md) | Identificando prácticas de desarrollo, integración y despliegue | 3 | 3 | 6 | Individual | — |
-| [6](actividad-6-tarea-3.md) | Implementando aplicación basada en microservicios | 3 | 3 y 4 | 8 | Colaborativa | Pasos 3 y 4 |
+| [6](actividad-6-tarea-3.md) | Implementando aplicación basada en microservicios | 3 | 3 y 4 | 7 | Colaborativa | Pasos 3 y 4 |
 
 ## El hilo del caso empresarial
 

@@ -6,7 +6,7 @@
 | **RAE** | 2 — Evaluar los modelos de servicio y despliegue en la nube (IaaS, PaaS, SaaS) y su impacto en el diseño de arquitecturas basadas en microservicios |
 | **Instrumento** | Cuestionario 2 |
 | **Modalidad** | Individual |
-| **Semana sugerida de entrega** | 4 |
+| **Semana sugerida de entrega** | 5 |
 | **Entregable** | Respuesta al cuestionario |
 
 ## Saberes evaluados
@@ -39,8 +39,8 @@ microservicios.
 
 | Tema | Dónde |
 |---|---|
-| Modelos de servicio: IaaS, PaaS y SaaS | Semana 4 |
-| Frontera de responsabilidad compartida en cada modelo | Semana 4 |
+| Modelos de servicio: IaaS, PaaS y SaaS | Semana 5 |
+| Frontera de responsabilidad compartida en cada modelo | Semana 5 · y [Semana 1 · Teoría, §5](../unidad-1/semana-01/01-fundamentos-cloud.md) |
 | Modelos de despliegue: pública, privada, híbrida y multinube | Semana 5 |
 | Arquitecturas de referencia y patrones para microservicios en la nube | Semana 5 |
 | Criterios de selección: escalabilidad, disponibilidad, seguridad y costos | Semana 5 |

@@ -7,7 +7,7 @@
 | **Instrumento** | Tarea 2 — Informe de evaluación y selección |
 | **Modalidad** | Colaborativa · los mismos equipos de 2 a 3 estudiantes |
 | **Paso ABP** | **Paso 2 — Investigación y análisis** |
-| **Semana sugerida de entrega** | 5 |
+| **Semana sugerida de entrega** | 6 |
 | **Entregable** | Informe en Word o PDF, Normas APA |
 
 ## Saberes evaluados

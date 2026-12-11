@@ -3,7 +3,13 @@
 **RAE 2.** Evaluar los modelos de servicio y despliegue en la nube (IaaS, PaaS, SaaS) y su
 impacto en el diseño de arquitecturas basadas en microservicios.
 
-**Duración:** semanas 5 y 6 · 12 h HTD · 24 h HTI
+**Duración:** semana 5 · 6 h HTD · 12 h HTI
+
+> **Unidad concentrada.** Los cuatro contenidos del PAC se desarrollan en una sola semana de
+> teoría. Es la unidad más conceptual del módulo: no introduce herramienta nueva, sino los
+> criterios con los que se decide. El informe que la evalúa —la **Actividad 4**— se redacta
+> durante la Semana 6 y se entrega al cierre de esa semana, para que el equipo disponga de
+> una semana completa de trabajo independiente sobre su caso.
 
 ## Contenidos previstos (PAC)
 
@@ -13,16 +19,24 @@ impacto en el diseño de arquitecturas basadas en microservicios.
 - Criterios de selección de servicios cloud según escalabilidad, disponibilidad, seguridad
   y costos.
 
+## Recorrido de la unidad
+
+```mermaid
+flowchart LR
+    S5["<b>Semana 5</b> · teoría<br/>Modelos de servicio y despliegue ·<br/>arquitecturas de referencia<br/>y criterios de selección"]
+    S5 -.-> A3["Actividad 3<br/>Cuestionario 2<br/>cierra en la S5"]
+    S5 -.-> A4["Actividad 4<br/>Tarea 2 · ABP Paso 2<br/>cierra en la S6"]
+```
+
 ## Semanas
 
 | Semana | Modalidad | Tema | Material |
 |---|---|---|---|
-| 5 | Teoría | Modelos de servicio IaaS, PaaS y SaaS, y modelos de despliegue | [Ir →](semana-05/README.md) |
-| 6 | Laboratorio | Arquitecturas de referencia, patrones y criterios de selección | [Ir →](semana-06/README.md) |
+| 5 | Teoría | Modelos de servicio y despliegue · arquitecturas de referencia y criterios de selección | [Ir →](semana-05/README.md) |
 
 ## Actividades evaluadas
 
-| Actividad | Modalidad | Semana | Ficha |
+| Actividad | Modalidad | Semana de entrega | Ficha |
 |---|---|---|---|
 | 3 · Cuestionario 2 | Individual | 5 | [Ver](../actividades/actividad-3-cuestionario-2.md) |
 | 4 · Tarea 2 (ABP Paso 2) | Colaborativa 2–3 | 6 | [Ver](../actividades/actividad-4-tarea-2.md) |
