@@ -471,29 +471,74 @@ curl http://puerta:8080/health
 
 ### 3.2 Los atajos, según su clúster
 
-**Docker Desktop.** El NodePort sí se ve en `localhost`:
+> **Antes de nada: `localhost:30080` NO funciona en todos los clústeres.** Solo lo hace con
+> Docker Desktop. Con minikube o kind, el NodePort vive en la IP interna del nodo y un
+> `curl` a `localhost:30080` responde
+> `Failed to connect to localhost:30080: Could not connect to server`.
+> Es el error más frecuente de este laboratorio y no significa que algo esté mal desplegado.
+
+Para no tener que acordarse en cada paso, **guarde la dirección de la puerta en una
+variable** y úsela en todos los `curl` del resto del laboratorio.
+
+**Docker Desktop.** El NodePort sí se ve en `localhost`.
+
+En PowerShell:
 
 ```bash
-curl.exe http://localhost:30080/health
+$PUERTA = "http://localhost:30080"
 ```
+
+En Linux o macOS:
 
 ```bash
-curl http://localhost:30080/health
+PUERTA=http://localhost:30080
 ```
 
-**minikube.** No publica el NodePort en `localhost`. Pida la dirección:
+**minikube.** No publica el NodePort en `localhost`. Pida la dirección al propio minikube.
+
+En PowerShell:
 
 ```bash
-minikube service puerta --url
+$PUERTA = (minikube service puerta --url)
 ```
 
-Devuelve algo como `http://192.168.49.2:31234`. Úsela:
+En Linux o macOS:
 
 ```bash
-curl.exe http://192.168.49.2:31234/health
+PUERTA=$(minikube service puerta --url)
 ```
+
+Devuelve algo como `http://192.168.49.2:31234`. Compruebe que la variable quedó bien:
+
+```bash
+echo $PUERTA
+```
+
+> **Si `minikube service puerta --url` se queda colgado sin devolver el prompt**, no está
+> fallando: con el driver de Docker en Windows abre un túnel, y **la dirección solo vive
+> mientras esa ventana siga abierta**. Déjela abierta y abra una segunda terminal para los
+> `curl`. En esa segunda terminal tendrá que volver a definir `$PUERTA` con la dirección
+> que imprimió la primera.
 
 **kind.** Igual que minikube; si no funciona, use el método universal del 3.1.
+
+**Compruebe que la puerta responde**, sea cual sea su clúster:
+
+```bash
+curl.exe "$PUERTA/health"
+```
+
+```bash
+curl "$PUERTA/health"
+```
+
+```
+{"estado":"ok","servicio":"puerta"}
+```
+
+> A partir de aquí, cada vez que el laboratorio escriba `$PUERTA` se refiere a esta
+> variable. Si abre una terminal nueva, vuelva a definirla: las variables no sobreviven al
+> cierre de la ventana.
 
 ### 3.3 Las cuatro rutas
 
@@ -662,11 +707,16 @@ curl -X POST -H 'Content-Type: application/json' -d '{"producto_id":2,"cantidad"
 ```
 
 En PowerShell, fuera del pod, el mismo comando se escribe así —las comillas de Windows son
-distintas y es una causa frecuente de error:
+distintas y es una causa frecuente de error. Usa la variable `$PUERTA` que definió en el
+paso 3.2; si no la tiene definida en esta terminal, vuelva a definirla antes:
 
 ```bash
-curl.exe -X POST -H "Content-Type: application/json" -d '{\"producto_id\":2,\"cantidad\":3}' http://localhost:30080/api/pedidos
+curl.exe -X POST -H "Content-Type: application/json" -d '{\"producto_id\":2,\"cantidad\":3}' "$PUERTA/api/pedidos"
 ```
+
+> **Si responde `Failed to connect to localhost:30080`,** es que `$PUERTA` está vacía y
+> PowerShell mandó el `curl` a una dirección incompleta, o que escribió `localhost:30080` a
+> mano en un clúster minikube. Vuelva al paso 3.2 y compruebe con `echo $PUERTA`.
 
 Salida real:
 
@@ -1488,6 +1538,7 @@ Actividad 6.
 | El pod `puerta` queda en `CrashLoopBackOff` | nginx resuelve los nombres de los servicios al arrancar. Si `catalogo` o `pedidos` no existen todavía, no arranca. | Aplique los manifiestos en orden (00, 01, 02, 03, 04). Si ya pasó: `kubectl rollout restart deployment/puerta`. |
 | La puerta devuelve 502 aunque los pods estén `Running` | Borró y recreó un Service: su IP cambió y nginx tiene la vieja en caché. | `kubectl rollout restart deployment/puerta`. |
 | `connection refused` al llamar a `puerta:8080` desde el pod `probador` | El pod `puerta` no está `Ready`. | `kubectl get pods -l app=puerta` y `kubectl describe pod <nombre>`. |
+| `curl: (7) Failed to connect to localhost:30080: Could not connect to server` | `localhost:30080` solo funciona con Docker Desktop. Con minikube o kind el NodePort está en la IP interna del nodo. | Paso 3.2: `$PUERTA = (minikube service puerta --url)` y use `"$PUERTA/..."` en todos los `curl`. Compruebe antes que los pods estén `Running` con `kubectl get pods`. |
 | `curl: (6) Could not resolve host: puerta` | Está ejecutando el `curl` **fuera** del clúster. Los nombres de Service solo resuelven dentro. | Use el pod `probador` del paso 3.1, o entre por el NodePort. |
 | `/api/visitas` devuelve 503 y no entiende por qué | El contador no está disponible, o está lento. | `kubectl get pods -l app=contador`, `kubectl logs -l app=contador`. Compruebe que `RETARDO_MS` sea 0: `kubectl set env deployment/contador RETARDO_MS=0`. |
 | Cambió el ConfigMap y no pasó nada | Un ConfigMap leído como variable de entorno se aplica al arrancar el contenedor, no en caliente. | `kubectl rollout restart deployment/catalogo` (o el que corresponda). |
