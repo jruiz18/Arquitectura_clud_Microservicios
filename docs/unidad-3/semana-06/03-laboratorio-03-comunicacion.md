@@ -132,22 +132,29 @@ Donde dice `<su-usuario>` va su nombre de usuario de Windows. Para verlo:
 echo $env:USERNAME
 ```
 
-### Si no sabe dónde quedó, pregúnteselo al sistema
+```text
+PS C:\Users\estudiante> echo $env:USERNAME
+estudiante
+```
 
-En Windows (PowerShell):
+### Si no sabe dónde quedó, pregúnteselo al sistema
 
 ```bash
 Get-ChildItem -Path $HOME -Recurse -Filter contrato.yaml | Select-Object FullName
 ```
 
-En Linux o macOS:
+```text
+PS C:\Users\estudiante> Get-ChildItem -Path $HOME -Recurse -Filter contrato.yaml | Select-Object FullName
 
-```bash
-find ~ -name contrato.yaml
+FullName
+--------
+C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03\contrato.yaml
 ```
 
-El resultado es la ruta completa del archivo. Quite el nombre del archivo y lo que queda es
-su carpeta de trabajo.
+El resultado es la ruta completa del archivo. **Quite `\contrato.yaml` del final** y lo que
+queda es su carpeta de trabajo.
+
+> En macOS o Linux: `find ~ -name contrato.yaml`.
 
 ### Sitúese ahí y compruebe
 
@@ -157,20 +164,37 @@ Pegue **su** ruta, la que acaba de obtener:
 cd C:\Users\<su-usuario>\docs\unidad-3\semana-06\laboratorio-03
 ```
 
-No siga sin ver esta lista. En Windows:
+No siga sin ver esta lista:
 
 ```bash
 dir
 ```
 
-En Linux o macOS:
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> dir
 
-```bash
-ls
+    Directorio: C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03
+
+Mode    LastWriteTime      Length Name
+----    -------------      ------ ----
+d----   12/12/2026  18:40         catalogo
+d----   12/12/2026  18:40         contador
+d----   12/12/2026  18:40         k8s
+d----   12/12/2026  18:40         pedidos
+d----   12/12/2026  18:40         puerta
+-a---   12/12/2026  18:40    4821 construir.ps1
+-a---   12/12/2026  18:40    2104 construir.sh
+-a---   12/12/2026  18:40    9330 contrato.yaml
+-a---   12/12/2026  18:40    5612 desplegar.ps1
+-a---   12/12/2026  18:40    3077 desplegar.sh
+-a---   12/12/2026  18:40   28044 README.md
 ```
 
-Debe aparecer: `catalogo`, `contador`, `pedidos`, `puerta`, `k8s`, `contrato.yaml`,
-`construir.ps1`, `construir.sh`, `desplegar.ps1`, `desplegar.sh`.
+**Si no ve esas cinco carpetas y esos archivos, está en el sitio equivocado.** No siga: nada
+de lo que viene después funcionará.
+
+> **Atajo útil:** el prompt de PowerShell le dice siempre dónde está. Si no termina en
+> `laboratorio-03`, no está en la carpeta de trabajo.
 
 > **Atajo.** Los cuatro scripts se sitúan solos donde deben, así que puede invocarlos desde
 > cualquier sitio. **El resto de los comandos del laboratorio, no.**
@@ -184,15 +208,29 @@ Debe aparecer: `catalogo`, `contador`, `pedidos`, `puerta`, `k8s`, `contrato.yam
 | El **ConfigMap** `ajustes` | En el clúster, una vez aplicado. `kubectl get configmap ajustes -o yaml`. |
 | Los **registros** de los servicios | En el clúster, en memoria. `kubectl logs`. No son archivos. |
 
-### Diferencias de Windows que le van a morder
+### El entorno de este laboratorio
 
-| En los apuntes verá | En Windows (PowerShell) escriba | Por qué |
+> **Este laboratorio está escrito para Windows con Docker Desktop.** Todos los comandos del
+> cuerpo del documento se escriben tal cual en **PowerShell**. No hay que elegir entre
+> variantes ni adivinar cuál aplica: si usted está en Windows con Docker Desktop, copie y
+> pegue.
+>
+> Si usa minikube o kind, el laboratorio funciona igual, pero la forma de entrar al sistema
+> cambia: está en el [Apéndice A](#apéndice-a--otros-clústeres-minikube-y-kind).
+
+**Si trabaja en macOS o Linux**, el laboratorio es el mismo y Docker Desktop para Mac
+también publica el NodePort en `localhost`. Solo cambian cuatro cosas de escritura, y esta
+tabla le sirve para todo el documento. No se repite en cada paso.
+
+| En este documento (Windows) | En macOS o Linux escriba | Por qué |
 |---|---|---|
-| `curl` | `curl.exe` | En PowerShell, `curl` es un alias de `Invoke-WebRequest`, que no entiende `-X POST` ni `-H`. |
-| `ls` | `dir` | Comandos distintos. `ls` existe en PowerShell pero da otra salida. |
-| `bash construir.sh` | `.\construir.ps1` | Son dos scripts equivalentes, uno por sistema. |
-| `python3` | `python` | En Windows el ejecutable se llama `python`. |
-| `/` en rutas | `\` | `k8s/00-ajustes.yaml` se escribe `k8s\00-ajustes.yaml`. |
+| `curl.exe` | `curl` | En PowerShell `curl` es un alias de `Invoke-WebRequest`; en macOS `curl` ya es el programa correcto. |
+| `-o NUL` | `-o /dev/null` | Es el "agujero negro" de cada sistema: descarta la salida. |
+| `-d '{\"producto_id\":2}'` | `-d '{"producto_id":2}'` | PowerShell se come las comillas dobles y hay que escaparlas; el shell de macOS no. |
+| `1..3 \| ForEach-Object { ... }` | `for i in 1 2 3; do ...; done` | Bucles equivalentes, una sintaxis por shell. |
+| `.\construir.ps1` · `.\desplegar.ps1` | `bash construir.sh` · `bash desplegar.sh` | Cada script tiene su gemelo, uno por sistema. Hacen exactamente lo mismo. |
+| `dir` | `ls` | Listar archivos. |
+| `k8s\00-ajustes.yaml` | `k8s/00-ajustes.yaml` | Separador de rutas. |
 
 > Si un script de PowerShell no arranca y dice que *la ejecución de scripts está
 > deshabilitada*, ejecútelo así:
@@ -204,58 +242,102 @@ Debe aparecer: `catalogo`, `contador`, `pedidos`, `puerta`, `k8s`, `contrato.yam
 
 ## Paso 0 — Comprobar lo que ya tiene
 
-Tres comprobaciones, treinta segundos. Si alguna falla, arréglela antes de seguir: todo lo
-demás depende de ellas.
+Cuatro comprobaciones, un minuto. **Si alguna no da la respuesta que aquí se indica, pare y
+arréglela antes de seguir**: todo lo demás depende de ellas, y seguir adelante con una de
+estas rota produce errores confusos tres pasos más abajo.
 
-**¿Docker está corriendo?**
+### 0.1 ¿Docker está corriendo?
 
 ```bash
 docker ps
 ```
 
-Debe salir una tabla, aunque esté vacía. Si dice `cannot connect to the Docker daemon`,
-abra Docker Desktop y espere a que el icono deje de moverse.
+Tiene que salir una tabla con encabezados, aunque no tenga ninguna fila debajo. Eso es
+correcto: significa que Docker responde y que no hay contenedores sueltos.
 
-**¿Hay un clúster?**
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03>
+```
+
+**Si dice `cannot connect to the Docker daemon`**, Docker Desktop no está arrancado. Ábralo
+y espere a que el icono de la ballena deje de moverse en la barra de tareas. Puede tardar un
+minuto largo la primera vez del día.
+
+### 0.2 ¿Kubernetes está activo?
 
 ```bash
 kubectl get nodes
 ```
 
-Debe aparecer un nodo en estado `Ready`. Si no:
+Tiene que aparecer **un nodo llamado `docker-desktop` en estado `Ready`**:
 
-```bash
-minikube start --driver=docker
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get nodes
+NAME             STATUS   ROLES           AGE   VERSION
+docker-desktop   Ready    control-plane   14d   v1.30.2
 ```
 
-O, con Docker Desktop: Settings → Kubernetes → *Enable Kubernetes* → Apply & Restart.
+**Si dice `Unable to connect to the server`** o la lista sale vacía, Kubernetes no está
+encendido dentro de Docker Desktop. Enciéndalo así:
 
-**¿Qué clúster es?** Esto importa para saber cómo entrar al sistema más adelante. Anótelo:
+> Docker Desktop → **Settings** → **Kubernetes** → marque **Enable Kubernetes** →
+> **Apply & Restart**. Espere a que el indicador de Kubernetes, abajo a la izquierda de la
+> ventana de Docker Desktop, se ponga en **verde**. La primera vez tarda varios minutos
+> porque descarga las imágenes del plano de control.
+
+### 0.3 ¿Es el clúster que usted cree?
 
 ```bash
 kubectl config current-context
 ```
 
-| Si responde | Su situación |
-|---|---|
-| `docker-desktop` | El NodePort se verá en `localhost`. El camino más fácil. |
-| `minikube` | El NodePort **no** se ve en `localhost`. Hará falta `minikube service`. |
-| `kind-algo` | Igual que minikube. |
+Tiene que responder exactamente esto:
 
-**Limpie lo del laboratorio anterior.** El Service del Laboratorio 02 ocupaba el puerto
-30080, que hoy necesita la puerta:
-
-```bash
-kubectl delete -f ../../unidad-1/semana-04/laboratorio-02/service.yaml --ignore-not-found
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl config current-context
+docker-desktop
 ```
 
-Si esa ruta no existe en su equipo, da igual, use esta otra:
+**Si responde otra cosa** —`minikube`, `kind-algo`, el nombre de un clúster de la nube—,
+`kubectl` está apuntando a un clúster distinto del de Docker Desktop y los comandos de este
+laboratorio irán a parar al sitio equivocado. Corríjalo:
+
+```bash
+kubectl config use-context docker-desktop
+```
+
+```text
+Switched to context "docker-desktop".
+```
+
+### 0.4 Limpie lo del laboratorio anterior
+
+El Service del Laboratorio 02 ocupaba el puerto 30080, que hoy necesita la puerta. Si no lo
+quita, el despliegue de hoy falla con
+`provided port is already allocated`:
 
 ```bash
 kubectl delete service catalogo --ignore-not-found
 ```
 
-> No borre el **Deployment** del Laboratorio 02; el `desplegar.sh` de hoy lo reemplaza con
+Responde una de estas dos cosas, y **las dos son correctas**:
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl delete service catalogo --ignore-not-found
+service "catalogo" deleted
+```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl delete service catalogo --ignore-not-found
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03>
+```
+
+La segunda, sin ninguna línea de salida, significa que ese Service no existía. También está
+bien: `--ignore-not-found` existe justo para que no sea un error.
+
+> No borre el **Deployment** del Laboratorio 02; el `desplegar.ps1` de hoy lo reemplaza con
 > la versión 2.0 del catálogo. Solo hay que quitar el Service, por el puerto.
 
 ---
@@ -267,21 +349,63 @@ artefactos que se versionan, despliegan y escalan por separado.
 
 ### 1.1 La forma corta
 
-Desde su carpeta de trabajo. En Windows:
+Desde su carpeta de trabajo:
 
 ```bash
 .\construir.ps1
 ```
 
-En Linux o macOS:
-
-```bash
-bash construir.sh
-```
-
 El script hace tres cosas: corrige las extensiones `.txt` que Windows añade al guardar,
 comprueba que no falte ningún archivo y construye las cuatro imágenes con sus etiquetas
-correctas.
+correctas. Tarda entre dos y cinco minutos la primera vez.
+
+Así termina cuando todo va bien:
+
+```text
+PS C:\Users\estudiante> cd C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> .\construir.ps1
+Carpeta de trabajo: C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03
+
+  corregido: contador\Dockerfile.txt -> Dockerfile
+==> construyendo servicio-contador:1.0
+[+] Building 12.4s (9/9) FINISHED
+ => => naming to docker.io/library/servicio-contador:1.0
+
+==> construyendo servicio-catalogo:2.0
+[+] Building 9.8s (9/9) FINISHED
+ => => naming to docker.io/library/servicio-catalogo:2.0
+
+==> construyendo servicio-pedidos:1.0
+[+] Building 9.1s (9/9) FINISHED
+ => => naming to docker.io/library/servicio-pedidos:1.0
+
+==> construyendo puerta:1.0
+[+] Building 4.3s (8/8) FINISHED
+ => => naming to docker.io/library/puerta:1.0
+
+================================================================
+Imágenes construidas:
+  servicio-catalogo:2.0  119MB
+  servicio-contador:1.0  119MB
+  servicio-pedidos:1.0  119MB
+  puerta:1.0  48.2MB
+
+Siguiente paso:  .\desplegar.ps1
+```
+
+**Las dos cosas que tiene que comprobar en esa salida**, y no son el "Building":
+
+1. Que aparecen **las cuatro imágenes** en la lista final, con las etiquetas exactas. El
+   catálogo es **`2.0`**, no `1.0`: cambió respecto al Laboratorio 02. Si ahí sale `1.0`,
+   está construyendo el catálogo viejo.
+2. Que la línea `corregido:` aparece o no, indistintamente. Si aparece, Windows le había
+   puesto `.txt` a un `Dockerfile` y el script acaba de arreglarlo. Si no aparece, no hacía
+   falta.
+
+> **Si se detiene diciendo que la ejecución de scripts está deshabilitada**, lánzelo así:
+> ```bash
+> powershell -ExecutionPolicy Bypass -File .\construir.ps1
+> ```
 
 ### 1.2 La forma larga, para entender qué hace el script
 
@@ -293,16 +417,36 @@ argumento es una carpeta**, no un archivo: Docker busca dentro un archivo llamad
 docker build -t servicio-contador:1.0 contador
 ```
 
+```text
+[+] Building 11.2s (9/9) FINISHED
+ => => naming to docker.io/library/servicio-contador:1.0
+```
+
 ```bash
 docker build -t servicio-catalogo:2.0 catalogo
+```
+
+```text
+[+] Building 11.2s (9/9) FINISHED
+ => => naming to docker.io/library/servicio-catalogo:2.0
 ```
 
 ```bash
 docker build -t servicio-pedidos:1.0 pedidos
 ```
 
+```text
+[+] Building 11.2s (9/9) FINISHED
+ => => naming to docker.io/library/servicio-pedidos:1.0
+```
+
 ```bash
 docker build -t puerta:1.0 puerta
+```
+
+```text
+[+] Building 11.2s (9/9) FINISHED
+ => => naming to docker.io/library/puerta:1.0
 ```
 
 > **¿Por qué el catálogo es `2.0` y no `1.0`?** Porque su código cambió: ya no guarda el
@@ -335,40 +479,107 @@ servicio-contador     1.0    119MB
 
 ### 2.1 La forma corta
 
-En Windows:
-
 ```bash
 .\desplegar.ps1
 ```
 
-En Linux o macOS:
+El script detecta qué clúster tiene, le mete las imágenes si hace falta, borra el Service
+viejo si estaba, aplica los cinco manifiestos **en orden** y espera a que los cuatro
+servicios estén listos. Al final imprime la dirección por la que se entra.
 
-```bash
-bash desplegar.sh
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> .\desplegar.ps1
+Carpeta de trabajo: C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03
+
+Las cuatro imágenes están construidas.
+Contexto de Kubernetes: docker-desktop
+
+==> Docker Desktop comparte el almacén de imágenes: no hay que cargar nada.
+
+==> borrando el Service NodePort del Laboratorio 02 (ocupaba el 30080)
+service "catalogo" deleted
+
+==> aplicando manifiestos
+configmap/ajustes created
+deployment.apps/contador created
+service/contador created
+deployment.apps/catalogo created
+service/catalogo created
+deployment.apps/pedidos created
+service/pedidos created
+configmap/nginx-conf created
+deployment.apps/puerta created
+service/puerta created
+
+==> esperando a que los cuatro servicios estén listos
+    contador ... listo
+    catalogo ... listo
+    pedidos ... listo
+    puerta ... listo
+
+================================================================
+NAME                        READY   STATUS    RESTARTS   AGE   IP
+catalogo-7c9d8f5b4-2kxmp    1/1     Running   0          45s   10.1.0.21
+catalogo-7c9d8f5b4-7nqrt    1/1     Running   0          45s   10.1.0.22
+catalogo-7c9d8f5b4-xz9vl    1/1     Running   0          45s   10.1.0.23
+contador-5f8b6c9d7-k2mxp    1/1     Running   0          48s   10.1.0.20
+pedidos-6d4f7a8b9-m3prs     1/1     Running   0          42s   10.1.0.24
+pedidos-6d4f7a8b9-w8tvn     1/1     Running   0          42s   10.1.0.25
+puerta-8a5c3d9e2-q7hkj      1/1     Running   0          38s   10.1.0.26
+
+NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+catalogo   ClusterIP   10.96.142.31    <none>        8000/TCP         45s
+contador   ClusterIP   10.96.201.88    <none>        8000/TCP         48s
+pedidos    ClusterIP   10.96.77.104    <none>        8000/TCP         42s
+puerta     NodePort    10.96.33.219    <none>        8080:30080/TCP   38s
+
+================================================================
+CÓMO ENTRAR AL SISTEMA
+
+  curl.exe http://localhost:30080/health
+  curl.exe http://localhost:30080/api/productos
+
+  (escriba curl.exe, no curl: en PowerShell 'curl' es otro comando)
+
+  Método universal, funciona en cualquier clúster:
+      kubectl run probador --rm -it --image=curlimages/curl --restart=Never -- sh
+      # y dentro:
+      curl http://puerta:8080/api/productos
+
+Para borrar todo:  kubectl delete -f k8s\
 ```
 
-El script detecta qué clúster tiene, le mete las imágenes, borra el Service viejo si estaba,
-aplica los cinco manifiestos en orden y espera a que los cuatro servicios estén listos.
-Al final imprime cómo entrar.
+> Las últimas líneas que imprime el script hablan de un "método universal" con un pod
+> llamado `probador`. **Ignórelas por ahora**: con Docker Desktop no hace falta. Están ahí
+> porque el mismo script sirve para otros clústeres, y se explican en el
+> [Apéndice B](#apéndice-b--entrar-al-clúster-con-una-terminal-propia).
+
+**Lo que tiene que ver ahí**, en este orden:
+
+1. `Contexto de Kubernetes: docker-desktop`. Si dice otra cosa, pare: está desplegando en el
+   clúster equivocado.
+2. Los **cuatro servicios en `listo`**. Si alguno dice `NO llegó a estar listo`, el script se
+   lo dice y le da el comando para diagnosticarlo.
+3. **Siete pods en `1/1 Running`**: tres de catálogo, dos de pedidos, uno de contador y uno
+   de puerta.
+4. En la tabla de servicios, **`puerta` como `NodePort` con `8080:30080/TCP`**. Es la única
+   línea que dice `NodePort`: es la única puerta de entrada.
+
+> **El orden de los manifiestos no es decorativo.** La puerta es nginx, y nginx resuelve los
+> nombres de los servicios **al arrancar**: si `catalogo` o `pedidos` todavía no existen
+> cuando la puerta arranca, se cae en bucle con `CrashLoopBackOff`. Por eso el script los
+> aplica numerados del 00 al 04 y espera entre uno y otro.
 
 ### 2.2 La forma larga
 
-**Primero, meter las imágenes en el clúster.** Esto sorprende y conviene entenderlo: *el
-clúster no ve las imágenes de su Docker local*. Son dos almacenes distintos.
+**Primero, meter las imágenes en el clúster.** Con Docker Desktop **no hay que hacer
+nada**: el clúster y su Docker local comparten el mismo almacén de imágenes, así que las
+cuatro que acaba de construir ya están disponibles.
 
-Con **minikube**:
-
-```bash
-minikube image load servicio-contador:1.0 servicio-catalogo:2.0 servicio-pedidos:1.0 puerta:1.0
-```
-
-Con **kind** (sustituya `kind-kind` por lo que le dijo `kubectl config current-context`):
-
-```bash
-kind load docker-image servicio-contador:1.0 servicio-catalogo:2.0 servicio-pedidos:1.0 puerta:1.0 --name kind
-```
-
-Con **Docker Desktop**: nada. Comparte el almacén.
+> Esto no es así en todos los clústeres y conviene saberlo, porque es la causa del error
+> `ErrImagePull`: en minikube o kind, el clúster **no ve** las imágenes de su Docker local y
+> hay que cargárselas a mano. El procedimiento está en el
+> [Apéndice A](#apéndice-a--otros-clústeres-minikube-y-kind).
 
 **Después, aplicar los manifiestos.** En este orden, y el orden importa: la configuración
 primero, porque los demás la leen; la puerta al final, porque nginx resuelve los nombres de
@@ -378,20 +589,44 @@ los servicios al arrancar y necesita que ya existan.
 kubectl apply -f k8s/00-ajustes.yaml
 ```
 
+```text
+configmap/ajustes created
+```
+
 ```bash
 kubectl apply -f k8s/01-contador.yaml
+```
+
+```text
+deployment.apps/contador created
+service/contador created
 ```
 
 ```bash
 kubectl apply -f k8s/02-catalogo.yaml
 ```
 
+```text
+deployment.apps/catalogo created
+service/catalogo created
+```
+
 ```bash
 kubectl apply -f k8s/03-pedidos.yaml
 ```
 
+```text
+deployment.apps/pedidos created
+service/pedidos created
+```
+
 ```bash
 kubectl apply -f k8s/04-puerta.yaml
+```
+
+```text
+deployment.apps/puerta configured
+service/puerta unchanged
 ```
 
 En Windows cambie `/` por `\` en las rutas: `k8s\00-ajustes.yaml`.
@@ -439,128 +674,110 @@ puerta     NodePort    10.96.33.219    8080:30080/TCP   38s
 
 ## Paso 3 — Entrar por la puerta
 
-Aquí es donde el Laboratorio 02 nos dio problemas, así que vamos con el método que funciona
-**siempre**, y después los atajos.
+Con Docker Desktop, el NodePort de la puerta se ve directamente en `localhost`. No hace
+falta ningún túnel, ningún pod auxiliar y ningún comando extra: la dirección del sistema es
+**`http://localhost:30080`** y lo será durante todo el resto del laboratorio.
 
-### 3.1 El método universal: una terminal dentro del clúster
-
-Funciona en Docker Desktop, en minikube, en kind y en la nube. Si algo falla, vuelva aquí.
-
-```bash
-kubectl run probador --rm -it --image=curlimages/curl --restart=Never -- sh
-```
-
-Tarda unos segundos en bajar la imagen y le deja un símbolo `~ $`. **Ya está dentro del
-clúster.** Desde aquí los nombres de los servicios se resuelven.
-
-Pruebe:
+### 3.1 La primera llamada
 
 ```bash
-curl http://puerta:8080/health
+curl.exe http://localhost:30080/health
 ```
 
-```
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/health
 {"estado":"ok","servicio":"puerta"}
 ```
 
-> **Deje esta terminal abierta.** Casi todos los pasos que siguen se hacen desde aquí. Si
-> la cierra con `exit`, el pod se borra solo y tendrá que volver a lanzarlo.
->
-> Para trabajar cómodo, abra una **segunda ventana de terminal** para los comandos
-> `kubectl`, y use esta solo para los `curl`.
+Esa línea es el sistema entero diciendo que está en pie. A partir de aquí, **todos los
+`curl` de este laboratorio se escriben desde PowerShell contra `http://localhost:30080`**.
 
-### 3.2 Los atajos, según su clúster
+> **Deje esta terminal abierta y abra una segunda.** Use una solo para los `curl` y la otra
+> para los `kubectl`. Va a necesitar las dos a la vez a partir del paso 4, y cambiar de
+> comando en la misma ventana se vuelve incómodo enseguida.
 
-> **Antes de nada: `localhost:30080` NO funciona en todos los clústeres.** Solo lo hace con
-> Docker Desktop. Con minikube o kind, el NodePort vive en la IP interna del nodo y un
-> `curl` a `localhost:30080` responde
-> `Failed to connect to localhost:30080: Could not connect to server`.
-> Es el error más frecuente de este laboratorio y no significa que algo esté mal desplegado.
+### 3.2 Si no responde
 
-Para no tener que acordarse en cada paso, **guarde la dirección de la puerta en una
-variable** y úsela en todos los `curl` del resto del laboratorio.
+Tres causas, en orden de probabilidad. Compruébelas en este orden:
 
-**Docker Desktop.** El NodePort sí se ve en `localhost`.
-
-En PowerShell:
+**Primera: los pods no están listos.**
 
 ```bash
-$PUERTA = "http://localhost:30080"
+kubectl get pods
 ```
 
-En Linux o macOS:
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get pods
+NAME                        READY   STATUS              RESTARTS   AGE
+catalogo-7c9d8f5b4-2kxmp    1/1     Running             0          40s
+catalogo-7c9d8f5b4-7nqrt    1/1     Running             0          40s
+catalogo-7c9d8f5b4-xz9vl    1/1     Running             0          40s
+contador-5f8b6c9d7-k2mxp    1/1     Running             0          43s
+pedidos-6d4f7a8b9-m3prs     1/1     Running             0          37s
+pedidos-6d4f7a8b9-w8tvn     1/1     Running             0          37s
+puerta-8a5c3d9e2-q7hkj      0/1     ContainerCreating   0          12s
+```
+
+En ese ejemplo, **la puerta todavía no está lista** (`0/1`) y por eso el `curl` falla.
+
+Si alguno no está en `1/1 Running`, el sistema todavía no está arriba. Espere y vuelva a
+mirar. Si pasados dos minutos sigue igual, vaya a [Problemas
+frecuentes](#problemas-frecuentes).
+
+**Segunda: el Service de la puerta no existe o no es NodePort.**
 
 ```bash
-PUERTA=http://localhost:30080
+kubectl get service puerta
 ```
 
-**minikube.** No publica el NodePort en `localhost`. Pida la dirección al propio minikube.
+Tiene que mostrar exactamente esto:
 
-En PowerShell:
-
-```bash
-$PUERTA = (minikube service puerta --url)
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get service puerta
+NAME     TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+puerta   NodePort   10.96.33.219    <none>        8080:30080/TCP   38s
 ```
 
-En Linux o macOS:
+Lo que importa es la columna `PORT(S)`: `8080:30080/TCP`. El `30080` de la derecha es el
+puerto que usted llama desde Windows. Si dice `Error from server (NotFound)`, el paso 2 no
+llegó a aplicarse: vuelva a ejecutar `.\desplegar.ps1`.
 
-```bash
-PUERTA=$(minikube service puerta --url)
+**Tercera: escribió `curl` en vez de `curl.exe`.**
+
+El error se reconoce porque menciona `Invoke-WebRequest` o `InvokeWebRequestCommand`. En
+PowerShell, `curl` es otra cosa. Escriba siempre `curl.exe`.
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/health
+curl: (7) Failed to connect to localhost port 30080 after 2 ms: Could not connect to server
 ```
 
-Devuelve algo como `http://192.168.49.2:31234`. Compruebe que la variable quedó bien:
-
-```bash
-echo $PUERTA
-```
-
-> **Si `minikube service puerta --url` se queda colgado sin devolver el prompt**, no está
-> fallando: con el driver de Docker en Windows abre un túnel, y **la dirección solo vive
-> mientras esa ventana siga abierta**. Déjela abierta y abra una segunda terminal para los
-> `curl`. En esa segunda terminal tendrá que volver a definir `$PUERTA` con la dirección
-> que imprimió la primera.
-
-**kind.** Igual que minikube; si no funciona, use el método universal del 3.1.
-
-**Compruebe que la puerta responde**, sea cual sea su clúster:
-
-```bash
-curl.exe "$PUERTA/health"
-```
-
-```bash
-curl "$PUERTA/health"
-```
-
-```
-{"estado":"ok","servicio":"puerta"}
-```
-
-> A partir de aquí, cada vez que el laboratorio escriba `$PUERTA` se refiere a esta
-> variable. Si abre una terminal nueva, vuelva a definirla: las variables no sobreviven al
-> cierre de la ventana.
+Ese mensaje concreto —`Failed to connect`— significa que **no hay nada escuchando en el
+puerto**, no que la petición fuera mal escrita. Es la primera o la segunda causa, nunca la
+tercera.
 
 ### 3.3 Las cuatro rutas
 
-Desde el pod `probador`:
+Son las cuatro que la puerta deja pasar. Pruébelas una por una y compare con lo que aquí se
+indica: si alguna no responde lo esperado, ese servicio tiene un problema y conviene
+descubrirlo ahora y no en el paso 9.
+
+**El catálogo completo.**
 
 ```bash
-curl http://puerta:8080/api/productos
+curl.exe http://localhost:30080/api/productos
 ```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/api/productos
+{"instancia":"catalogo-7c9d8f5b4-7nqrt","productos":[{"id":1,"nombre":"Teclado mecanico","precio":320000},{"id":2,"nombre":"Monitor 27 pulgadas","precio":1150000},{"id":3,"nombre":"Mouse inalambrico","precio":95000}]}
+```
+
+**Un producto concreto.**
 
 ```bash
-curl http://puerta:8080/api/productos/2
+curl.exe http://localhost:30080/api/productos/2
 ```
-
-```bash
-curl http://puerta:8080/api/visitas
-```
-
-```bash
-curl http://puerta:8080/api/pedidos
-```
-
-La segunda devuelve esto, y es una salida real del sistema:
 
 ```json
 {
@@ -573,15 +790,49 @@ La segunda devuelve esto, y es una salida real del sistema:
 }
 ```
 
+> **Fíjese en el campo `instancia` de las dos respuestas anteriores: es distinto.** Son dos
+> réplicas diferentes del catálogo. El reparto de carga está funcionando y usted lo acaba de
+> ver sin hacer nada especial. Si le sale la misma en las dos, no es un fallo: repita el
+> comando tres o cuatro veces y cambiará.
+
+**El contador de visitas.**
+
+```bash
+curl.exe http://localhost:30080/api/visitas
+```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/api/visitas
+{"instancia":"catalogo-7c9d8f5b4-xz9vl","visitas":0,"contador":"contador-5f8b6c9d7-k2mxp"}
+```
+
+En un sistema recién desplegado el número es `0`. En el paso 4 lo veremos subir.
+
+**Los pedidos.**
+
+```bash
+curl.exe http://localhost:30080/api/pedidos
+```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/api/pedidos
+{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedidos":[],"total":0}
+```
+
+La lista vacía es la respuesta correcta: todavía no ha creado ninguno. **Una lista vacía no
+es un error** y por eso devuelve 200, no 404. Es una distinción del contrato REST que la
+Semana 6 trató en teoría y que acaba de ver funcionando.
+
 ### 3.4 Lo que la puerta NO deja pasar
 
 Pruebe a llegar al contador directamente:
 
 ```bash
-curl http://puerta:8080/api/contador/visitas
+curl.exe http://localhost:30080/api/contador/visitas
 ```
 
-```json
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/api/contador/visitas
 {"error":"ruta no encaminada por la puerta","rutas":["/api/productos","/api/visitas","/api/pedidos","/health"]}
 ```
 
@@ -589,12 +840,26 @@ curl http://puerta:8080/api/contador/visitas
 habla con él, porque el catálogo es quien tiene la regla de negocio. Si el contador se
 pudiera tocar desde fuera, cualquiera podría alterar el número saltándose esa regla.
 
-> Compruebe que el contador **sí** existe, pero solo por dentro. Desde el pod `probador`:
-> ```bash
-> curl http://contador:8000/api/contador/visitas
-> ```
-> Responde. La diferencia es que `probador` está **dentro** del clúster, y usted no.
-> Esa es exactamente la frontera que la puerta defiende.
+Pruebe también a saltarse la puerta y llamar al contador por su puerto:
+
+```bash
+curl.exe http://localhost:8000/api/contador/visitas
+```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:8000/api/contador/visitas
+curl: (7) Failed to connect to localhost port 8000 after 2 ms: Could not connect to server
+```
+
+**Tampoco.** Y esta vez no es que la puerta lo rechace: es que el contador **no existe
+desde fuera del clúster**. Su Service es de tipo `ClusterIP` y eso significa, literalmente,
+que no hay ninguna dirección por la que usted pueda alcanzarlo desde Windows.
+
+> **Esa es la frontera que defiende la puerta, y conviene entenderla bien:** el contador sí
+> responde, pero solo a quien esté dentro del clúster. Si quiere comprobarlo con sus propios
+> ojos, el [Apéndice B](#apéndice-b--entrar-al-clúster-con-una-terminal-propia) explica cómo
+> abrir una terminal dentro del clúster y llamarlo desde ahí. No hace falta para completar
+> el laboratorio.
 
 ---
 
@@ -616,10 +881,10 @@ Tres números distintos. Ninguno era el total.
 
 ### 4.2 Ahora
 
-Desde el pod `probador`, lo mismo que entonces:
+Desde PowerShell, lo mismo que entonces:
 
 ```bash
-for i in 1 2 3; do curl -s -X POST http://puerta:8080/api/visitas; echo; done
+1..3 | ForEach-Object { curl.exe -s -X POST http://localhost:30080/api/visitas; "" }
 ```
 
 Salida real:
@@ -643,7 +908,16 @@ Salida real:
 Consulte seis veces seguidas:
 
 ```bash
-for i in 1 2 3 4 5 6; do curl -s http://puerta:8080/api/visitas; echo; done
+1..6 | ForEach-Object { curl.exe -s http://localhost:30080/api/visitas; "" }
+```
+
+```text
+{"instancia":"catalogo-7c9d8f5b4-2kxmp","visitas":3,"contador":"contador-5f8b6c9d7-k2mxp"}
+{"instancia":"catalogo-7c9d8f5b4-xz9vl","visitas":3,"contador":"contador-5f8b6c9d7-k2mxp"}
+{"instancia":"catalogo-7c9d8f5b4-7nqrt","visitas":3,"contador":"contador-5f8b6c9d7-k2mxp"}
+{"instancia":"catalogo-7c9d8f5b4-2kxmp","visitas":3,"contador":"contador-5f8b6c9d7-k2mxp"}
+{"instancia":"catalogo-7c9d8f5b4-xz9vl","visitas":3,"contador":"contador-5f8b6c9d7-k2mxp"}
+{"instancia":"catalogo-7c9d8f5b4-7nqrt","visitas":3,"contador":"contador-5f8b6c9d7-k2mxp"}
 ```
 
 **Las seis respuestas dicen `3`**, aunque las dé una réplica distinta cada vez. Compare con
@@ -662,10 +936,14 @@ Nada es gratis. Compruebe cuánto cuesta:
 kubectl scale deployment contador --replicas=0
 ```
 
+```text
+deployment.apps/contador scaled
+```
+
 Espere cinco segundos y consulte:
 
 ```bash
-curl -i http://puerta:8080/api/visitas
+curl.exe -i http://localhost:30080/api/visitas
 ```
 
 ```
@@ -690,8 +968,17 @@ Vuelva a levantarlo:
 kubectl scale deployment contador --replicas=1
 ```
 
+```text
+deployment.apps/contador scaled
+```
+
 ```bash
 kubectl rollout status deployment/contador
+```
+
+```text
+Waiting for deployment "contador" rollout to finish: 0 of 1 updated replicas are available...
+deployment "contador" successfully rolled out
 ```
 
 ---
@@ -700,23 +987,18 @@ kubectl rollout status deployment/contador
 
 ### 5.1 Crear un pedido
 
-Desde el pod `probador`:
+Desde PowerShell:
 
 ```bash
-curl -X POST -H 'Content-Type: application/json' -d '{"producto_id":2,"cantidad":3}' http://puerta:8080/api/pedidos
+curl.exe -X POST -H "Content-Type: application/json" -d '{\"producto_id\":2,\"cantidad\":3}' http://localhost:30080/api/pedidos
 ```
 
-En PowerShell, fuera del pod, el mismo comando se escribe así —las comillas de Windows son
-distintas y es una causa frecuente de error. Usa la variable `$PUERTA` que definió en el
-paso 3.2; si no la tiene definida en esta terminal, vuelva a definirla antes:
-
-```bash
-curl.exe -X POST -H "Content-Type: application/json" -d '{\"producto_id\":2,\"cantidad\":3}' "$PUERTA/api/pedidos"
-```
-
-> **Si responde `Failed to connect to localhost:30080`,** es que `$PUERTA` está vacía y
-> PowerShell mandó el `curl` a una dirección incompleta, o que escribió `localhost:30080` a
-> mano en un clúster minikube. Vuelva al paso 3.2 y compruebe con `echo $PUERTA`.
+> **Fíjese en las comillas, porque es la causa de error más frecuente de todo el
+> laboratorio.** La cabecera va entre comillas **dobles**; el cuerpo JSON va entre comillas
+> **simples** y con cada comilla doble de dentro precedida de una barra invertida:
+> `'{\"producto_id\":2}'`. Si lo escribe con comillas dobles por fuera, PowerShell se come
+> las de dentro y el servicio responde `400 Bad Request` quejándose de que el JSON no es
+> válido.
 
 Salida real:
 
@@ -751,7 +1033,7 @@ funcionando.
 ### 5.2 Qué pasa si el producto no existe
 
 ```bash
-curl -i -X POST -H 'Content-Type: application/json' -d '{"producto_id":99}' http://puerta:8080/api/pedidos
+curl.exe -i -X POST -H "Content-Type: application/json" -d '{\"producto_id\":99}' http://localhost:30080/api/pedidos
 ```
 
 ```
@@ -781,10 +1063,14 @@ reintenta eternamente algo que nunca va a funcionar, o se rinde ante algo que s�
 kubectl scale deployment catalogo --replicas=0
 ```
 
+```text
+deployment.apps/catalogo scaled
+```
+
 Espere cinco segundos y vuelva a intentar un pedido **válido**:
 
 ```bash
-curl -i -X POST -H 'Content-Type: application/json' -d '{"producto_id":1}' http://puerta:8080/api/pedidos
+curl.exe -i -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}' http://localhost:30080/api/pedidos
 ```
 
 ```
@@ -813,8 +1099,17 @@ Restaure:
 kubectl scale deployment catalogo --replicas=3
 ```
 
+```text
+deployment.apps/catalogo scaled
+```
+
 ```bash
 kubectl rollout status deployment/catalogo
+```
+
+```text
+Waiting for deployment "catalogo" rollout to finish: 0 of 1 updated replicas are available...
+deployment "catalogo" successfully rolled out
 ```
 
 ---
@@ -824,77 +1119,119 @@ kubectl rollout status deployment/catalogo
 Busque una dirección IP en toda la configuración del sistema:
 
 ```bash
-grep -r "CONTADOR_URL\|CATALOGO_URL" k8s/
-```
-
-```
-k8s/00-ajustes.yaml:  CONTADOR_URL: "http://contador:8000"
-k8s/00-ajustes.yaml:  CATALOGO_URL: "http://catalogo:8000"
-```
-
-En Windows:
-
-```bash
 Select-String -Path k8s\*.yaml -Pattern "CONTADOR_URL|CATALOGO_URL"
 ```
 
-**`contador` y `catalogo` no son nombres de máquina: son nombres de Service.** El DNS
-interno del clúster los resuelve.
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> Select-String -Path k8s\*.yaml -Pattern "CONTADOR_URL|CATALOGO_URL"
+
+k8s\00-ajustes.yaml:8:  CONTADOR_URL: "http://contador:8000"
+k8s\00-ajustes.yaml:9:  CATALOGO_URL: "http://catalogo:8000"
+```
+
+> En macOS o Linux: `grep -r "CONTADOR_URL\|CATALOGO_URL" k8s/`.
+
+**No hay ni una sola dirección IP.** `contador` y `catalogo` no son nombres de máquina: son
+**nombres de Service**, y el DNS interno del clúster los resuelve en el momento de la
+llamada.
 
 ### 6.1 Verlo con sus ojos
 
-Desde el pod `probador`:
-
-```bash
-nslookup contador
-```
-
-```
-Name:      contador.default.svc.cluster.local
-Address 1: 10.96.201.88 contador.default.svc.cluster.local
-```
-
-Ese `10.96.201.88` es la IP del **Service**, no de ningún pod. Compárelo:
+Un Service tiene **una IP estable**. Los pods que hay detrás tienen **varias IP que
+cambian**. Véalo:
 
 ```bash
 kubectl get service contador
 ```
 
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get service contador
+NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+contador   ClusterIP   10.96.201.88    <none>        8000/TCP   6m
+```
+
+Ese `10.96.201.88` es la IP del **Service**. No es la de ningún pod: es una dirección
+virtual que el clúster mantiene fija mientras el Service exista.
+
+Ahora las IP reales de los pods que hay detrás del catálogo:
+
 ```bash
 kubectl get endpoints catalogo
 ```
 
-El segundo comando lista las IP de los **tres pods** del catálogo. El Service tiene una IP
-estable; los pods, tres IP que cambian cada vez que uno se reinicia.
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get endpoints catalogo
+NAME       ENDPOINTS                                      AGE
+catalogo   10.1.0.21:8000,10.1.0.22:8000,10.1.0.23:8000   6m
+```
+
+**Tres IP, una por réplica.** El Service reparte entre esas tres. Apunte esas tres
+direcciones en un papel: las vamos a comparar en el apartado siguiente.
 
 ### 6.2 La prueba
 
-Borre un pod del catálogo y mire las IP antes y después:
+Borre los pods del catálogo y mire las IP antes y después.
+
+**Antes:**
 
 ```bash
 kubectl get endpoints catalogo
 ```
+
+```text
+catalogo   10.1.0.21:8000,10.1.0.22:8000,10.1.0.23:8000   6m
+```
+
+**Bórrelos:**
 
 ```bash
 kubectl delete pod -l app=catalogo --field-selector status.phase=Running --wait=false
 ```
 
-Espere veinte segundos:
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl delete pod -l app=catalogo --field-selector status.phase=Running --wait=false
+pod "catalogo-7c9d8f5b4-2kxmp" deleted
+pod "catalogo-7c9d8f5b4-7nqrt" deleted
+pod "catalogo-7c9d8f5b4-xz9vl" deleted
+```
+
+**Espere veinte segundos** y mire otra vez:
 
 ```bash
 kubectl get endpoints catalogo
+```
+
+```text
+catalogo   10.1.0.27:8000,10.1.0.28:8000,10.1.0.29:8000   7m
 ```
 
 ```bash
 kubectl get pods -l app=catalogo
 ```
 
-**Las IP cambiaron. Los nombres de los pods cambiaron. La configuración del sistema no se
-tocó, y todo sigue funcionando:**
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get pods -l app=catalogo
+NAME                        READY   STATUS    RESTARTS   AGE
+catalogo-7c9d8f5b4-4vbnm    1/1     Running   0          22s
+catalogo-7c9d8f5b4-9xptr    1/1     Running   0          22s
+catalogo-7c9d8f5b4-c6zkd    1/1     Running   0          22s
+```
+
+**Las tres IP son otras. Los tres nombres son otros.** Y la configuración del sistema no se
+tocó. Compruebe que todo sigue funcionando:
 
 ```bash
-curl http://puerta:8080/api/productos
+curl.exe http://localhost:30080/api/productos
 ```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/api/productos
+{"instancia":"catalogo-7c9d8f5b4-9xptr","productos":[{"id":1,"nombre":"Teclado mecanico","precio":320000},{"id":2,"nombre":"Monitor 27 pulgadas","precio":1150000},{"id":3,"nombre":"Mouse inalambrico","precio":95000}]}
+```
+
+> **Si el nombre del Deployment no cambió pero sí el sufijo del pod**, es lo esperado: el
+> ReplicaSet sigue siendo el mismo (`7c9d8f5b4`) porque la plantilla no cambió; lo que se
+> recrearon son los pods.
 
 > Si en la configuración hubiera IP escritas a mano, este experimento habría roto el
 > sistema. Es la razón por la que el descubrimiento por nombre no es una comodidad: es un
@@ -913,18 +1250,22 @@ medirlo.
 kubectl scale deployment contador --replicas=0
 ```
 
-Espere cinco segundos. Desde el pod `probador`, las tres rutas públicas:
+```text
+deployment.apps/contador scaled
+```
+
+Espere cinco segundos. Desde PowerShell, las tres rutas públicas:
 
 ```bash
-curl -s -o /dev/null -w "productos: %{http_code}\n" http://puerta:8080/api/productos
+curl.exe -s -o NUL -w "productos: %{http_code}\n" http://localhost:30080/api/productos
 ```
 
 ```bash
-curl -s -o /dev/null -w "visitas:   %{http_code}\n" http://puerta:8080/api/visitas
+curl.exe -s -o NUL -w "visitas:   %{http_code}\n" http://localhost:30080/api/visitas
 ```
 
 ```bash
-curl -s -X POST -H 'Content-Type: application/json' -d '{"producto_id":1}' -o /dev/null -w "pedidos:   %{http_code}\n" http://puerta:8080/api/pedidos
+curl.exe -s -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}' -o NUL -w "pedidos:   %{http_code}\n" http://localhost:30080/api/pedidos
 ```
 
 Resultado real:
@@ -954,7 +1295,15 @@ Mire la sonda de salud del catálogo mientras el contador está caído:
 kubectl get pods -l app=catalogo
 ```
 
-Los tres pods siguen en `1/1 Running`. **El catálogo no se declara enfermo porque una
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get pods -l app=catalogo
+NAME                        READY   STATUS    RESTARTS   AGE
+catalogo-7c9d8f5b4-2kxmp    1/1     Running   0          11m
+catalogo-7c9d8f5b4-7nqrt    1/1     Running   0          11m
+catalogo-7c9d8f5b4-xz9vl    1/1     Running   0          11m
+```
+
+Los tres pods siguen en `1/1 Running`, con **`RESTARTS` en 0**. **El catálogo no se declara enfermo porque una
 dependencia esté caída, y eso es correcto.** Si su `/health` consultara al contador, los
 tres catálogos fallarían la sonda, Kubernetes los reiniciaría, y tendríamos tres servicios
 sanos reiniciándose en bucle por culpa de un cuarto.
@@ -969,8 +1318,17 @@ Restaure:
 kubectl scale deployment contador --replicas=1
 ```
 
+```text
+deployment.apps/contador scaled
+```
+
 ```bash
 kubectl rollout status deployment/contador
+```
+
+```text
+Waiting for deployment "contador" rollout to finish: 0 of 1 updated replicas are available...
+deployment "contador" successfully rolled out
 ```
 
 ---
@@ -988,8 +1346,17 @@ El servicio tiene una variable `RETARDO_MS` para esto. Póngala en 9 segundos:
 kubectl set env deployment/contador RETARDO_MS=9000
 ```
 
+```text
+deployment.apps/contador env updated
+```
+
 ```bash
 kubectl rollout status deployment/contador
+```
+
+```text
+Waiting for deployment "contador" rollout to finish: 0 of 1 updated replicas are available...
+deployment "contador" successfully rolled out
 ```
 
 ### 8.2 Medir
@@ -1000,10 +1367,18 @@ El catálogo espera 2000 ms, según el ConfigMap. Compruébelo:
 kubectl get configmap ajustes -o jsonpath='{.data.TIEMPO_ESPERA_MS}'
 ```
 
-Ahora consulte, midiendo el tiempo. Desde el pod `probador`:
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get configmap ajustes -o jsonpath='{.data.TIEMPO_ESPERA_MS}'
+2000
+```
+
+> El `2000` sale **pegado al prompt siguiente, sin salto de línea**. No es un fallo:
+> `jsonpath` devuelve el valor crudo, sin adornos.
+
+Ahora consulte, midiendo el tiempo. Desde PowerShell:
 
 ```bash
-curl -s -o /dev/null -w "codigo=%{http_code} tiempo=%{time_total}s\n" http://puerta:8080/api/visitas
+curl.exe -s -o NUL -w "codigo=%{http_code} tiempo=%{time_total}s\n" http://localhost:30080/api/visitas
 ```
 
 Resultado real:
@@ -1040,20 +1415,33 @@ Alternativa sin editor, de una sola línea:
 kubectl patch configmap ajustes --type merge -p '{"data":{"TIEMPO_ESPERA_MS":"10000"}}'
 ```
 
+```text
+configmap/ajustes patched
+```
+
 Un ConfigMap no se aplica solo: hay que reiniciar quien lo lee.
 
 ```bash
 kubectl rollout restart deployment/catalogo
 ```
 
+```text
+deployment.apps/catalogo restarted
+```
+
 ```bash
 kubectl rollout status deployment/catalogo
+```
+
+```text
+Waiting for deployment "catalogo" rollout to finish: 0 of 1 updated replicas are available...
+deployment "catalogo" successfully rolled out
 ```
 
 Mida otra vez:
 
 ```bash
-curl -s -o /dev/null -w "codigo=%{http_code} tiempo=%{time_total}s\n" http://puerta:8080/api/visitas
+curl.exe -s -o NUL -w "codigo=%{http_code} tiempo=%{time_total}s\n" http://localhost:30080/api/visitas
 ```
 
 ```
@@ -1074,16 +1462,33 @@ Deje las cosas como estaban:
 kubectl patch configmap ajustes --type merge -p '{"data":{"TIEMPO_ESPERA_MS":"2000"}}'
 ```
 
+```text
+configmap/ajustes patched
+```
+
 ```bash
 kubectl set env deployment/contador RETARDO_MS=0
+```
+
+```text
+deployment.apps/contador env updated
 ```
 
 ```bash
 kubectl rollout restart deployment/catalogo
 ```
 
+```text
+deployment.apps/catalogo restarted
+```
+
 ```bash
 kubectl rollout status deployment/catalogo
+```
+
+```text
+Waiting for deployment "catalogo" rollout to finish: 0 of 1 updated replicas are available...
+deployment "catalogo" successfully rolled out
 ```
 
 ---
@@ -1095,13 +1500,22 @@ El paso más importante del laboratorio. Reintentar parece siempre buena idea. N
 ### 9.1 Empezar limpio
 
 ```bash
-curl -X DELETE http://puerta:8080/api/pedidos
+curl.exe -X DELETE http://localhost:30080/api/pedidos
 ```
 
-Esa ruta existe solo para poder repetir el experimento. Compruebe que no queda nada:
+```text
+{"borrados":2,"instancia":"pedidos-6d4f7a8b9-m3prs"}
+```
+
+Esa ruta existe solo para poder repetir el experimento; **no estaría en un sistema real**.
+Compruebe que no queda nada:
 
 ```bash
-curl http://puerta:8080/api/pedidos
+curl.exe http://localhost:30080/api/pedidos
+```
+
+```text
+{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedidos":[],"total":0}
 ```
 
 ### 9.2 Sin clave de idempotencia
@@ -1110,17 +1524,29 @@ Envíe **la misma petición dos veces**, como haría un cliente que reintenta po
 la respuesta:
 
 ```bash
-curl -s -X POST -H 'Content-Type: application/json' -d '{"producto_id":1}' http://puerta:8080/api/pedidos
+curl.exe -s -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}' http://localhost:30080/api/pedidos
+```
+
+```text
+{"instancia":"pedidos-6d4f7a8b9-m3prs","pedido":{"id":"b8aacc34","producto_id":1,"producto_nombre":"Teclado mecanico","cantidad":1,"total":320000}}
 ```
 
 ```bash
-curl -s -X POST -H 'Content-Type: application/json' -d '{"producto_id":1}' http://puerta:8080/api/pedidos
+curl.exe -s -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}' http://localhost:30080/api/pedidos
+```
+
+```text
+{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedido":{"id":"a8b9c138","producto_id":1,"producto_nombre":"Teclado mecanico","cantidad":1,"total":320000}}
 ```
 
 Los `id` son distintos: `b8aacc34` y `a8b9c138`. Cuente:
 
 ```bash
-curl -s http://puerta:8080/api/pedidos
+curl.exe -s http://localhost:30080/api/pedidos
+```
+
+```text
+{"instancia":"pedidos-6d4f7a8b9-m3prs","pedidos":[{"id":"b8aacc34","producto_id":1,"total":320000},{"id":"a8b9c138","producto_id":1,"total":320000}],"total":2}
 ```
 
 **Hay dos pedidos.** El usuario pidió un teclado y le van a llegar dos. En un sistema real
@@ -1131,11 +1557,15 @@ esto es un cargo duplicado en una tarjeta.
 Limpie y repita, pero añadiendo la cabecera `Idempotency-Key`:
 
 ```bash
-curl -X DELETE http://puerta:8080/api/pedidos
+curl.exe -X DELETE http://localhost:30080/api/pedidos
+```
+
+```text
+{"borrados":2,"instancia":"pedidos-6d4f7a8b9-m3prs"}
 ```
 
 ```bash
-curl -i -X POST -H 'Content-Type: application/json' -H 'Idempotency-Key: pedido-001' -d '{"producto_id":2}' http://puerta:8080/api/pedidos
+curl.exe -i -X POST -H "Content-Type: application/json" -H "Idempotency-Key: pedido-001" -d '{\"producto_id\":2}' http://localhost:30080/api/pedidos
 ```
 
 ```
@@ -1146,7 +1576,7 @@ HTTP/1.1 201 Created
 Exactamente la misma petición, con la misma clave:
 
 ```bash
-curl -i -X POST -H 'Content-Type: application/json' -H 'Idempotency-Key: pedido-001' -d '{"producto_id":2}' http://puerta:8080/api/pedidos
+curl.exe -i -X POST -H "Content-Type: application/json" -H "Idempotency-Key: pedido-001" -d '{\"producto_id\":2}' http://localhost:30080/api/pedidos
 ```
 
 ```
@@ -1169,7 +1599,11 @@ HTTP/1.1 200 OK
 Confirme:
 
 ```bash
-curl -s http://puerta:8080/api/pedidos
+curl.exe -s http://localhost:30080/api/pedidos
+```
+
+```text
+{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedidos":[{"id":"d595c90b","producto_id":2,"total":1150000}],"total":1}
 ```
 
 **Un solo pedido.** El reintento ya no duplica.
@@ -1182,18 +1616,35 @@ Suba los reintentos a 2 y repita el experimento del 9.2:
 kubectl patch configmap ajustes --type merge -p '{"data":{"REINTENTOS":"2"}}'
 ```
 
+```text
+configmap/ajustes patched
+```
+
 ```bash
 kubectl rollout restart deployment/pedidos
+```
+
+```text
+deployment.apps/pedidos restarted
 ```
 
 ```bash
 kubectl rollout status deployment/pedidos
 ```
 
+```text
+Waiting for deployment "pedidos" rollout to finish: 0 of 1 updated replicas are available...
+deployment "pedidos" successfully rolled out
+```
+
 Haga lento el catálogo para que los reintentos se disparen:
 
 ```bash
 kubectl set env deployment/catalogo RETARDO_MS=0
+```
+
+```text
+deployment.apps/catalogo env updated
 ```
 
 > El catálogo no tiene `RETARDO_MS`; el que lo tiene es el contador. Para forzar reintentos
@@ -1203,7 +1654,7 @@ kubectl set env deployment/catalogo RETARDO_MS=0
 > ```
 
 ```bash
-curl -i -X POST -H 'Content-Type: application/json' -d '{"producto_id":1}' http://puerta:8080/api/pedidos
+curl.exe -i -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}' http://localhost:30080/api/pedidos
 ```
 
 Fíjese en el campo `intentos` de la respuesta: dice **3** (el primero más dos reintentos).
@@ -1225,12 +1676,24 @@ Restaure todo:
 kubectl scale deployment catalogo --replicas=3
 ```
 
+```text
+deployment.apps/catalogo scaled
+```
+
 ```bash
 kubectl patch configmap ajustes --type merge -p '{"data":{"REINTENTOS":"0"}}'
 ```
 
+```text
+configmap/ajustes patched
+```
+
 ```bash
 kubectl rollout restart deployment/pedidos
+```
+
+```text
+deployment.apps/pedidos restarted
 ```
 
 > **La conclusión del paso, en una frase:** el reintento automático es seguro **solo** sobre
@@ -1245,35 +1708,39 @@ Hemos visto que cada respuesta trae un campo `correlacion`. Ahora vamos a usarlo
 
 ### 10.1 Enviar una petición con un identificador propio
 
-Desde el pod `probador`:
+Desde PowerShell:
 
 ```bash
-curl -s -H 'X-Correlacion: MI-PRUEBA-001' -X POST -H 'Content-Type: application/json' -d '{"producto_id":3}' http://puerta:8080/api/pedidos
+curl.exe -s -H "X-Correlacion: MI-PRUEBA-001" -X POST -H "Content-Type: application/json" -d '{\"producto_id\":3}' http://localhost:30080/api/pedidos
 ```
+
+```text
+{"instancia":"pedidos-6d4f7a8b9-m3prs","pedido":{"id":"7f21ab09","producto_id":3,"producto_nombre":"Mouse inalambrico","cantidad":1,"total":95000,"correlacion":"MI-PRUEBA-001"}}
+```
+
+**El identificador que usted mandó vuelve en la respuesta.** No lo generó el sistema: lo
+impuso usted, y eso es lo que permite buscarlo después.
 
 ### 10.2 Buscar ese identificador en los tres servicios
 
 Desde la **otra** terminal, la de `kubectl`:
 
 ```bash
-kubectl logs -l app=puerta --tail=50 | grep MI-PRUEBA-001
+kubectl logs -l app=puerta --tail=50 | Select-String MI-PRUEBA-001
 ```
-
-```bash
-kubectl logs -l app=pedidos --tail=50 | grep MI-PRUEBA-001
-```
-
-```bash
-kubectl logs -l app=catalogo --tail=50 | grep MI-PRUEBA-001
-```
-
-En Windows, cambie `grep` por `Select-String`:
 
 ```bash
 kubectl logs -l app=pedidos --tail=50 | Select-String MI-PRUEBA-001
 ```
 
-Salida real de los tres, puesta en orden:
+```bash
+kubectl logs -l app=catalogo --tail=50 | Select-String MI-PRUEBA-001
+```
+
+> En macOS o Linux, `Select-String` se escribe `grep`:
+> `kubectl logs -l app=pedidos --tail=50 | grep MI-PRUEBA-001`
+
+Salida de los tres, puesta en orden:
 
 ```
 172.18.0.6 corr=MI-PRUEBA-001 "POST /api/pedidos HTTP/1.1" estado=201 destino=10.244.0.7:8000 tiempo_total=0.008 tiempo_servicio=0.008
@@ -1295,8 +1762,21 @@ catálogo preguntó y cuánto tardó cada tramo.
 Imagine que un pedido salió mal y solo tiene la hora. Mire el volumen de registros:
 
 ```bash
-kubectl logs -l app=catalogo --tail=100 | wc -l
+kubectl logs -l app=catalogo --tail=100 | Measure-Object -Line
 ```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl logs -l app=catalogo --tail=100 | Measure-Object -Line
+
+Lines Words Characters Property
+----- ----- ---------- --------
+  300
+```
+
+Trescientas líneas, y eso con un laboratorio en el que solo trabaja usted. **Pida cien
+líneas por réplica y le llegan trescientas**, porque `-l app=catalogo` junta las tres.
+
+> En macOS o Linux el equivalente es `| wc -l`.
 
 Con tres réplicas del catálogo, dos de pedidos y tráfico real, encontrar las líneas que
 pertenecen a **una** petición entre todas las demás es impracticable sin el identificador.
@@ -1308,17 +1788,13 @@ Por eso la correlación no es un adorno.
 
 ### 11.1 Leerlo
 
-Abra `contrato.yaml`. En Windows:
+Ábralo con el Bloc de notas:
 
 ```bash
 notepad contrato.yaml
 ```
 
-En Linux o macOS:
-
-```bash
-less contrato.yaml
-```
+> En macOS o Linux: `less contrato.yaml`, y se sale con la tecla `q`.
 
 ### 11.2 Verlo como documentación navegable
 
@@ -1333,28 +1809,49 @@ less contrato.yaml
 ### 11.3 Comprobar que el contrato no miente
 
 Un contrato que no coincide con la realidad es peor que no tener contrato. Verifique tres
-afirmaciones suyas, desde el pod `probador`:
+afirmaciones suyas, desde PowerShell:
 
 **Dice que `GET /api/productos/{id}` devuelve 404 si no existe:**
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" http://puerta:8080/api/productos/99
+curl.exe -s -o NUL -w "%{http_code}\n" http://localhost:30080/api/productos/99
+```
+
+```text
+404
 ```
 
 **Dice que `POST /api/pedidos` con producto inexistente devuelve 404, no 503:**
 
 ```bash
-curl -s -X POST -H 'Content-Type: application/json' -d '{"producto_id":99}' -o /dev/null -w "%{http_code}\n" http://puerta:8080/api/pedidos
+curl.exe -s -X POST -H "Content-Type: application/json" -d '{\"producto_id\":99}' -o NUL -w "%{http_code}\n" http://localhost:30080/api/pedidos
 ```
+
+```text
+404
+```
+
+> **Ese 404 es el detalle fino del contrato.** El catálogo le dijo a pedidos «ese producto
+> no existe», y pedidos **no** lo convirtió en un 503. Un 503 significaría «el catálogo no
+> está disponible», que es falso: el catálogo respondió perfectamente. Confundir las dos
+> cosas manda al equipo de guardia a revisar un servicio que está sano.
 
 **Dice que una clave de idempotencia repetida devuelve 200:**
 
 ```bash
-curl -s -X POST -H 'Content-Type: application/json' -H 'Idempotency-Key: verificacion' -d '{"producto_id":1}' -o /dev/null -w "%{http_code}\n" http://puerta:8080/api/pedidos
+curl.exe -s -X POST -H "Content-Type: application/json" -H "Idempotency-Key: verificacion" -d '{\"producto_id\":1}' -o NUL -w "%{http_code}\n" http://localhost:30080/api/pedidos
+```
+
+```text
+201
 ```
 
 ```bash
-curl -s -X POST -H 'Content-Type: application/json' -H 'Idempotency-Key: verificacion' -d '{"producto_id":1}' -o /dev/null -w "%{http_code}\n" http://puerta:8080/api/pedidos
+curl.exe -s -X POST -H "Content-Type: application/json" -H "Idempotency-Key: verificacion" -d '{\"producto_id\":1}' -o NUL -w "%{http_code}\n" http://localhost:30080/api/pedidos
+```
+
+```text
+200
 ```
 
 Debe salir `404`, `404`, `201` y `200`. Si alguna no coincide, **el contrato está mal y hay
@@ -1371,26 +1868,50 @@ Este paso no tiene solución escrita. Es su punto de partida para la Actividad 6
 Pedidos tiene **dos** réplicas. Cree varios pedidos y luego consulte la lista varias veces:
 
 ```bash
-curl -X DELETE http://puerta:8080/api/pedidos
+curl.exe -X DELETE http://localhost:30080/api/pedidos
 ```
 
-```bash
-for i in 1 2 3 4; do curl -s -X POST -H 'Content-Type: application/json' -d '{"producto_id":1}' http://puerta:8080/api/pedidos > /dev/null; done
+```text
+{"borrados":1,"instancia":"pedidos-6d4f7a8b9-m3prs"}
 ```
 
+Cree cuatro pedidos de golpe:
+
 ```bash
-for i in 1 2 3 4 5 6; do curl -s http://puerta:8080/api/pedidos | head -4; echo "---"; done
+1..4 | ForEach-Object { curl.exe -s -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}' http://localhost:30080/api/pedidos > $null }
+```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> 1..4 | ForEach-Object { curl.exe -s ... > $null }
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03>
+```
+
+No imprime nada: el `> $null` descarta las respuestas a propósito. Ahora consulte la lista
+seis veces seguidas:
+
+```bash
+1..6 | ForEach-Object { curl.exe -s http://localhost:30080/api/pedidos; "" }
 ```
 
 ### 12.2 Qué va a ver
 
-El campo `total` **cambia** según qué réplica responda: unas veces 1, otras 3, otras 2.
-Como el contador del Laboratorio 02.
+El campo `total` **cambia** según qué réplica responda:
 
-```json
-{ "instancia": "pedidos-6d4f7a8b9-m3prs", "total": 3, ... }
-{ "instancia": "pedidos-6d4f7a8b9-w8tvn", "total": 1, ... }
+```text
+{"instancia":"pedidos-6d4f7a8b9-m3prs","pedidos":[...],"total":3}
+{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedidos":[...],"total":1}
+{"instancia":"pedidos-6d4f7a8b9-m3prs","pedidos":[...],"total":3}
+{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedidos":[...],"total":1}
+{"instancia":"pedidos-6d4f7a8b9-m3prs","pedidos":[...],"total":3}
+{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedidos":[...],"total":1}
 ```
+
+**Tres y uno, alternándose.** Creó cuatro pedidos y ninguna réplica tiene los cuatro: cada
+una guardó los que le tocaron. Es exactamente el defecto del contador en el Laboratorio 02,
+reaparecido en otro servicio.
+
+> Si le salen los seis iguales, repita el comando: el reparto puede mandar varias seguidas a
+> la misma réplica. Con seis intentos es muy raro que no se vea el salto.
 
 ### 12.3 Por qué está así
 
@@ -1412,7 +1933,13 @@ parte del trabajo.
 Mire la clave de idempotencia con dos réplicas:
 
 ```bash
-curl -s -X POST -H 'Content-Type: application/json' -H 'Idempotency-Key: k1' -d '{"producto_id":1}' http://puerta:8080/api/pedidos | grep '"id"'
+curl.exe -s -X POST -H "Content-Type: application/json" -H "Idempotency-Key: k1" -d '{\"producto_id\":1}' http://localhost:30080/api/pedidos | Select-String '"id"'
+```
+
+```text
+{"instancia":"pedidos-6d4f7a8b9-m3prs","pedido":{"id":"c01a7e55",...},"repetido":true}
+{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedido":{"id":"3d9f0b21",...}}
+{"instancia":"pedidos-6d4f7a8b9-m3prs","pedido":{"id":"c01a7e55",...},"repetido":true}
 ```
 
 Repita el mismo comando varias veces. **De vez en cuando crea un pedido nuevo en lugar de
@@ -1430,22 +1957,24 @@ duplicados tiene el mismo defecto que pretendía arreglar.
 
 ## Paso 13 — Limpieza
 
-Primero salga del pod `probador`:
-
-```bash
-exit
-```
-
-El pod se borra solo. Después, desde su carpeta de trabajo:
-
-```bash
-kubectl delete -f k8s/
-```
-
-En Windows:
+Desde su carpeta de trabajo:
 
 ```bash
 kubectl delete -f k8s\
+```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl delete -f k8s\
+configmap "ajustes" deleted
+deployment.apps "contador" deleted
+service "contador" deleted
+deployment.apps "catalogo" deleted
+service "catalogo" deleted
+deployment.apps "pedidos" deleted
+service "pedidos" deleted
+deployment.apps "puerta" deleted
+service "puerta" deleted
+configmap "nginx-conf" deleted
 ```
 
 Compruebe que no queda nada:
@@ -1454,12 +1983,22 @@ Compruebe que no queda nada:
 kubectl get pods,services,configmap
 ```
 
-Si va a seguir en la Semana 7, **no borre las imágenes**: se reutilizan. Si no va a seguir
-hoy y usa minikube:
+Tiene que quedar **solo** el Service `kubernetes`, que es del propio clúster y no se toca:
 
-```bash
-minikube stop
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get pods,services,configmap
+NAME                 TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
+service/kubernetes   ClusterIP   10.96.0.1    <none>        443/TCP   14d
+
+NAME                         DATA   AGE
+configmap/kube-root-ca.crt   1      14d
 ```
+
+> **Si va a seguir en la Semana 7, no borre las imágenes de Docker**: el Laboratorio 04
+> parte de ellas y volver a construirlas cuesta varios minutos.
+
+**No apague Kubernetes en Docker Desktop** si piensa volver mañana: encenderlo otra vez
+tarda más que dejarlo corriendo, y en reposo apenas consume.
 
 ---
 
@@ -1533,18 +2072,19 @@ Actividad 6.
 | No encuentra la carpeta por ninguna parte | No clonó el repositorio o lo dejó en otro sitio. | Windows: `Get-ChildItem -Path $HOME -Recurse -Filter contrato.yaml \| Select-Object FullName`. Linux o macOS: `find ~ -name contrato.yaml`. |
 | `failed to read dockerfile: open Dockerfile: no such file or directory` | Windows guardó el archivo como `Dockerfile.txt`. | Ejecute `.\construir.ps1`, que lo corrige solo. A mano: `Rename-Item contador\Dockerfile.txt Dockerfile`. |
 | `curl : No es posible conectar...` con `InvokeWebRequestCommand` en el error | Está usando el alias `curl` de PowerShell, que es `Invoke-WebRequest`. | Escriba `curl.exe`. Con `-X POST` o `-H` el alias falla siempre. |
-| `ErrImagePull` / `ImagePullBackOff` en los pods | El clúster no tiene las imágenes: las busca en Docker Hub, donde no existen. | Paso 2.2: cargue las cuatro con `minikube image load` o `kind load docker-image`. |
+| `ErrImagePull` / `ImagePullBackOff` en los pods | El clúster no encuentra las imágenes y las busca en Docker Hub, donde no existen. | Con Docker Desktop no debería pasar: compruebe con `docker images` que las cuatro están y que las etiquetas coinciden (`servicio-catalogo:2.0`, no `1.0`). En minikube o kind, [Apéndice A](#apéndice-a--otros-clústeres-minikube-y-kind). |
 | `Service "puerta" is invalid: spec.ports[0].nodePort: Invalid value: 30080: provided port is already allocated` | El Service del Laboratorio 02 sigue ocupando ese puerto. | `kubectl delete service catalogo` y vuelva a aplicar `04-puerta.yaml`. |
 | El pod `puerta` queda en `CrashLoopBackOff` | nginx resuelve los nombres de los servicios al arrancar. Si `catalogo` o `pedidos` no existen todavía, no arranca. | Aplique los manifiestos en orden (00, 01, 02, 03, 04). Si ya pasó: `kubectl rollout restart deployment/puerta`. |
 | La puerta devuelve 502 aunque los pods estén `Running` | Borró y recreó un Service: su IP cambió y nginx tiene la vieja en caché. | `kubectl rollout restart deployment/puerta`. |
-| `connection refused` al llamar a `puerta:8080` desde el pod `probador` | El pod `puerta` no está `Ready`. | `kubectl get pods -l app=puerta` y `kubectl describe pod <nombre>`. |
-| `curl: (7) Failed to connect to localhost:30080: Could not connect to server` | `localhost:30080` solo funciona con Docker Desktop. Con minikube o kind el NodePort está en la IP interna del nodo. | Paso 3.2: `$PUERTA = (minikube service puerta --url)` y use `"$PUERTA/..."` en todos los `curl`. Compruebe antes que los pods estén `Running` con `kubectl get pods`. |
-| `curl: (6) Could not resolve host: puerta` | Está ejecutando el `curl` **fuera** del clúster. Los nombres de Service solo resuelven dentro. | Use el pod `probador` del paso 3.1, o entre por el NodePort. |
+| La puerta responde pero un servicio concreto da 502 | El pod de ese servicio no está `Ready` todavía. | `kubectl get pods -l app=pedidos` y `kubectl describe pod <nombre>`, sección *Events*. |
+| `curl: (7) Failed to connect to localhost port 30080: Could not connect to server` | No hay nada escuchando en ese puerto. Tres causas, en este orden: los pods no están `Running`; el Service `puerta` no existe; o `kubectl` apunta a otro clúster. | Paso 3.2. Compruebe `kubectl get pods`, `kubectl get service puerta` y `kubectl config current-context` (tiene que decir `docker-desktop`). Si usa minikube o kind, [Apéndice A](#apéndice-a--otros-clústeres-minikube-y-kind). |
+| `curl: (6) Could not resolve host: puerta` | Copió un comando con `http://puerta:8080`. Ese nombre solo existe **dentro** del clúster. | Desde Windows la dirección es siempre `http://localhost:30080`. |
 | `/api/visitas` devuelve 503 y no entiende por qué | El contador no está disponible, o está lento. | `kubectl get pods -l app=contador`, `kubectl logs -l app=contador`. Compruebe que `RETARDO_MS` sea 0: `kubectl set env deployment/contador RETARDO_MS=0`. |
 | Cambió el ConfigMap y no pasó nada | Un ConfigMap leído como variable de entorno se aplica al arrancar el contenedor, no en caliente. | `kubectl rollout restart deployment/catalogo` (o el que corresponda). |
 | Los pods quedan en `Pending` | El nodo no tiene recursos para las `requests` declaradas. Siete pods piden más que tres. | `kubectl describe pod <nombre>` y leer *Events*. Baje `replicas` del catálogo a 2, o dé más memoria al clúster. |
 | `kubectl logs -l app=catalogo` mezcla las tres réplicas | Es lo que hace `-l`: junta los registros de todos los pods con esa etiqueta. | Para una sola: `kubectl logs <nombre-del-pod>`. Para distinguirlas, use el identificador de correlación. |
-| El pod `probador` ya existe y no arranca otro | Quedó de un intento anterior que no se cerró con `exit`. | `kubectl delete pod probador --force` y vuelva a lanzarlo. |
+| `400 Bad Request` al crear un pedido, quejándose del JSON | Escribió el cuerpo con comillas dobles por fuera y PowerShell se comió las de dentro. | Comillas **simples** por fuera y barra invertida dentro: `-d '{\"producto_id\":2}'`. Paso 5.1. |
+| El pod `probador` del Apéndice B ya existe y no arranca otro | Quedó de un intento anterior que no se cerró con `exit`. | `kubectl delete pod probador --force` y vuelva a lanzarlo. |
 
 ---
 
@@ -1555,10 +2095,11 @@ Actividad 6.
 | Ver los siete pods | `kubectl get pods -o wide` |
 | Ver los cuatro servicios | `kubectl get services` |
 | Ver a qué pods apunta un Service | `kubectl get endpoints catalogo` |
-| Entrar al clúster con una terminal | `kubectl run probador --rm -it --image=curlimages/curl --restart=Never -- sh` |
+| Llamar al sistema | `curl.exe http://localhost:30080/api/productos` |
+| Entrar al clúster con una terminal (Apéndice B) | `kubectl run probador --rm -it --image=curlimages/curl --restart=Never -- sh` |
 | Registros de un servicio completo | `kubectl logs -l app=pedidos --tail=50` |
 | Seguir registros en vivo | `kubectl logs -l app=catalogo -f` |
-| Rastrear una petición | `kubectl logs -l app=catalogo \| grep <identificador>` |
+| Rastrear una petición | `kubectl logs -l app=catalogo \| Select-String <identificador>` |
 | Cambiar un ajuste | `kubectl patch configmap ajustes --type merge -p '{"data":{"REINTENTOS":"2"}}'` |
 | Aplicar el cambio de ajuste | `kubectl rollout restart deployment/catalogo` |
 | Cambiar una variable de entorno | `kubectl set env deployment/contador RETARDO_MS=9000` |
@@ -1567,6 +2108,143 @@ Actividad 6.
 | Esperar a que un cambio termine | `kubectl rollout status deployment/catalogo` |
 | Por qué un pod no arranca | `kubectl describe pod <nombre>` |
 | Borrar todo el laboratorio | `kubectl delete -f k8s/` |
+
+---
+
+## Apéndice A — Otros clústeres (minikube y kind)
+
+> **No lea este apéndice si usa Docker Desktop.** Todo lo que necesita está en el cuerpo del
+> documento. Esto es solo para quien trabaje con minikube o kind.
+
+El laboratorio es idéntico: los mismos manifiestos, los mismos servicios, los mismos
+experimentos. Cambian **dos cosas**, y las dos son del entorno, no del sistema.
+
+### A.1 Las imágenes hay que cargarlas a mano
+
+En Docker Desktop, el clúster comparte el almacén de imágenes con su Docker local. En
+minikube y kind **no**: son dos almacenes distintos, y si no carga las imágenes, los pods
+quedan en `ErrImagePull`.
+
+Después del paso 1 (construir) y antes del paso 2 (desplegar):
+
+```bash
+minikube image load servicio-contador:1.0 servicio-catalogo:2.0 servicio-pedidos:1.0 puerta:1.0
+```
+
+Con kind:
+
+```bash
+kind load docker-image servicio-contador:1.0 servicio-catalogo:2.0 servicio-pedidos:1.0 puerta:1.0 --name kind
+```
+
+Sustituya `kind` por el nombre que le dé `kubectl config current-context` sin el prefijo
+`kind-`.
+
+### A.2 El NodePort no se ve en `localhost`
+
+Esta es la diferencia que más confunde. En minikube y kind, el NodePort vive en la IP
+interna del nodo, no en `localhost`. Un `curl` a `localhost:30080` responde:
+
+```text
+curl: (7) Failed to connect to localhost port 30080 after 20 ms: Could not connect to server
+```
+
+**No significa que el despliegue esté mal.** Significa que la dirección es otra. Pídasela a
+minikube:
+
+```bash
+minikube service puerta --url
+```
+
+```text
+http://192.168.49.2:31234
+```
+
+Guárdela en una variable y úsela en lugar de `http://localhost:30080` en **todos** los
+comandos del laboratorio.
+
+En PowerShell:
+
+```bash
+$PUERTA = (minikube service puerta --url)
+```
+
+En macOS o Linux:
+
+```bash
+PUERTA=$(minikube service puerta --url)
+```
+
+Compruebe que quedó bien antes de seguir:
+
+```bash
+echo $PUERTA
+```
+
+A partir de ahí, un comando del cuerpo del documento como:
+
+```bash
+curl.exe http://localhost:30080/api/productos
+```
+
+se escribe así:
+
+```bash
+curl.exe "$PUERTA/api/productos"
+```
+
+> **Si `minikube service puerta --url` se queda colgado sin devolverle el prompt**, no está
+> fallando. Con el driver de Docker en Windows abre un túnel, y **la dirección solo vive
+> mientras esa ventana siga abierta**. Déjela abierta, abra una segunda terminal y vuelva a
+> definir `$PUERTA` ahí con la dirección que imprimió la primera.
+
+### A.3 Al terminar
+
+```bash
+minikube stop
+```
+
+---
+
+## Apéndice B — Entrar al clúster con una terminal propia
+
+> **No hace falta para completar el laboratorio.** Sirve para una cosa concreta: comprobar
+> con sus propios ojos que los servicios internos existen y responden, aunque desde Windows
+> sean inalcanzables.
+
+En el paso 3.4 vimos que el contador no se puede tocar desde fuera. Esa afirmación se puede
+verificar, y para hacerlo hay que estar **dentro** del clúster. Kubernetes permite lanzar un
+contenedor desechable con una terminal interactiva:
+
+```bash
+kubectl run probador --rm -it --image=curlimages/curl --restart=Never -- sh
+```
+
+Tarda unos segundos en descargar la imagen y le deja un símbolo `~ $`. **Ya está dentro.**
+Desde ahí, los nombres de los Service sí se resuelven:
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl run probador --rm -it --image=curlimages/curl --restart=Never -- sh
+If you don't see a command prompt, try pressing enter.
+~ $ curl http://contador:8000/api/contador/visitas
+{"valor":3,"instancia":"contador-5f8b6c9d7-k2mxp"}
+~ $ curl http://catalogo:8000/api/productos
+{"instancia":"catalogo-7c9d8f5b4-7nqrt","productos":[{"id":1,"nombre":"Teclado mecanico","precio":320000}]}
+~ $ exit
+pod "probador" deleted
+```
+
+**Ahí está la demostración completa:** el contador responde perfectamente, y sin embargo
+desde Windows no hay forma de alcanzarlo. No está apagado ni protegido por contraseña:
+simplemente **no tiene ninguna dirección fuera del clúster**, porque su Service es
+`ClusterIP`. Esa es toda la frontera, y la impone el tipo de Service, no un cortafuegos.
+
+Dentro de ese pod, las direcciones son las internas —`http://catalogo:8000`,
+`http://contador:8000`, `http://pedidos:8000`, `http://puerta:8080`—, no `localhost:30080`.
+
+> **Al salir con `exit` el pod se borra solo**, que es lo que hace `--rm`. Si cierra la
+> ventana sin escribir `exit`, el pod queda colgado y el siguiente intento falla diciendo
+> que ya existe. Se arregla con `kubectl delete pod probador --force`.
 
 ---
 
