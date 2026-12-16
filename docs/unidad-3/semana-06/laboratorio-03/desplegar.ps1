@@ -83,6 +83,7 @@ if ($LASTEXITCODE -eq 0) {
 
 # --- 5. Aplicar los manifiestos ----------------------------------------------
 Write-Host "==> aplicando manifiestos" -ForegroundColor Cyan
+kubectl apply -f k8s\00-secreto.yaml
 kubectl apply -f k8s\00-ajustes.yaml
 kubectl apply -f k8s\01-contador.yaml
 kubectl apply -f k8s\02-catalogo.yaml

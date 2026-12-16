@@ -195,7 +195,7 @@ Cerrar con la frase que va a determinar su calificación:
 |---|---|
 | 10 min | **Escalabilidad.** Reemplazar «¿escala?» por las cinco preguntas respondibles. El caso típico: aplicación que escala horizontalmente sobre una única base de datos. El cuello de botella se desplazó, no desapareció. |
 | 20 min | **Disponibilidad.** El bloque cuantitativo de la sesión. |
-| 10 min | **Seguridad.** La tabla de «en lugar de… pregunte…», y los tres principios: mínimo privilegio, defensa en profundidad, fallar cerrado. Enlazar con el Laboratorio 04, donde los tres están implementados. |
+| 10 min | **Seguridad.** La tabla de «en lugar de… pregunte…», y los tres principios: mínimo privilegio, defensa en profundidad, fallar cerrado. Enlazar con los pasos 15 y 16 del Laboratorio 03, donde los tres están implementados. |
 | 10 min | **Costos.** El costo total de propiedad y la partida que invierte comparaciones: las horas de ingeniería. |
 
 ### Cómo trabajar los 20 minutos de disponibilidad

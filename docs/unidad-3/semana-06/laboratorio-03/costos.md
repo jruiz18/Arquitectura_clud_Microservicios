@@ -1,6 +1,6 @@
 # Estimación de costos del despliegue
 
-**Plantilla de trabajo · Laboratorio 04 · Actividad 6**
+**Plantilla de trabajo · Laboratorio 03 · Actividad 6**
 
 Esta plantilla se rellena con **sus** datos medidos, no con valores inventados. Cada casilla
 que no pueda justificar con una salida de `medir.sh` o de la calculadora del proveedor hay
@@ -48,17 +48,21 @@ Rellene con la salida de `bash medir.sh` o `.\medir.ps1`.
 
 | Servicio | Réplicas | CPU real (medida) | Memoria real (medida) | CPU `requests` | Memoria `requests` |
 |---|---|---|---|---|---|
-| contador | 1 | ____ m | ____ Mi | 25m | 48Mi |
-| catalogo | 3 | ____ m | ____ Mi | 50m | 64Mi |
-| pedidos | 2 | ____ m | ____ Mi | 50m | 64Mi |
-| puerta | 2 | ____ m | ____ Mi | 25m | 32Mi |
-| **Total** | **8** | **____ m** | **____ Mi** | **325m** | **352Mi** |
+| contador | 1 | ____ m | ____ Mi | 25m × 1 = 25m | 48Mi × 1 = 48Mi |
+| catalogo | 3 | ____ m | ____ Mi | 50m × 3 = 150m | 64Mi × 3 = 192Mi |
+| pedidos | 2 | ____ m | ____ Mi | 50m × 2 = 100m | 64Mi × 2 = 128Mi |
+| puerta | 1 | ____ m | ____ Mi | 25m × 1 = 25m | 32Mi × 1 = 32Mi |
+| **Total** | **7** | **____ m** | **____ Mi** | **300m** | **400Mi** |
+
+> Las `requests` se multiplican por el número de réplicas: lo que el nodo aparta no es lo
+> que pide un pod, sino lo que piden todos. Compruebe las cifras contra sus manifiestos con
+> `.\medir.ps1`, que las lee del clúster y no de esta tabla.
 
 ### 2.2 El hueco entre lo reservado y lo usado
 
 | | CPU | Memoria |
 |---|---|---|
-| Reservado (suma de `requests`) | 325 m | 352 Mi |
+| Reservado (suma de `requests`) | 300 m | 400 Mi |
 | Usado de verdad (medido) | ____ m | ____ Mi |
 | **Desperdicio** | ____ m | ____ Mi |
 | **Porcentaje aprovechado** | ____ % | ____ % |
@@ -71,24 +75,31 @@ Rellene con la salida de `bash medir.sh` o `.\medir.ps1`.
 > lleno antes de tiempo, lo que dispara el escalado del clúster y añade nodos innecesarios.
 > El desperdicio se multiplica.
 
-### 2.3 Tráfico
+### 2.3 Comportamiento bajo carga
 
-De la salida de `medir.sh`:
+De sus propias mediciones de los pasos 7 y 8, no de una herramienta externa:
 
-| Dato | Valor medido |
-|---|---|
-| Peticiones totales atendidas | ____ |
-| Latencia media de `/api/productos` | ____ ms |
-| Latencia media de `/api/pedidos` | ____ ms |
-| Peticiones con código 5xx | ____ |
-| Fallos de dependencia registrados | ____ |
+| Dato | De dónde sale | Valor medido |
+|---|---|---|
+| Código de `/api/productos` con el contador caído | Paso 7.1 | ____ |
+| Código de `/api/visitas` con el contador caído | Paso 7.1 | ____ |
+| Código de `/api/pedidos` con el contador caído | Paso 7.1 | ____ |
+| Tiempo de `/api/visitas` con el contador lento | Paso 8.2 | ____ s |
+| Tiempo de `/api/visitas` con la espera subida a 10 s | Paso 8.3 | ____ s |
+| Pedidos duplicados sin clave de idempotencia | Paso 9.2 | ____ |
+| Pedidos duplicados con clave de idempotencia | Paso 9.3 | ____ |
 
-> **Ojo con una cosa que verá en los datos.** Las peticiones a `/health` suelen ser las más
-> numerosas de todas, por encima del tráfico real. Son las sondas de Kubernetes: con
-> `periodSeconds: 5`, cada pod recibe 12 por minuto, 17 280 al día. No es un error, pero
-> conviene saberlo: en un sistema con muchos pods, las sondas son tráfico, consumen CPU y,
-> si se registran, generan volumen de registros que se paga. Por eso en la puerta están con
-> `access_log off`.
+> **Por qué estas siete filas y no unas gráficas bonitas.** Cada una es un número que usted
+> midió y puede defender, y cada una sostiene una afirmación del informe: que el sistema se
+> degrada en vez de caerse, que el tiempo de espera más corto de la cadena es el que manda,
+> y que la idempotencia evita el cargo duplicado. Una gráfica sin un experimento detrás no
+> demuestra nada.
+
+> **Una observación sobre el tráfico que no se ve.** Las peticiones a `/health` suelen ser
+> las más numerosas del sistema, por encima del tráfico real: con `periodSeconds: 5`, cada
+> pod recibe 12 por minuto, 17 280 al día. No es un error, pero conviene saberlo. En un
+> sistema con muchos pods las sondas son tráfico, consumen CPU y, si se registran, generan
+> volumen de registros que se paga. Por eso en la puerta están con `access_log off`.
 
 ---
 

@@ -12,9 +12,10 @@ responder algo inesperado.
 Y se paga la deuda de la Semana 2: **el contador de visitas deja de fragmentarse entre
 réplicas.**
 
-> **El laboratorio de esta semana es el proyecto base de la Actividad 6.** No hay un proyecto
-> aparte que empiece después. Lo que se construye hoy es lo que se entrega en la Semana 7, y
-> el laboratorio indica qué paso produce qué evidencia del informe.
+> **El laboratorio de esta semana es el proyecto de la Actividad 6**, no un ensayo previo. No
+> hay un proyecto aparte que empiece después ni un segundo laboratorio en la Semana 7: es este
+> mismo, continuado en sus pasos 13 a 20. La tabla del encabezado del laboratorio asocia cada
+> paso con el apartado del informe que alimenta.
 
 ## Agenda de la sesión (6 h)
 
@@ -24,14 +25,15 @@ réplicas.**
 | **Laboratorio** | 3 h | [Laboratorio 03, pasos 0 a 11](03-laboratorio-03-comunicacion.md) |
 | **Cierre** | 1 h | Paso 12: encontrar el defecto que queda · planteamiento de la Actividad 6 |
 
-Los pasos 12 a 14 y el análisis se completan en el trabajo independiente.
+El paso 12 se completa en el trabajo independiente. **Los pasos 13 a 20 son la Semana 7**, y se
+hacen sobre este mismo sistema sin volver a construirlo.
 
 ## Material de la semana
 
 | # | Documento | Qué es |
 |---|---|---|
 | 01 | [APIs REST y comunicación](01-apis-rest-y-comunicacion.md) | Bloque conceptual: REST, idempotencia, contratos, patrones de resiliencia |
-| 03 | [Laboratorio 03](03-laboratorio-03-comunicacion.md) | Práctica guiada de 14 pasos, con todos los comandos |
+| 03 | [Laboratorio 03](03-laboratorio-03-comunicacion.md) | Práctica guiada de 21 pasos. **Esta semana son los pasos 0 a 12**; los pasos 13 a 20 son la Semana 7 |
 | — | [laboratorio-03/](laboratorio-03/) | Código de los cuatro servicios, manifiestos y contrato OpenAPI |
 | 04 | [Recursos](04-recursos.md) | Lecturas obligatorias y complementarias |
 
@@ -107,8 +109,8 @@ Ver [ficha](../../actividades/actividad-4-tarea-2.md).
 | Dedicación | Horas |
 |---|---|
 | Lecturas obligatorias de [recursos](04-recursos.md) | 2 h |
-| Completar los pasos 12 a 14 del laboratorio | 3 h |
-| Responder el análisis del paso 14 por escrito | 2 h |
+| Completar el paso 12 del laboratorio | 2 h |
+| Responder por escrito las preguntas 1 a 13 del paso 20 | 3 h |
 | Ejercicio del §10 del bloque conceptual, sobre su caso | 1 h |
 | Redacción de la Actividad 4 con el equipo | 3 h |
 | Cuestionario 3 | 1 h |
@@ -116,9 +118,12 @@ Ver [ficha](../../actividades/actividad-4-tarea-2.md).
 ## Conexión con lo que sigue
 
 Al terminar la semana hay una aplicación distribuida que funciona en un clúster local, con
-dos defectos conocidos y documentados. La **[Semana 7](../semana-07/README.md)** la saca de
-la máquina del estudiante, la instrumenta para poder observarla y mide lo que consume. Y es
-la semana en que se entrega la Actividad 6.
+dos defectos conocidos y documentados. La **[Semana 7](../semana-07/README.md)** continúa el
+**mismo laboratorio** en sus pasos 13 a 20: mide lo que consume, lo asegura, lo costea y lo
+saca de la máquina del estudiante. Y es la semana en que se entrega la Actividad 6.
+
+> **No borre nada al terminar hoy.** El paso 19 (limpieza) es el final del laboratorio
+> completo, no el final de la semana. La Semana 7 empieza con los siete pods corriendo.
 
 ## Referencias
 

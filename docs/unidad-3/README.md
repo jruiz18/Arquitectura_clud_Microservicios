@@ -37,7 +37,7 @@ flowchart LR
 | Semana | Modalidad | Tema | Material |
 |---|---|---|---|
 | 6 | Laboratorio | **Laboratorio 03** · Comunicación entre microservicios: APIs REST, puerta de entrada y resiliencia | [Ir →](semana-06/README.md) |
-| 7 | Laboratorio | **Laboratorio 04** · Despliegue en la nube, observabilidad y uso responsable de recursos | [Ir →](semana-07/README.md) |
+| 7 | Laboratorio | **Laboratorio 03, segunda parte** (pasos 13–20) · Recursos medidos, autoescalado, seguridad, costos y despliegue reproducible | [Ir →](semana-07/README.md) |
 
 ## Actividades evaluadas
 

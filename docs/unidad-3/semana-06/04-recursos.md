@@ -13,6 +13,59 @@
 > La tercera es deliberadamente una fuente de producto y no académica. Conviene ver cómo una
 > empresa que mueve dinero real documenta la idempotencia a sus clientes.
 
+## Bibliografía de la Unidad 3 que designa el PAC
+
+Las lecturas de arriba son las que preparan **esta sesión**. Las de aquí abajo son las que el
+PAC designa para la unidad, y son las que se espera ver **citadas en APA 7.ª en el informe de
+la Actividad 6**. No se sustituyen por las anteriores: se suman.
+
+### Revisión básica
+
+**Mamani-Rodríguez, Z., del Pino-Rodríguez, L., y Gonzales-Suarez, J. C. (2020).**
+Arquitectura basada en microservicios y DevOps para una ingeniería de software continua.
+*Industrial Data, 23*(2), 141–149. <https://doi.org/10.15381/idata.v23i2.17278>
+
+Acceso abierto y en español. Es la fuente a citar cuando el informe afirme que la
+descomposición en microservicios habilita despliegues independientes: ahí está dicho con
+respaldo, en lugar de como opinión.
+
+**Ortega-Leonato, A. (2024).** *Diseño y despliegue de una solución CI/CD y microservicios con
+AWS* [Trabajo de pregrado, pp. 7–58]. Universidad Politécnica de Madrid.
+
+El tramo señalado es el más largo de la unidad y el más parecido a lo que se pide entregar: un
+sistema descompuesto, contenedorizado y desplegado, descrito paso a paso. **Léalo como modelo
+de informe**, fijándose en cómo encadena decisión, implementación y evidencia.
+
+**Santos-Sakurada, D. A. (2025).** *Creación de microservicios en Microsoft Azure para
+productos de generación y revisión de informes financieros* [Trabajo de pregrado, pp. 7–9].
+Universidad de Chile.
+
+Son tres páginas. Valen por el planteamiento del problema: cómo se justifica pasar a
+microservicios **en un dominio concreto**, que es exactamente lo que el apartado de
+descripción de la aplicación tiene que hacer con el caso empresarial del equipo.
+
+**Giraldo-Mejia, J. C., *et al.* (2025).** Arquitectura de microservicios en Azure para la
+recuperación automatizada de incidentes. *Salud, Ciencia y Tecnología, 5*, 1–8.
+
+Ya se leyó en la Semana 5. Aquí se vuelve a ella por el apartado de pruebas: obsérvese qué
+presenta como evidencia de funcionamiento y con qué nivel de detalle.
+
+### Revisión complementaria
+
+| Referencia | Para qué |
+|---|---|
+| Pragma S.A. (2023, 13 de octubre). *Pragma Talk: Arquitectura de Microservicios en AWS y sus componentes esenciales* [Video]. YouTube | Charla de una consultora colombiana. Vocabulario de industria local, útil para el apartado de arquitectura |
+| Smart Data. (2025, 24 de abril). *Microservicios en AWS. Diseño y despliegue* [Video]. YouTube | Recorrido de despliegue en un proveedor concreto. Complementa el paso 18 |
+| Smart Data. (2024, 31 de octubre). *Arquitectura de Microservicios en AWS* [Video]. YouTube | Repaso de componentes. Para quien prefiera vídeo antes que texto en el primer acercamiento |
+
+> **Cómo se cita, no solo qué se cita.** El informe se evalúa por el uso de las fuentes, y una
+> cita puesta al final de un párrafo que no la necesita se nota. Cada referencia debe estar
+> donde respalda una afirmación concreta: la decisión de descomponer, el criterio de
+> despliegue, el nivel de evidencia. La
+> [plantilla APA](../../recursos/plantillas/plantilla-informe-apa.md) tiene el formato.
+
+---
+
 ## Lectura complementaria
 
 | Referencia | Para qué |

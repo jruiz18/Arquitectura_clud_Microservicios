@@ -1,8 +1,9 @@
 # Archivos del Laboratorio 03
 
-Código y manifiestos del sistema de cuatro servicios de la Semana 6.
-La guía paso a paso está en
-[`03-laboratorio-03-comunicacion.md`](../03-laboratorio-03-comunicacion.md).
+Código y manifiestos del sistema de cuatro servicios. La guía paso a paso está en
+[`03-laboratorio-03-comunicacion.md`](../03-laboratorio-03-comunicacion.md), y cubre **las
+Semanas 6 y 7**: los pasos 0 a 12 en la primera y los pasos 13 a 20 en la segunda, sobre este
+mismo sistema.
 
 ## Qué hay aquí
 
@@ -12,10 +13,12 @@ La guía paso a paso está en
 | `catalogo/` | `servicio-catalogo` versión 2: ya no cuenta visitas, las pregunta. |
 | `pedidos/` | `servicio-pedidos`: servicio nuevo que depende del catálogo para validar productos. |
 | `puerta/` | La puerta de entrada única: nginx con una configuración, sin código propio. |
-| `k8s/` | Los cinco manifiestos, numerados en el orden en que se aplican. |
+| `k8s/` | Los siete manifiestos, numerados en el orden en que se aplican. |
 | `contrato.yaml` | La API pública en OpenAPI 3.0. Se puede abrir en editor.swagger.io. |
 | `construir.sh` · `construir.ps1` | Construyen las cuatro imágenes. Se sitúan solos. |
 | `desplegar.sh` · `desplegar.ps1` | Cargan las imágenes y aplican los manifiestos en orden. |
+| `medir.sh` · `medir.ps1` | Consumo real frente a capacidad reservada. Se usan en el paso 13. |
+| `costos.md` | Plantilla del análisis de costos. Es un entregable de la Actividad 6 (paso 17). |
 
 ## Arranque rápido
 
@@ -100,6 +103,7 @@ curl http://127.0.0.1:9002/api/visitas
 | `PUERTO` | los tres | `8000` | Puerto de escucha |
 | `INSTANCIA` | los tres | nombre del host | Con qué nombre se identifica el servicio |
 | `RETARDO_MS` | contador | `0` | Retardo artificial. El paso 8 lo usa para provocar esperas agotadas |
+| `TOKEN_ADMIN` | pedidos | *(vacío)* | Token de la operación de borrado. Viene del Secret `credenciales`, no del ConfigMap. Si falta, la operación devuelve 503 (paso 15) |
 | `CONTADOR_URL` | catálogo | `http://contador:8000` | Dónde está el contador |
 | `CATALOGO_URL` | pedidos | `http://catalogo:8000` | Dónde está el catálogo |
 | `TIEMPO_ESPERA_MS` | catálogo, pedidos | `2000` | Cuánto se espera a una dependencia |
@@ -118,5 +122,24 @@ Dos, y están en `pedidos`:
    caiga en la otra réplica duplica el pedido igualmente.
 
 No son descuidos: son el problema que la
-[Actividad 6](../../../actividades/actividad-6-tarea-3.md) pide resolver. El paso 12 del
-laboratorio los saca a la luz.
+[Actividad 6](../../../actividades/actividad-6-tarea-3.md) pide analizar y resolver. El paso 12
+los saca a la luz y la pregunta 12 del paso 20 pide una solución para cada uno.
+
+Hay un tercero, más sutil, en la infraestructura: **la puerta tiene una sola réplica**, así que
+todo el sistema depende de un pod. Lo plantea la pregunta 13 del paso 20.
+
+## Los siete manifiestos
+
+| Archivo | Qué crea | Cuándo se aplica |
+|---|---|---|
+| `00-ajustes.yaml` | ConfigMap `ajustes`: tiempos de espera y reintentos | Paso 2 |
+| `00-secreto.yaml` | Secret `credenciales`: el token administrativo | Paso 2 |
+| `01-contador.yaml` | Deployment (1 réplica) + Service `contador` | Paso 2 |
+| `02-catalogo.yaml` | Deployment (3 réplicas) + Service `catalogo` | Paso 2 |
+| `03-pedidos.yaml` | Deployment (2 réplicas) + Service `pedidos` | Paso 2 |
+| `04-puerta.yaml` | Deployment (1 réplica) + Service NodePort 30080 | Paso 2 |
+| `05-autoescalado.yaml` | HorizontalPodAutoscaler del catálogo | **Paso 14**, a mano |
+
+`desplegar.ps1` y `desplegar.sh` aplican los seis primeros. El séptimo no: el autoescalado se
+aplica cuando el estudiante ya ha medido el consumo real, porque configurarlo sobre `requests`
+sin comprobar es automatizar una decisión sin dato.

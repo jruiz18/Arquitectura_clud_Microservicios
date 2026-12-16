@@ -33,7 +33,7 @@ detonadoras y puntos de atención.
 - Las conclusiones son individuales.
 - El uso de IA está permitido y **debe declararse con bitácora**.
 - La Actividad 6 exige desplegar la aplicación **en un clúster que no sea el del propio
-  equipo de desarrollo**. No hace falta una cuenta de pago: el Laboratorio 04 describe un
+  equipo de desarrollo**. No hace falta una cuenta de pago: el Laboratorio 03 describe un
   camino con clúster local (el de un compañero, o uno recreado desde cero) que es suficiente
   para la entrega, y un camino opcional en nube real para quien tenga cuenta.
 

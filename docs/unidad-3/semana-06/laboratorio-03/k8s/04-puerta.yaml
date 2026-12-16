@@ -3,14 +3,34 @@
 #
 # LA ÚNICA PIEZA EXPUESTA AL EXTERIOR.
 #
-# En el Laboratorio 02, el NodePort 30080 llevaba al catálogo. Ahora lleva aquí,
-# y el catálogo ha quedado en la red interna. Desde fuera, el sistema entero
-# tiene UNA dirección.
-#
 # OJO: el puerto 30080 es el mismo que usaba el Service del Laboratorio 02. Si
 # aquel sigue desplegado, este manifiesto fallará con un conflicto de puerto.
-# Bórrelo antes:
 #     kubectl delete service catalogo --ignore-not-found
+#
+# POR QUÉ LA SEGURIDAD DE ESTE POD ES DISTINTA A LA DE LOS OTROS TRES
+# -------------------------------------------------------------------
+# Los tres servicios de Python corren con `runAsNonRoot: true` y uid 1000. Este
+# no, y conviene explicar por qué en lugar de dejarlo pasar.
+#
+# La imagen oficial `nginx:alpine` está diseñada para arrancar como root: su
+# script de entrada ajusta la configuración y crea directorios de trabajo antes
+# de ceder los procesos obreros al usuario `nginx`. Comprobado:
+#
+#     docker run --rm --entrypoint id puerta:1.0
+#     uid=0(root) ...
+#
+# Si se le fuerza un usuario sin privilegios, falla al arrancar:
+#
+#     mkdir() "/var/cache/nginx/client_temp" failed (13: Permission denied)
+#
+# Qué SÍ se puede hacer, y está hecho aquí: sistema de archivos de solo
+# lectura, con volúmenes temporales en los dos directorios que nginx necesita
+# escribir. Comprobado que funciona.
+#
+# Qué sería lo correcto en producción: usar `nginxinc/nginx-unprivileged`, una
+# variante oficial preparada para correr sin root. No se usa en el laboratorio
+# para no introducir una imagen más, pero es la respuesta a una de las
+# preguntas del paso 20.
 
 apiVersion: apps/v1
 kind: Deployment
@@ -19,6 +39,11 @@ metadata:
   labels:
     app: puerta
 spec:
+  # UNA réplica, y es un punto único de fallo a propósito. Si esta se cae, el
+  # sistema entero queda inalcanzable aunque los otros seis pods estén
+  # perfectos. Se deja así para que lo descubra usted en el paso 20: replicar
+  # la puerta es la primera propuesta de mejora que debería aparecer en su
+  # informe, y vale más haberla deducido que haberla leído aquí.
   replicas: 1
   selector:
     matchLabels:
@@ -34,6 +59,24 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
+
+          securityContext:
+            allowPrivilegeEscalation: false
+            # Solo lectura, igual que los demás. Los dos directorios que nginx
+            # necesita escribir van en volúmenes temporales, más abajo.
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+
+          # Los dos directorios que nginx necesita escribir. `emptyDir` crea un
+          # volumen vacío que vive y muere con el pod: no persiste nada, que es
+          # exactamente lo que queremos para archivos temporales.
+          volumeMounts:
+            - name: cache
+              mountPath: /var/cache/nginx
+            - name: ejecucion
+              mountPath: /var/run
+
           readinessProbe:
             httpGet:
               path: /health
@@ -46,6 +89,7 @@ spec:
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
+
           resources:
             requests:
               cpu: "25m"
@@ -53,6 +97,12 @@ spec:
             limits:
               cpu: "100m"
               memory: "64Mi"
+
+      volumes:
+        - name: cache
+          emptyDir: {}
+        - name: ejecucion
+          emptyDir: {}
 
 ---
 apiVersion: v1

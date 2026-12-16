@@ -1,38 +1,80 @@
-# Laboratorio 03 — Comunicación entre microservicios
+# Laboratorio 03 — De cuatro servicios a una entrega en la nube
 
-**Semana 6 · Unidad 3 · RAE 3 · 4 h en clase + 12 h de trabajo independiente**
+**Semanas 6 y 7 · Unidad 3 · RAE 3 y 4 · 8 h en clase + 24 h de trabajo independiente**
 
 ## Propósito
 
 Hasta ahora ha habido **un** servicio replicado tres veces. Al terminar este laboratorio
-habrá **cuatro servicios distintos** que se hablan entre sí, con una sola puerta de entrada.
+habrá **cuatro servicios distintos** que se hablan entre sí, con una sola puerta de entrada,
+desplegados de forma reproducible fuera de su portátil, con los recursos dimensionados a
+partir de mediciones, endurecidos y con el costo estimado.
 
 Y, por fin, el contador de visitas dará el mismo número en todas las réplicas. El defecto
 que arrastramos desde la Semana 2 se arregla hoy.
 
-> **Este laboratorio ES su proyecto.** Lo que construya aquí es el proyecto base de la
-> **Actividad 6**. No hay un «proyecto aparte» que empiece después: empieza ahora. La tabla
-> de la sección siguiente dice qué paso produce qué evidencia del informe final.
+> **Este laboratorio ES la Actividad 6.** No hay un «proyecto aparte» que empiece después.
+> Los pasos 0 a 12 construyen e integran el sistema; los pasos 13 a 18 lo despliegan, lo
+> dimensionan, lo aseguran y lo costean; los pasos 19 y 20 lo cierran. Cada paso produce una
+> evidencia o un argumento del informe final.
+
+### Cómo se reparte en las dos semanas
+
+| Sesión | Pasos | Qué queda hecho |
+|---|---|---|
+| **Semana 6** | 0 – 12 | El sistema distribuido funcionando, integrado y documentado con su contrato |
+| **Semana 7** | 13 – 20 | Recursos medidos, autoescalado, seguridad, costos, despliegue reproducible y análisis |
 
 ---
 
 ## Cómo este laboratorio se convierte en la Actividad 6
 
-| Paso de hoy | Qué produce | Dónde se usa en la Actividad 6 |
-|---|---|---|
-| 1 y 2 | Cuatro imágenes y el sistema desplegado | Evidencia de contenerización y despliegue |
-| 3 | Captura de la puerta respondiendo | Evidencia de funcionamiento |
-| 4 | Comprobación de que el contador ya no se fragmenta | Justificación de la decisión de diseño sobre el estado |
-| 5 y 6 | Pedido creado por comunicación entre servicios | Evidencia de aplicación distribuida funcional |
-| 7 | Salida del sistema con una dependencia caída | Apartado de resiliencia del informe |
-| 8 y 9 | Mediciones de tiempo de espera y reintentos | Justificación de los parámetros elegidos |
-| 10 | `contrato.yaml` | Anexo de documentación de la API |
-| 11 | El defecto que queda sin arreglar | **El problema que la Actividad 6 debe resolver** |
-| 13 | Respuestas del análisis | Cuerpo argumentativo del informe técnico |
+El enunciado de la actividad pide siete apartados en el «Desarrollo». Esta tabla dice qué
+paso produce cada uno. **No hay ningún apartado que no salga de aquí.**
 
-> **Guarde todo lo que salga en pantalla.** Las capturas de hoy son las evidencias de la
-> entrega de la Semana 7. Un informe que afirma «el sistema es resiliente» sin una salida
-> que lo demuestre no puntúa.
+| Apartado del informe | Pasos que lo producen | Evidencia concreta |
+|---|---|---|
+| 1. Descripción de la aplicación | 0 y 1 | Los cuatro servicios, sus funciones y sus imágenes |
+| 2. Arquitectura de la solución | «Lo que va a construir» y el diagrama del paso 18 | Diagrama de servicios y mecanismos de comunicación |
+| 3. Implementación e integración | 1 a 6, 11 | Construcción con Docker, pruebas de API, `contrato.yaml` |
+| 4. Despliegue cloud | 18 | `kubectl get pods` en un clúster que no es el suyo |
+| 5. Pruebas de funcionamiento | 3 a 10, 12 | Capturas de petición y respuesta de cada operación |
+| 6. Uso responsable de recursos | 13 a 17 | Consumo medido frente a reservado, autoescalado, seguridad, `costos.md` |
+| 7. Código fuente e instrucciones | Toda la carpeta `laboratorio-03` | Manifiestos, Dockerfiles y este documento |
+| Conclusiones y análisis | 20 | Respuestas argumentadas, una por integrante |
+
+> **Guarde todo lo que salga en pantalla, desde el paso 0.** Las capturas **son** la entrega.
+> Un informe que afirma «el sistema es resiliente» o «se redujo el consumo un 40 %» sin la
+> salida que lo demuestre no puntúa.
+
+---
+
+## El puente con su caso empresarial
+
+Esta es la parte que más equipos resuelven mal, y cuesta puntos de rúbrica.
+
+La aplicación de este laboratorio es un catálogo de productos con pedidos y un contador de
+visitas. **Su caso empresarial, el de las Actividades 2 y 4, es otro**: una transportadora,
+una clínica, una cooperativa. La Actividad 6 dice que el proyecto base lo proporciona el
+docente —es este— pero también que se retoma el problema identificado en la Actividad 2.
+
+Las dos cosas se concilian **nombrando la correspondencia**, no fingiendo que el laboratorio
+es su empresa. En el informe, una tabla de cuatro filas basta:
+
+| Servicio del laboratorio | Qué representa en su caso | Por qué el mapeo es válido |
+|---|---|---|
+| `catalogo` | [El servicio de consulta de su dominio: rastreo de guías, historia clínica, saldo] | Lectura intensiva, replicable, sin estado propio |
+| `pedidos` | [La operación transaccional: crear un envío, agendar una cita, registrar un aporte] | Escribe, debe ser idempotente, depende de otro servicio |
+| `contador` | [El estado compartido que no puede fragmentarse: consecutivos, cupos, inventario] | Un solo dueño del dato, consultado por los demás |
+| `puerta` | [El punto único de entrada de su solución] | Encamina, no implementa lógica de negocio |
+
+**Lo que se evalúa no es el dominio, sino las decisiones arquitectónicas**: dónde vive el
+estado, cómo se comunican los servicios, qué pasa cuando uno falla, cuánto consumen. Esas
+decisiones son las mismas en un catálogo que en una transportadora, y la tabla lo deja
+explícito ante el evaluador.
+
+> Si en la Actividad 4 eligió una arquitectura concreta —por ejemplo, contenedores
+> gestionados en nube pública—, diga en el informe en qué se parece y en qué se diferencia
+> de lo que despliega aquí. Reconocer una diferencia y justificarla puntúa más que ignorarla.
 
 ---
 
@@ -69,7 +111,17 @@ Al terminar usted habrá:
 - [ ] Medido el efecto de un tiempo de espera, con cronómetro.
 - [ ] **Duplicado un pedido con un reintento**, y después impedido la duplicación.
 - [ ] Rastreado una petición por los registros de tres servicios con un solo comando.
-- [ ] Identificado el defecto que queda sin arreglar, que es su tarea de la Actividad 6.
+- [ ] Identificado el defecto que queda sin arreglar, y propuesto cómo arreglarlo.
+
+Y en la segunda semana, lo que convierte el laboratorio en la Actividad 6:
+
+- [ ] **Medido** el consumo real de cada servicio y ajustado las reservas con ese dato.
+- [ ] Configurado **autoescalado** y visto subir y bajar las réplicas solas.
+- [ ] Comprobado que un secreto fuera de la imagen **falla cerrado** cuando falta.
+- [ ] Verificado que los contenedores corren **sin privilegios** y sin poder escribir.
+- [ ] **Estimado el costo** del sistema y propuesto tres reducciones con su contrapartida.
+- [ ] Desplegado el sistema **fuera de su portátil** con los mismos manifiestos.
+- [ ] Dibujado el **diagrama de arquitectura** que va en el informe.
 
 ---
 
@@ -92,15 +144,23 @@ laboratorio-03/
 │   ├── nginx.conf        el encaminamiento
 │   └── Dockerfile
 ├── k8s/
-│   ├── 00-ajustes.yaml   ConfigMap: tiempos de espera y reintentos
-│   ├── 01-contador.yaml  Deployment (1 réplica) + Service interno
-│   ├── 02-catalogo.yaml  Deployment (3 réplicas) + Service interno
-│   ├── 03-pedidos.yaml   Deployment (2 réplicas) + Service interno
-│   └── 04-puerta.yaml    Deployment + Service NodePort 30080
+│   ├── 00-ajustes.yaml      ConfigMap: tiempos de espera y reintentos
+│   ├── 00-secreto.yaml      Secret: el token de la operación administrativa
+│   ├── 01-contador.yaml     Deployment (1 réplica) + Service interno
+│   ├── 02-catalogo.yaml     Deployment (3 réplicas) + Service interno
+│   ├── 03-pedidos.yaml      Deployment (2 réplicas) + Service interno
+│   ├── 04-puerta.yaml       Deployment + Service NodePort 30080
+│   └── 05-autoescalado.yaml HPA del catálogo (se aplica en el paso 14)
 ├── contrato.yaml         la API pública en OpenAPI 3.0
+├── costos.md             plantilla del análisis de costos (entregable)
 ├── construir.sh   construir.ps1
-└── desplegar.sh   desplegar.ps1
+├── desplegar.sh   desplegar.ps1
+└── medir.sh       medir.ps1    consumo real frente a lo reservado
 ```
+
+Tres archivos son **para la segunda semana** y no se usan antes: `05-autoescalado.yaml`
+(paso 14), `medir.ps1` (paso 13) y `costos.md` (paso 17). El `00-secreto.yaml` sí se aplica
+desde el primer despliegue, porque de él sale el token que usará en el paso 9.
 
 ---
 
@@ -1500,8 +1560,13 @@ El paso más importante del laboratorio. Reintentar parece siempre buena idea. N
 ### 9.1 Empezar limpio
 
 ```bash
-curl.exe -X DELETE http://localhost:30080/api/pedidos
+curl.exe -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-proyecto" http://localhost:30080/api/pedidos
 ```
+
+> **De dónde sale esa cabecera.** Borrar todos los pedidos es una operación destructiva y
+> está protegida con un token que **no está en el código ni en la imagen**: llega desde un
+> Secret de Kubernetes que `desplegar.ps1` aplicó en el paso 2. Sin la cabecera, la respuesta
+> es `401`. El paso 15 lo desarrolla; por ahora basta con copiarla.
 
 ```text
 {"borrados":2,"instancia":"pedidos-6d4f7a8b9-m3prs"}
@@ -1557,7 +1622,7 @@ esto es un cargo duplicado en una tarjeta.
 Limpie y repita, pero añadiendo la cabecera `Idempotency-Key`:
 
 ```bash
-curl.exe -X DELETE http://localhost:30080/api/pedidos
+curl.exe -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-proyecto" http://localhost:30080/api/pedidos
 ```
 
 ```text
@@ -1754,8 +1819,7 @@ catálogo preguntó y cuánto tardó cada tramo.
 
 > **Esto es rastreo distribuido en su forma más simple.** Herramientas como Jaeger o Zipkin
 > hacen lo mismo con más lujo: dibujan el árbol de llamadas y miden cada tramo. Pero el
-> mecanismo de fondo es exactamente este: un identificador que se propaga y se registra. El
-> Laboratorio 04 lo lleva un paso más allá.
+> mecanismo de fondo es exactamente este: un identificador que se propaga y se registra.
 
 ### 10.3 Sin el identificador no hay nada que hacer
 
@@ -1868,7 +1932,7 @@ Este paso no tiene solución escrita. Es su punto de partida para la Actividad 6
 Pedidos tiene **dos** réplicas. Cree varios pedidos y luego consulte la lista varias veces:
 
 ```bash
-curl.exe -X DELETE http://localhost:30080/api/pedidos
+curl.exe -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-proyecto" http://localhost:30080/api/pedidos
 ```
 
 ```text
@@ -1955,7 +2019,688 @@ duplicados tiene el mismo defecto que pretendía arreglar.
 
 ---
 
-## Paso 13 — Limpieza
+## Paso 13 — Medir el consumo real y ajustar los recursos
+
+Aquí empieza la segunda mitad del laboratorio, la de la semana 7. Hasta ahora el sistema
+funcionaba; a partir de ahora hay que poder **defender cada número** que lo configura.
+
+Abra `k8s\02-catalogo.yaml` y mire el bloque `resources`. Dice `requests: memory: 64Mi`.
+La pregunta que la Actividad 6 va a hacerle es: **¿por qué 64 y no 512?** Si la respuesta es
+«venía así», acaba de tomar una decisión de costo y de disponibilidad sin datos.
+
+### 13.1 Instalar `metrics-server`
+
+Sin este componente no hay forma de saber cuánto consume un pod, y los pasos 13 y 14 no se
+pueden hacer. **No viene activo en Docker Desktop.** Compruébelo:
+
+```bash
+kubectl top pods
+```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl top pods
+error: Metrics API not available
+```
+
+Instálelo:
+
+```bash
+kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+```
+
+```text
+serviceaccount/metrics-server created
+clusterrole.rbac.authorization.k8s.io/system:aggregated-metrics-reader created
+deployment.apps/metrics-server created
+apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io created
+```
+
+Espere un minuto y vuelva a probar. **Es muy probable que siga fallando**, y no es culpa
+suya: en un clúster local, `metrics-server` no confía en el certificado del nodo y se queda
+sin arrancar. Compruébelo:
+
+```bash
+kubectl get pods -n kube-system -l k8s-app=metrics-server
+```
+
+```text
+NAME                              READY   STATUS    RESTARTS   AGE
+metrics-server-7b8d4c9f5-pq2xn    0/1     Running   0          72s
+```
+
+`0/1` significa que el pod corre pero no pasa su sonda. Se arregla con una bandera:
+
+```bash
+kubectl patch deployment metrics-server -n kube-system --type=json -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+```
+
+```text
+deployment.apps/metrics-server patched
+```
+
+```bash
+kubectl rollout status deployment/metrics-server -n kube-system
+```
+
+```text
+deployment "metrics-server" successfully rolled out
+```
+
+> **`--kubelet-insecure-tls` desactiva la verificación del certificado del nodo.** En un
+> clúster local es aceptable y en producción sería inaceptable: allí la solución es emitir
+> certificados correctos, no dejar de comprobarlos. **Anótelo**, porque es exactamente el
+> tipo de decisión que el apartado de seguridad del informe debe reconocer en lugar de
+> esconder.
+
+Ahora sí:
+
+```bash
+kubectl top pods
+```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl top pods
+NAME                        CPU(cores)   MEMORY(bytes)
+catalogo-7c9d8f5b4-2kxmp    1m           21Mi
+catalogo-7c9d8f5b4-7nqrt    1m           21Mi
+catalogo-7c9d8f5b4-xz9vl    1m           20Mi
+contador-5f8b6c9d7-k2mxp    1m           19Mi
+pedidos-6d4f7a8b9-m3prs     1m           22Mi
+pedidos-6d4f7a8b9-w8tvn     1m           21Mi
+puerta-8a5c3d9e2-q7hkj      1m           10Mi
+```
+
+### 13.2 Medir en reposo no sirve
+
+Esos números son del sistema **sin hacer nada**. Un servicio en reposo consume lo que cuesta
+estar vivo, que no tiene relación con lo que cuesta trabajar. Medir así y reservar con ese
+número garantiza que el contenedor muera en el primer pico real.
+
+Genere carga y mida después:
+
+```bash
+.\medir.ps1 200
+```
+
+El script lanza 200 rondas de tres peticiones cada una desde dentro del clúster, y después
+imprime las dos tablas que necesita el informe:
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> .\medir.ps1 200
+==> generando 200 rondas de peticiones (tarda un poco)
+    hecho
+
+================================================================
+ CONSUMO REAL   (kubectl top pods)
+================================================================
+NAME                        CPU(cores)   MEMORY(bytes)
+catalogo-7c9d8f5b4-2kxmp    34m          27Mi
+catalogo-7c9d8f5b4-7nqrt    31m          26Mi
+catalogo-7c9d8f5b4-xz9vl    33m          27Mi
+contador-5f8b6c9d7-k2mxp    22m          24Mi
+pedidos-6d4f7a8b9-m3prs     29m          28Mi
+pedidos-6d4f7a8b9-w8tvn     27m          27Mi
+puerta-8a5c3d9e2-q7hkj      12m          12Mi
+
+================================================================
+ LO RESERVADO   (requests y limits de cada Deployment)
+================================================================
+
+SERVICIO      req.CPU   req.MEM   lim.CPU   lim.MEM
+------------  --------  --------  --------  --------
+contador      25m       48Mi      100m      128Mi
+catalogo      50m       64Mi      200m      128Mi
+pedidos       50m       64Mi      200m      128Mi
+puerta        25m       32Mi      100m      64Mi
+```
+
+> **Ejecute `kubectl top pods` tres o cuatro veces seguidas mientras corre la carga y anote
+> el valor MÁS ALTO, no el promedio.** El núcleo del sistema mata un contenedor por un
+> instante de exceso, no por una media alta. Un servicio que promedia 27 Mi pero toca 40 en
+> un pico necesita un tope por encima de 40.
+
+### 13.3 Leer las dos tablas juntas
+
+Compare fila por fila. Con los números del ejemplo:
+
+| Servicio | Memoria reservada | Memoria usada | Aprovechado |
+|---|---|---|---|
+| catalogo | 64 Mi | 27 Mi | 42 % |
+| contador | 48 Mi | 24 Mi | 50 % |
+| pedidos | 64 Mi | 28 Mi | 44 % |
+| puerta | 32 Mi | 12 Mi | 38 % |
+
+**Menos de la mitad.** Y el clúster cuenta lo reservado como ocupado: el planificador suma
+`requests`, no consumos. Un nodo con 400 Mi apartados y 150 usados está, para él, lleno.
+
+> **Esta tabla es el corazón del apartado de uso responsable de recursos.** Cópiela al
+> informe con sus propios números y con la captura que la respalda.
+
+### 13.4 Ajustar con el dato
+
+La regla, que es una heurística y conviene presentarla como tal: **reserva ≈ el pico
+medido; tope ≈ el doble del pico.**
+
+```bash
+kubectl set resources deployment/catalogo --requests=cpu=35m,memory=40Mi --limits=cpu=200m,memory=96Mi
+```
+
+```text
+deployment.apps/catalogo resource requirements updated
+```
+
+```bash
+kubectl rollout status deployment/catalogo
+```
+
+```text
+deployment "catalogo" successfully rolled out
+```
+
+### 13.5 Comprobar que no rompió nada
+
+```bash
+kubectl get pods -l app=catalogo
+```
+
+```text
+NAME                        READY   STATUS    RESTARTS   AGE
+catalogo-6c4b9d8f7-h4mnp    1/1     Running   0          28s
+catalogo-6c4b9d8f7-k9wzt    1/1     Running   0          26s
+catalogo-6c4b9d8f7-v2rbd    1/1     Running   0          24s
+```
+
+Lo que tiene que ver: **`1/1 Running` y `RESTARTS` en 0**. Si en vez de eso aparece
+`OOMKilled`, bajó demasiado la memoria:
+
+```text
+NAME                        READY   STATUS      RESTARTS   AGE
+catalogo-6c4b9d8f7-h4mnp    0/1     OOMKilled   2          41s
+```
+
+> **No es un fallo del ejercicio: es el ejercicio enseñándole dónde estaba el límite.** Suba
+> el tope y vuelva a medir. Lo que **no** se hace es subirlo hasta que deje de pasar sin
+> mirar el dato: si detrás hay una fuga de memoria, el servicio volverá a morir más tarde y
+> consumiendo más. La diferencia entre un tope mal calculado y una fuga se ve en la forma
+> del consumo: uno se estabiliza, el otro sube sin parar.
+
+### 13.6 Por qué se ajustaron las `requests` y no los `limits`
+
+No es un descuido. Los dos números hablan con mecanismos distintos:
+
+| | Qué decide | Qué pasa al llegar |
+|---|---|---|
+| `requests` | **Al planificador**: cuánto aparta el nodo | Nada. Es una reserva contable |
+| `limits` | **Al núcleo del sistema**: cuándo cortar | CPU: se ralentiza. **Memoria: el pod muere** |
+
+La asimetría es física, no una decisión de Kubernetes. El tiempo de procesador es divisible:
+si un contenedor pide más del asignado, se le da menos y espera. La memoria ya ocupada no se
+le puede quitar a un proceso, así que la única acción posible es terminarlo.
+
+**La consecuencia práctica, que es la que hay que recordar:** un tope de CPU apretado se
+diagnostica mirando latencia; un tope de memoria apretado se diagnostica mirando reinicios.
+
+---
+
+## Paso 14 — Escalado automático
+
+La Actividad 6 pide **proponer acciones concretas para mejorar la eficiencia**. Esta es la
+más directa: que el sistema se dimensione solo según la carga, en vez de pagar
+permanentemente por el pico.
+
+### 14.1 Aplicar el autoescalado
+
+```bash
+kubectl apply -f k8s\05-autoescalado.yaml
+```
+
+```text
+horizontalpodautoscaler.autoscaling/catalogo created
+```
+
+```bash
+kubectl get hpa
+```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get hpa
+NAME       REFERENCE             TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+catalogo   Deployment/catalogo   3%/70%         2         6         3          25s
+```
+
+> **Si `TARGETS` dice `<unknown>/70%`**, falta `metrics-server`: vuelva al paso 13.1. El
+> autoescalador no es que funcione mal, es que no tiene de dónde leer la carga y no escalará
+> nunca.
+
+Fíjese en que el objetivo es **un porcentaje de las `requests`**, no del límite ni de la
+máquina. Con `requests: cpu: 35m` y objetivo 70 %, actúa cuando el consumo medio pasa de
+24m. Por eso el paso 13 va antes que este: **autoescalar sobre `requests` inventadas es
+automatizar una decisión equivocada.**
+
+### 14.2 Verlo subir
+
+Abra una **segunda terminal** y deje el observador corriendo:
+
+```bash
+kubectl get hpa catalogo -w
+```
+
+En la primera, genere carga sostenida:
+
+```bash
+.\medir.ps1 400
+```
+
+En la ventana del observador verá algo así, a lo largo de un par de minutos:
+
+```text
+NAME       REFERENCE             TARGETS     MINPODS   MAXPODS   REPLICAS   AGE
+catalogo   Deployment/catalogo   3%/70%      2         6         3          2m
+catalogo   Deployment/catalogo   88%/70%     2         6         3          3m
+catalogo   Deployment/catalogo   88%/70%     2         6         5          3m
+catalogo   Deployment/catalogo   61%/70%     2         6         5          4m
+catalogo   Deployment/catalogo   24%/70%     2         6         5          6m
+catalogo   Deployment/catalogo   24%/70%     2         6         2          9m
+```
+
+**Léalo de arriba abajo:** reposo al 3 %; llega la carga y sube al 88 %; el autoescalador
+pasa de 3 a 5 réplicas; con cinco repartiéndose el trabajo baja al 61 % y luego al 24 %;
+cinco minutos después de la calma, baja a 2.
+
+### 14.3 Sube rápido y baja despacio, a propósito
+
+Al subir espera **30 segundos**; al bajar, **300**. No es un valor arbitrario: **equivocarse
+al subir y equivocarse al bajar no cuestan lo mismo.** Llegar tarde se paga con usuarios
+afectados; retirar una réplica de más se paga con otra subida inmediata, y arrancar un
+contenedor cuesta —descargar si no está, iniciar el proceso, pasar la sonda de disponibilidad—.
+
+Sin esa espera, un tráfico irregular produce **oscilación**: sube a seis, baja a dos, sube a
+seis. El sistema gasta más en reaccionar que en trabajar.
+
+> **Avise de esto antes de probarlo:** al detener la carga hay que esperar cinco minutos a
+> que bajen las réplicas. No está trabado.
+
+### 14.4 `maxReplicas` es el techo del gasto
+
+Mire el manifiesto: `maxReplicas: 6`. **No es un detalle de configuración: es el presupuesto
+del servicio expresado en contenedores.**
+
+Un autoescalador sin techo convierte tres situaciones distintas en la misma factura:
+
+| Situación | Qué pasa sin techo |
+|---|---|
+| Una campaña inesperada multiplica el tráfico por veinte | El sistema escala por veinte y la factura también |
+| Un ataque de saturación | El servicio **no** se cae: escala y sigue respondiendo. El daño ya no es la caída, es el gasto |
+| Un reintento sin límite entre dos servicios | El autoescalado **alimenta** el bucle en vez de frenarlo |
+
+Al llegar al tope el sistema se degrada de forma visible y acotada —una mala tarde con un
+límite conocido— frente a una factura sin límite que nadie vio venir. Entre las dos se elige
+la primera a propósito.
+
+> El tercer caso enlaza con el paso 9: los reintentos con límite y la clave de idempotencia
+> son lo que impide que el autoescalado amplifique un bucle. Aquí se ve por qué eran
+> necesarios y no opcionales.
+
+---
+
+## Paso 15 — Secretos fuera de la imagen
+
+### 15.1 Lo que un `Secret` protege, y lo que no
+
+El sistema ya tiene uno: `desplegar.ps1` aplicó `k8s\00-secreto.yaml` en el paso 2, y de ahí
+sale el token que ha estado usando para borrar pedidos.
+
+```bash
+kubectl get secret credenciales
+```
+
+```text
+NAME            TYPE     DATA   AGE
+credenciales    Opaque   1      38m
+```
+
+Ahora compruebe algo incómodo:
+
+```bash
+kubectl get secret credenciales -o jsonpath='{.data.TOKEN_ADMIN}'
+```
+
+```text
+dG9rZW4tZGUtcHJhY3RpY2EtY2FtYmllbG8tZW4tc3UtcHJveWVjdG8=
+```
+
+Eso no está cifrado: está **codificado en base64**, que es una forma de representar datos,
+no de protegerlos. Deshágalo:
+
+```bash
+kubectl get secret credenciales -o jsonpath='{.data.TOKEN_ADMIN}' | ForEach-Object { [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($_)) }
+```
+
+```text
+token-de-practica-cambielo-en-su-proyecto
+```
+
+> En macOS o Linux: `kubectl get secret credenciales -o jsonpath='{.data.TOKEN_ADMIN}' | base64 -d`.
+
+**El nombre del objeto es el problema.** Se llama «secreto», así que todo el mundo asume que
+está protegido. Lo que sí aporta: no aparece en `kubectl describe pod` ni en los registros,
+se puede restringir con permisos distintos a los del ConfigMap, y se monta en memoria. Lo
+que no aporta: confidencialidad frente a quien pueda leer el namespace.
+
+Las tres alternativas reales están comentadas dentro de `k8s\00-secreto.yaml`, y la pregunta
+19 del paso 20 le pide elegir una y justificarla.
+
+### 15.2 La protección, en funcionamiento
+
+Intente borrar los pedidos **sin** la cabecera:
+
+```bash
+curl.exe -i -X DELETE http://localhost:30080/api/pedidos
+```
+
+```text
+HTTP/1.1 401 Unauthorized
+{"error":"se requiere autorizacion","como":"cabecera Authorization: Bearer <token>"}
+```
+
+**401 y no 403**, y la distinción importa en el informe: 401 significa «no se ha
+acreditado»; 403, «se acreditó, pero no tiene permiso». Aquí es lo primero.
+
+Con un token equivocado, lo mismo:
+
+```bash
+curl.exe -i -X DELETE -H "Authorization: Bearer token-inventado" http://localhost:30080/api/pedidos
+```
+
+```text
+HTTP/1.1 401 Unauthorized
+{"error":"se requiere autorizacion","como":"cabecera Authorization: Bearer <token>"}
+```
+
+### 15.3 Fallar cerrado
+
+Ahora la parte que de verdad enseña algo. Quite el Secret y reinicie el servicio:
+
+```bash
+kubectl delete secret credenciales
+```
+
+```text
+secret "credenciales" deleted
+```
+
+```bash
+kubectl rollout restart deployment/pedidos
+```
+
+```text
+deployment.apps/pedidos restarted
+```
+
+```bash
+kubectl rollout status deployment/pedidos
+```
+
+```text
+deployment "pedidos" successfully rolled out
+```
+
+Pruebe la operación **con el token correcto**:
+
+```bash
+curl.exe -i -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-proyecto" http://localhost:30080/api/pedidos
+```
+
+```text
+HTTP/1.1 503 Service Unavailable
+{"error":"operacion administrativa no configurada","detalle":"falta el Secret con TOKEN_ADMIN"}
+```
+
+**Sin configuración, la operación no existe.** La alternativa —dejar pasar porque falta el
+Secret— convertiría un despiste de despliegue en una puerta abierta, y nadie se enteraría.
+
+> **Fallar cerrado es un principio, no una línea de código.** Cuando las dos equivocaciones
+> posibles tienen costos distintos, el sistema se inclina a propósito hacia la barata: negar
+> de más cuesta una queja; permitir de más cuesta una brecha. Es el mismo razonamiento del
+> paso 14.3, donde el autoescalado sube rápido y baja despacio.
+>
+> **Y el matiz honesto:** no todo falla cerrado. Si el catálogo no responde, mostrar precios
+> de hace diez minutos es mejor que no mostrar nada, y eso es fallar abierto a propósito. La
+> regla aplica donde hay algo que proteger.
+
+Restaure el Secret antes de seguir:
+
+```bash
+kubectl apply -f k8s\00-secreto.yaml
+```
+
+```text
+secret/credenciales created
+```
+
+```bash
+kubectl rollout restart deployment/pedidos
+```
+
+```text
+deployment.apps/pedidos restarted
+```
+
+---
+
+## Paso 16 — El contenedor restringido
+
+Los manifiestos ya traen el endurecimiento aplicado. Este paso es para **verlo, comprobarlo
+y poder explicarlo**, que es lo que pide el apartado de seguridad del informe.
+
+### 16.1 Las cuatro decisiones
+
+Abra `k8s\02-catalogo.yaml` y busque los dos bloques `securityContext`. Son cuatro
+decisiones, cada una de una línea:
+
+| Decisión | Qué cierra |
+|---|---|
+| `runAsNonRoot` + `runAsUser: 1000` | Si alguien ejecuta código dentro, lo hace como un usuario cualquiera, no como administrador |
+| `readOnlyRootFilesystem: true` | Un servicio que no necesita escribir, no puede. Un intruso no deja nada |
+| `allowPrivilegeEscalation: false` | Cierra la vía por la que un proceso obtiene más permisos de los que arrancó teniendo |
+| `capabilities: drop: ["ALL"]` | Quita las ~40 piezas de privilegio del núcleo. Un servicio HTTP en un puerto alto no necesita ninguna |
+
+**Ninguna evita por sí sola una intrusión.** Lo que hacen es reducir lo que un intruso puede
+hacer una vez dentro. Eso es defensa en profundidad, y es un cambio de mentalidad, no una
+configuración.
+
+### 16.2 Comprobar que no corre como `root`
+
+```bash
+kubectl exec deployment/catalogo -- id
+```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl exec deployment/catalogo -- id
+uid=1000(appuser) gid=1000(appuser) groups=1000(appuser)
+```
+
+`uid=1000`, no `uid=0`. Esa única línea es una evidencia válida para el informe.
+
+### 16.3 Comprobar el sistema de archivos de solo lectura
+
+```bash
+kubectl exec deployment/catalogo -- touch /prueba.txt
+```
+
+```text
+touch: cannot touch '/prueba.txt': Read-only file system
+command terminated with exit code 1
+```
+
+**El error es el resultado correcto.** Guarde esa captura.
+
+### 16.4 La excepción documentada: la puerta
+
+Mire ahora `k8s\04-puerta.yaml`. nginx **no** corre con `runAsNonRoot`, y el manifiesto
+explica por qué: la imagen oficial necesita arrancar como `root` para preparar sus
+directorios antes de ceder los procesos obreros al usuario `nginx`.
+
+Lo que sí se le aplicó es el sistema de archivos de solo lectura, con **dos volúmenes
+temporales** en los únicos directorios que necesita escribir:
+
+```bash
+kubectl get deployment puerta -o jsonpath='{.spec.template.spec.containers[0].volumeMounts}'
+```
+
+```text
+[{"mountPath":"/var/cache/nginx","name":"cache"},{"mountPath":"/var/run","name":"ejecucion"}]
+```
+
+> **Este es el momento en que la seguridad estorba, y es donde se decide si se aplica el
+> principio o se abandona.** Lo fácil habría sido quitar la restricción entera porque «nginx
+> no arranca». Eso le devuelve permiso de escritura sobre **todo** el sistema de archivos
+> para resolver una necesidad de dos directorios. La excepción se **acota, se documenta y se
+> justifica** —y eso último es lo que casi siempre falta: una excepción sin explicación
+> escrita es indistinguible de un descuido para quien lea el manifiesto dentro de seis meses.
+>
+> Lo correcto en producción sería `nginxinc/nginx-unprivileged`, una variante oficial
+> preparada para correr sin root. No se usa aquí para no introducir una imagen más.
+
+---
+
+## Paso 17 — Estimar el costo
+
+Abra [`costos.md`](laboratorio-03/costos.md) y rellénelo. **Es un entregable, no un anexo
+opcional:** el enunciado pide analizar «el consumo de infraestructura, la seguridad, los
+costos y las posibilidades de optimización» y proponer **acciones concretas**.
+
+El documento le pide, en este orden:
+
+1. **Datos medidos** (§2) — las dos tablas del paso 13, con la fecha y el contexto del clúster.
+2. **El hueco entre lo reservado y lo usado** (§2.2) — el porcentaje aprovechado.
+3. **Comportamiento bajo carga** (§2.3) — siete números que ya midió en los pasos 7, 8 y 9.
+4. **Estimación** (§3) — precios de la calculadora oficial de un proveedor, con la fecha de
+   consulta y el enlace.
+5. **Tres reducciones concretas** (§4) — la primera ya está redactada; las otras dos las
+   elige usted, con su efecto, su contrapartida y cómo se verifica.
+
+> **Lo que distingue un trabajo de maestría en este apartado** es la columna «qué se
+> arriesga». Proponer ahorrar sin decir qué se pierde no es análisis: es una lista de deseos.
+> Cada reducción tiene una contrapartida, y nombrarla es lo que demuestra criterio.
+
+---
+
+## Paso 18 — Sacar el sistema de su portátil
+
+Este es el paso que satisface el requisito de **despliegue en un entorno cloud** de la
+Actividad 6. Léalo entero antes de empezar, porque lo primero que hay que entender es qué se
+evalúa.
+
+> **No hace falta una cuenta de pago ni un nivel gratuito de ningún proveedor para obtener
+> la nota completa.** Lo que se evalúa es que el despliegue sea **declarativo y
+> reproducible**: que los mismos manifiestos levanten el sistema en cualquier clúster
+> conforme, en una máquina que no es la de desarrollo. Que ese clúster esté en el portátil
+> de un compañero o en un centro de datos no cambia esa propiedad.
+
+### 18.1 Elija una de las tres
+
+| Opción | Qué es | Cómo |
+|---|---|---|
+| **Entre compañeros** | Un integrante despliega en el clúster de otro | Pásele la carpeta `laboratorio-03` completa y que ejecute `.\construir.ps1` y `.\desplegar.ps1`. **Si funciona sin tocar nada, los manifiestos son portables** |
+| **Un clúster limpio** | Borrar el clúster local y recrearlo | Docker Desktop → Settings → Kubernetes → **Reset Kubernetes Cluster**, y después desplegar otra vez |
+| **Un segundo contexto** | Dos clústeres a la vez, para ver la portabilidad | `minikube start -p nube` y `kubectl config use-context nube` |
+
+**La primera es la mejor** y conviene empujarla: cuando un compañero despliega los
+manifiestos de otro en su propio clúster, aparecen todas las dependencias ocultas que nadie
+había notado —una imagen que solo existe en la máquina del autor, un valor escrito a mano—.
+Es la prueba de portabilidad real, y es gratis.
+
+### 18.2 La evidencia que vale
+
+Dos capturas. Primero, que está en un clúster que no es el suyo habitual:
+
+```bash
+kubectl config current-context
+```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl config current-context
+nube
+```
+
+```bash
+kubectl get pods
+```
+
+```text
+NAME                        READY   STATUS    RESTARTS   AGE
+catalogo-6c4b9d8f7-h4mnp    1/1     Running   0          54s
+catalogo-6c4b9d8f7-k9wzt    1/1     Running   0          54s
+catalogo-6c4b9d8f7-v2rbd    1/1     Running   0          54s
+contador-5f8b6c9d7-k2mxp    1/1     Running   0          57s
+pedidos-6d4f7a8b9-m3prs     1/1     Running   0          51s
+pedidos-6d4f7a8b9-w8tvn     1/1     Running   0          51s
+puerta-8a5c3d9e2-q7hkj      1/1     Running   0          47s
+```
+
+Y segundo, una petición funcionando contra él:
+
+```bash
+curl.exe http://localhost:30080/api/productos
+```
+
+```text
+{"instancia":"catalogo-6c4b9d8f7-k9wzt","productos":[{"id":1,"nombre":"Teclado mecanico","precio":320000},{"id":2,"nombre":"Monitor 27 pulgadas","precio":1150000},{"id":3,"nombre":"Mouse inalambrico","precio":95000}]}
+```
+
+> **Lo que NO se acepta** es un despliegue hecho a mano, contenedor por contenedor, con
+> `docker run` en un servidor remoto. Eso no es reproducible: es una máquina que alguien
+> configuró y nadie puede recrear. La propiedad que se evalúa es precisamente la contraria.
+
+### 18.3 Opcional: una nube de verdad
+
+Si dispone de cuenta con saldo o nivel gratuito, el despliegue es **el mismo**: cambian solo
+dos cosas —publicar las imágenes en un registro accesible desde el clúster, y exponer la
+puerta con `type: LoadBalancer` en lugar de `NodePort`—. **No otorga puntos adicionales**, y
+quien lo haga asume la responsabilidad de apagar lo que cree: un clúster olvidado en una
+nube de pago genera cobro aunque nadie lo use.
+
+### 18.4 El diagrama para el informe
+
+El enunciado pide un diagrama de los microservicios y sus mecanismos de comunicación. Este
+es el del sistema **tal como queda al terminar el paso 18**, y es el que va en el informe:
+
+```mermaid
+flowchart TB
+    U["Cliente<br/>curl · navegador"]
+    subgraph CL["Clúster de Kubernetes"]
+        direction TB
+        P["<b>puerta</b> · nginx<br/>Service NodePort 30080<br/>1 réplica"]
+        C["<b>catalogo</b> · Python<br/>Service ClusterIP<br/>2-6 réplicas · autoescalado"]
+        D["<b>pedidos</b> · Python<br/>Service ClusterIP<br/>2 réplicas"]
+        N["<b>contador</b> · Python<br/>Service ClusterIP<br/>1 réplica · dueño del estado"]
+        CM[("ConfigMap<br/>ajustes")]
+        SE[("Secret<br/>credenciales")]
+    end
+    U -->|"HTTP · única entrada"| P
+    P -->|"/api/productos<br/>/api/visitas"| C
+    P -->|"/api/pedidos"| D
+    C -->|"HTTP interno<br/>espera 2 s"| N
+    D -->|"HTTP interno<br/>espera 2 s · reintentos"| C
+    CM -.->|"variables de entorno"| C
+    CM -.->|"variables de entorno"| D
+    SE -.->|"TOKEN_ADMIN"| D
+```
+
+**Lo que el diagrama tiene que dejar ver, y conviene decirlo en el pie de figura:**
+
+- Una sola entrada. Los tres servicios internos son `ClusterIP` y **no son alcanzables desde
+  fuera**: la frontera la impone el tipo de Service, no un cortafuegos.
+- El contador es **el único dueño** del estado compartido. Esa decisión es la que arregló el
+  defecto de la Semana 2.
+- La configuración no está en las imágenes: viene de un ConfigMap y de un Secret.
+- Las flechas internas llevan **tiempo de espera**, y una de ellas reintentos. Son las
+  decisiones de resiliencia de los pasos 8 y 9.
+
+---
+
+## Paso 19 — Limpieza
 
 Desde su carpeta de trabajo:
 
@@ -1994,15 +2739,17 @@ NAME                         DATA   AGE
 configmap/kube-root-ca.crt   1      14d
 ```
 
-> **Si va a seguir en la Semana 7, no borre las imágenes de Docker**: el Laboratorio 04
-> parte de ellas y volver a construirlas cuesta varios minutos.
+> **Este paso es el final del laboratorio completo, no el final de la Semana 6.** Si acaba de
+> terminar el paso 12, **no limpie nada**: la Semana 7 continúa sobre este mismo sistema y
+> volver a construirlo cuesta varios minutos. Deje los pods corriendo y vuelva aquí al
+> terminar el paso 20.
 
 **No apague Kubernetes en Docker Desktop** si piensa volver mañana: encenderlo otra vez
 tarda más que dejarlo corriendo, y en reposo apenas consume.
 
 ---
 
-## Paso 14 — Análisis
+## Paso 20 — Análisis
 
 Responda por escrito. Estas respuestas son el cuerpo argumentativo del informe de la
 **Actividad 6** y la base del **Cuestionario 3**.
@@ -2058,9 +2805,55 @@ Responda por escrito. Estas respuestas son el cuerpo argumentativo del informe d
 12. En el paso 12 encontró dos defectos en el servicio de pedidos. Descríbalos y **proponga
     una solución para cada uno**, indicando qué introduce en la arquitectura y qué cuesta.
 
-**Conclusión (dos párrafos).** El primero: qué problema del Laboratorio 02 quedó resuelto hoy
-y a cambio de qué. El segundo: qué queda por resolver en el sistema y cuál es su plan para la
-Actividad 6.
+13. La puerta tiene **una sola réplica**. Explique por qué eso convierte al sistema entero en
+    dependiente de un solo pod, y por qué el contador —que también tiene una— no se arregla
+    de la misma manera.
+
+### Sobre los recursos y el costo
+
+14. Presente su tabla del paso 13.3 y explique el hueco entre lo reservado y lo usado. ¿Qué
+    le cuesta a la organización ese hueco, y qué le costaría cerrarlo del todo?
+
+15. Un contenedor murió con `OOMKilled` y otro simplemente se puso lento. Explique por qué el
+    exceso de memoria mata al proceso y el exceso de CPU no, y qué señal hay que vigilar en
+    cada caso.
+
+16. El autoescalado del catálogo sube en 30 segundos y baja en 300. Justifique la asimetría
+    con un argumento de costo y otro de disponibilidad, y diga qué pasaría si ambos fueran 30.
+
+17. `maxReplicas: 6` es el techo del gasto. Describa un escenario en el que llegar a ese
+    techo sea **preferible** a escalar sin límite, y uno en el que sea preferible subirlo.
+
+18. De las tres reducciones de costo que propuso en `costos.md`, elija la que **no** haría en
+    su caso empresarial y explique por qué la contrapartida no le compensa.
+
+### Sobre la seguridad
+
+19. El paso 15.1 mostró que un `Secret` de Kubernetes solo está codificado en base64.
+    Explique entonces qué sí aporta frente a escribir el token en el código, y **elija una de
+    las tres alternativas** comentadas en `k8s/00-secreto.yaml` justificando la elección con
+    el tamaño y el contexto de su organización.
+
+20. Sin el Secret, la operación de borrado devolvió 503 en vez de ejecutarse. Enuncie el
+    principio que eso aplica y dé un ejemplo del laboratorio en el que el sistema hace lo
+    contrario **a propósito**.
+
+21. Los contenedores corren como `uid=1000` y no pueden escribir en su sistema de archivos.
+    Ninguna de esas dos medidas evita una intrusión. Explique entonces qué aportan, usando el
+    concepto de defensa en profundidad.
+
+22. La puerta es la excepción documentada del paso 16.4. Describa la excepción, por qué se
+    acotó a dos directorios en lugar de quitar la restricción entera, y qué se habría hecho
+    en producción.
+
+23. El despliegue usa `--kubelet-insecure-tls` (paso 13.1) y un token escrito en claro dentro
+    de un manifiesto versionado. Las dos cosas son aceptables en un laboratorio e
+    inaceptables en producción. **Reconózcalas explícitamente en el informe** y diga qué las
+    sustituye.
+
+**Conclusión (dos párrafos).** El primero: qué problema del Laboratorio 02 quedó resuelto y a
+cambio de qué. El segundo: cuál es el siguiente riesgo que atendería en este sistema, con qué
+dato de los que midió lo justifica, y qué no haría todavía.
 
 ---
 

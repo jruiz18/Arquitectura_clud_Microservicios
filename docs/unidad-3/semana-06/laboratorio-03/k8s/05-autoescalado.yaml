@@ -1,4 +1,4 @@
-# Laboratorio 04 — Escalado automático horizontal del catálogo
+# Laboratorio 03 — Escalado automático horizontal del catálogo
 # Arquitecturas cloud y microservicios · IBERO
 #
 # QUÉ HACE
@@ -33,7 +33,7 @@
 # comporta de forma absurda. Unas `requests` demasiado altas hacen que el
 # porcentaje nunca suba y nunca escale; demasiado bajas, que escale sin motivo.
 #
-# Por eso el paso 6 del laboratorio —medir el consumo real y ajustar las
+# Por eso el paso 13 del laboratorio —medir el consumo real y ajustar las
 # `requests` con ese dato— va ANTES de este manifiesto. Autoescalar sobre
 # `requests` inventadas es automatizar una decisión equivocada.
 

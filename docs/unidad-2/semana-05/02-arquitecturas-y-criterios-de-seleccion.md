@@ -78,8 +78,9 @@ uno.
 | **Consecuencias** | Es un salto de red más; es un punto único de fallo si no se replica; **tiende a acumular lógica de negocio que no le corresponde** |
 
 > Es el patrón que el [Laboratorio 03](../../unidad-3/semana-06/03-laboratorio-03-comunicacion.md)
-> implementa con nginx, y el Laboratorio 04 corrige al pasarlo a dos réplicas, precisamente por
-> la segunda consecuencia.
+> implementa con nginx, **con una sola réplica y a propósito**: la pregunta 13 del paso 20 le
+> pide descubrir que eso convierte a la puerta en el punto único de fallo de todo el sistema, y
+> proponer la corrección. Es exactamente la segunda consecuencia de la tabla.
 
 ### 3.2 Backend for Frontend (BFF)
 
@@ -346,12 +347,12 @@ Lo que se puede puntuar, frente a lo que no:
 Tres principios que estructuran el análisis:
 
 - **Mínimo privilegio.** Cada componente tiene exactamente los permisos que necesita. En el
-  Laboratorio 04 se materializa en `drop: ["ALL"]` y en el usuario sin privilegios.
+  Laboratorio 03 se materializa en `drop: ["ALL"]` y en el usuario sin privilegios.
 - **Defensa en profundidad.** Varios controles independientes, de modo que fallar uno no abra
-  el sistema. Por eso el Laboratorio 04 pone el usuario sin privilegios en el Dockerfile **y**
+  el sistema. Por eso el Laboratorio 03 pone el usuario sin privilegios en el Dockerfile **y**
   `runAsNonRoot` en el manifiesto.
 - **Fallar cerrado.** Ante la ausencia de una condición de seguridad, denegar. El token
-  administrativo del Laboratorio 04 devuelve 503 cuando no hay Secret, en lugar de permitir el
+  administrativo del Laboratorio 03 devuelve 503 cuando no hay Secret, en lugar de permitir el
   borrado.
 
 Y el recordatorio del eje 1: **la responsabilidad sobre los datos y las identidades no se
@@ -380,8 +381,8 @@ propiedad**, que incluye partidas que no aparecen en la calculadora del proveedo
 > operarla. Un informe que compara IaaS con PaaS solo por el precio por hora está comparando
 > mal, y es un error que se detecta y se penaliza.
 
-El [Laboratorio 04](../../unidad-3/semana-07/03-laboratorio-04-despliegue-cloud.md) y su
-[plantilla de costos](../../unidad-3/semana-07/laboratorio-04/costos.md) convierten esto en un
+El [Laboratorio 03](../../unidad-3/semana-06/03-laboratorio-03-comunicacion.md) y su
+[plantilla de costos](../../unidad-3/semana-06/laboratorio-03/costos.md) convierten esto en un
 cálculo con datos medidos. Lo que aquí es criterio, allí es aritmética.
 
 ---

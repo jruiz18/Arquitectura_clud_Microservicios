@@ -84,6 +84,7 @@ fi
 # En orden: primero la configuración, después los servicios de los que otros
 # dependen, y la puerta al final.
 echo "==> aplicando manifiestos"
+kubectl apply -f k8s/00-secreto.yaml
 kubectl apply -f k8s/00-ajustes.yaml
 kubectl apply -f k8s/01-contador.yaml
 kubectl apply -f k8s/02-catalogo.yaml

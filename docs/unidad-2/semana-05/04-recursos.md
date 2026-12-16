@@ -93,6 +93,28 @@ evidencias.
 
 Marco de contexto que el PAC invoca en su justificación.
 
+### Complementarias que el PAC designa para la Unidad 2
+
+**Mamani-Rodríguez, Z. E., *et al.* (2020).** Arquitectura de microservicios para el
+desarrollo de aplicaciones web. *Industrial Data, 23*(2), 141–149.
+<https://doi.org/10.15381/idata.v23i2.17278>
+
+Artículo en español y de acceso abierto. Para la Actividad 4 sirve como **fuente citable en
+español** cuando la matriz comparativa necesita respaldar las ventajas y los costos de
+descomponer en microservicios sin remitir a bibliografía solo en inglés.
+
+**Kim, G. (2009).** *Cómo manejar la tecnología de la información: Estudio de caso.* Pearson
+Educación.
+
+Referencia de gestión, no técnica. Aporta el ángulo que las fuentes de arquitectura no cubren:
+qué significa para una organización asumir la operación de lo que decide desplegar. Útil para
+la columna de costos operativos de la matriz, que es donde la mayoría de los informes falla.
+
+> **Las seis referencias anteriores son las que el PAC designa para la Unidad 2**, tres
+> obligatorias y tres complementarias (con NIST SP 800-145 entre estas últimas). El informe de
+> la Actividad 4 se evalúa, entre otras cosas, por citarlas en APA 7.ª: **úselas, no las
+> sustituya** por las del siguiente apartado, que están para ampliar.
+
 ---
 
 ## Lecturas complementarias

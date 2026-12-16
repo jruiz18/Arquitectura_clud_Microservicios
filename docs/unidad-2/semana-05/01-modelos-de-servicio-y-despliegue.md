@@ -288,7 +288,7 @@ que medirla con tres preguntas:
 3. **¿Qué habría que reescribir?** La tabla de la sección 2.5 responde esto.
 
 > **La prueba de la portabilidad es haberla ejercido.** Una arquitectura «portable» que nunca
-> se desplegó en un segundo proveedor es una hipótesis. El [paso 11 del Laboratorio 04](../../unidad-3/semana-07/03-laboratorio-04-despliegue-cloud.md)
+> se desplegó en un segundo proveedor es una hipótesis. El [paso 18 del Laboratorio 03](../../unidad-3/semana-06/03-laboratorio-03-comunicacion.md#paso-18--sacar-el-sistema-de-su-portátil)
 > hace exactamente esa prueba, en pequeño: desplegar los mismos manifiestos en un clúster que
 > no es el propio. Si funciona sin tocar nada, la portabilidad es real.
 

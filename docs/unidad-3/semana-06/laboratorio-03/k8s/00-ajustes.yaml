@@ -19,7 +19,7 @@
 #
 # LO QUE NO VA AQUÍ: contraseñas, claves ni tokens. Un ConfigMap se guarda en
 # texto plano y cualquiera con acceso al clúster lo lee. Para eso están los
-# Secret, que se ven en el Laboratorio 04.
+# Secret, que se ve en el paso 15.
 
 apiVersion: v1
 kind: ConfigMap

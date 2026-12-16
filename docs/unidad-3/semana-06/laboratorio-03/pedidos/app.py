@@ -73,6 +73,11 @@ CATALOGO_URL = os.environ.get("CATALOGO_URL", "http://catalogo:8000").rstrip("/"
 TIEMPO_ESPERA_MS = int(os.environ.get("TIEMPO_ESPERA_MS", "2000"))
 REINTENTOS = int(os.environ.get("REINTENTOS", "0"))
 
+# El token de la operación administrativa. NO está en el código ni en la imagen:
+# llega desde un Secret de Kubernetes, montado como variable de entorno. Si el
+# Secret no está, la variable queda vacía y la operación se niega (paso 15).
+TOKEN_ADMIN = os.environ.get("TOKEN_ADMIN", "")
+
 # Estado en memoria. Ver «DEFECTO QUE SE DEJA A PROPÓSITO», arriba.
 _pedidos = []
 _por_clave_idempotencia = {}
@@ -322,9 +327,34 @@ class Manejador(BaseHTTPRequestHandler):
         self._responder(201, {"instancia": INSTANCIA, "pedido": pedido}, correlacion)
 
     def do_DELETE(self):
-        """Borra todos los pedidos. Existe solo para poder repetir los experimentos."""
+        """Borra todos los pedidos. Operación administrativa, protegida con token.
+
+        Es una operación destructiva: borra el estado de todo el servicio. Hasta
+        el paso 15 estuvo abierta, y era cómodo y era un agujero: cualquiera con
+        acceso a la red interna podía vaciar el sistema sin acreditarse.
+        """
         correlacion = self._correlacion()
         if self.path == "/api/pedidos":
+            # Fallar cerrado: sin token configurado, la operación no existe. La
+            # alternativa —dejar pasar porque falta la configuración— convierte
+            # un despiste de despliegue en una puerta abierta.
+            if not TOKEN_ADMIN:
+                self._responder(503, {
+                    "error": "operacion administrativa no configurada",
+                    "detalle": "falta el Secret con TOKEN_ADMIN",
+                }, correlacion)
+                return
+
+            cabecera = self.headers.get("Authorization", "")
+            if cabecera != f"Bearer {TOKEN_ADMIN}":
+                # 401 y no 403: 401 significa «no se ha acreditado»; 403, «se
+                # acreditó, pero no tiene permiso». Aquí es lo primero.
+                self._responder(401, {
+                    "error": "se requiere autorizacion",
+                    "como": "cabecera Authorization: Bearer <token>",
+                }, correlacion)
+                return
+
             with _candado:
                 borrados = len(_pedidos)
                 _pedidos.clear()

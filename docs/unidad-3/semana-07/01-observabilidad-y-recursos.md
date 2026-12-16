@@ -2,8 +2,18 @@
 
 **Semana 7 · Unidad 3 · RAE 3 y 4 · Bloque conceptual: 2 h**
 
-> Este documento es la base del Laboratorio 04. Se recomienda leer las secciones 1 a 5 antes
-> de la clase; las secciones 6 a 10 se trabajan durante el laboratorio.
+> Este documento es la base de los **pasos 13 a 20 del Laboratorio 03**, que es el laboratorio
+> de esta semana: el mismo de la Semana 6, continuado. Léalo entero antes de clase.
+>
+> **No todas las secciones tienen práctica, y conviene saber cuáles.** Las secciones 7 a 10
+> —`requests` y `limits`, elasticidad, facturación, uso responsable— son exactamente lo que se
+> hace en los pasos 13, 14 y 17. Las secciones 3 a 6 —los tres pilares, el registro
+> estructurado, los tipos de métrica, el rastreo— se practican **en parte**: el identificador
+> de correlación y el registro se trabajaron en el paso 10, pero **instrumentar `/metrics` con
+> Prometheus no se hace en este módulo**, y está entre lo que
+> [la semana deja fuera a propósito](04-recursos.md#lo-que-esta-semana-deja-fuera-a-propósito).
+> Se estudian porque son el vocabulario con el que se discute un sistema en producción, y
+> porque el Cuestionario 3 los pregunta.
 
 ---
 
@@ -636,4 +646,4 @@ Sin ejecutar nada, con lápiz y papel:
 
 | ← | Semana 7 | → |
 |---|---|---|
-| [README de la semana](README.md) | **Bloque conceptual** | [Laboratorio 04](03-laboratorio-04-despliegue-cloud.md) |
+| [README de la semana](README.md) | **Bloque conceptual** | [Laboratorio 03, paso 13 →](../semana-06/03-laboratorio-03-comunicacion.md#paso-13--medir-el-consumo-real-y-ajustar-los-recursos) |

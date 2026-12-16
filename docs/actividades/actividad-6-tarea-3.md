@@ -56,7 +56,7 @@ identificado, y **Paso 4**, reflexionar sobre el proceso y los resultados obteni
    > **Qué cuenta como «entorno cloud de práctica».** Lo que se evalúa es que el despliegue
    > sea **declarativo y reproducible**: que los mismos manifiestos levanten el sistema en
    > cualquier clúster conforme, en una máquina que no es la de desarrollo. **No se exige una
-   > cuenta de pago.** El [paso 11 del Laboratorio 04](../unidad-3/semana-07/03-laboratorio-04-despliegue-cloud.md)
+   > cuenta de pago.** El [paso 18 del Laboratorio 03](../unidad-3/semana-06/03-laboratorio-03-comunicacion.md#paso-18--sacar-el-sistema-de-su-portátil)
    > describe los dos caminos admitidos:
    >
    > - **Camino A — clúster que no es el propio** (el de un compañero del equipo, uno recreado
@@ -106,7 +106,7 @@ Mínimo recomendable de evidencias:
 | Comunicación entre servicios | Petición y respuesta de una operación que atraviese más de un microservicio |
 | Despliegue cloud | **Camino A:** `kubectl get pods` y `kubectl config current-context` en el clúster de destino, más una petición funcionando contra él. **Camino B:** consola del proveedor con el clúster y el balanceador |
 | Prueba funcional | Operación principal del caso, de extremo a extremo |
-| Consumo y costos | **Camino A:** `kubectl top pods` frente a las `requests` declaradas, con la estimación de [`costos.md`](../unidad-3/semana-07/laboratorio-04/costos.md). **Camino B:** panel de costos del proveedor |
+| Consumo y costos | **Camino A:** `kubectl top pods` frente a las `requests` declaradas, con la estimación de [`costos.md`](../unidad-3/semana-06/laboratorio-03/costos.md). **Camino B:** panel de costos del proveedor |
 
 ### Sobre la reproducibilidad
 

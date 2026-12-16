@@ -159,7 +159,7 @@ class Manejador(BaseHTTPRequestHandler):
         partir de ahí solo se propaga. Se memoriza en _corr para que dé el
         mismo valor si se consulta varias veces, y para que log_message()
         pueda escribirlo: sin eso, los registros de los cuatro servicios no se
-        pueden empalmar y el rastreo del Laboratorio 04 no funciona.
+        pueden empalmar y el rastreo del paso 10 no funciona.
         """
         if getattr(self, "_corr", None) is None:
             self._corr = self.headers.get("X-Correlacion") or uuid.uuid4().hex[:12]

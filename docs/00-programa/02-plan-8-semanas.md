@@ -43,7 +43,7 @@ flowchart TB
 | **4** | _____ | 1 | **Laboratorio** | **Laboratorio 02** · Despliegue y orquestación en Kubernetes | **Actividad 2** · Tarea 1 — ABP Paso 1 (colaborativa) |
 | **5** | _____ | 2 | Teoría | Modelos de servicio IaaS, PaaS y SaaS · modelos de despliegue · arquitecturas de referencia y criterios de selección | **Actividad 3** · Cuestionario 2 (individual) |
 | **6** | _____ | 3 | **Laboratorio** | **Laboratorio 03** · Comunicación entre microservicios: APIs REST, puerta de entrada y resiliencia | **Actividad 4** · Tarea 2 — ABP Paso 2 (colaborativa)<br/>**Actividad 5** · Cuestionario 3 (individual) |
-| **7** | _____ | 3 | **Laboratorio** | **Laboratorio 04** · Despliegue en la nube, observabilidad y uso responsable de recursos | **Actividad 6** · Tarea 3 — ABP Pasos 3 y 4 (colaborativa) |
+| **7** | _____ | 3 | **Laboratorio** | **Laboratorio 03, segunda parte** (pasos 13–20) · Recursos medidos, autoescalado, seguridad, costos y despliegue reproducible | **Actividad 6** · Tarea 3 — ABP Pasos 3 y 4 (colaborativa) |
 | **8** | _____ | — | Cierre | Socialización de notas · retroalimentación de la Actividad 6 · cierre del módulo | **Autoevaluación** (individual) |
 
 ### Tres notas sobre este reparto
