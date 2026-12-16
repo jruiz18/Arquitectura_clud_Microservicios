@@ -42,7 +42,13 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pedidos
-          image: servicio-pedidos:1.0
+          # 2.0 y no 1.0: en el paso 15 este servicio aprendió a exigir un
+          # token para borrar. Es otro código, luego es otra versión. Mantener
+          # la etiqueta 1.0 haría que un clúster con la imagen vieja ya
+          # descargada siguiera corriéndola en silencio —imagePullPolicy:
+          # IfNotPresent ve la etiqueta, no el contenido— y el servicio
+          # aceptaría borrados sin credencial sin que nadie se enterara.
+          image: servicio-pedidos:2.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000

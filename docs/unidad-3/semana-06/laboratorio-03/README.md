@@ -51,7 +51,7 @@ cualquier sitio. **El resto de los comandos del laboratorio, no**: hay que hacer
 |---|---|---|
 | `servicio-contador:1.0` | `python:3.12-slim` | ~177 MB |
 | `servicio-catalogo:2.0` | `python:3.12-slim` | ~177 MB |
-| `servicio-pedidos:1.0` | `python:3.12-slim` | ~177 MB |
+| `servicio-pedidos:2.0` | `python:3.12-slim` | ~177 MB |
 | `puerta:1.0` | `nginx:1.27-alpine` | ~74 MB |
 
 > **El tamaño varía según la versión de Docker** y cómo guarde las imágenes: con el
@@ -59,9 +59,13 @@ cualquier sitio. **El resto de los comandos del laboratorio, no**: hay que hacer
 > cifra incluye metadatos de procedencia. No se alarme si sus números no coinciden; lo que
 > importa es la proporción: la imagen de nginx pesa menos de la mitad que las de Python.
 
-> El catálogo es `2.0` y no `1.0` porque su código cambió respecto al Laboratorio 01.
-> Reutilizar una etiqueta para código distinto es la forma más rápida de no saber nunca qué
-> está corriendo.
+> **Dos de las cuatro son `2.0`, y por la misma razón.** El catálogo cambió respecto al
+> Laboratorio 01, y pedidos cambió en el paso 15, cuando aprendió a exigir un token para
+> borrar. Reutilizar una etiqueta para código distinto es la forma más rápida de no saber
+> nunca qué está corriendo: con `imagePullPolicy: IfNotPresent`, un clúster que ya tenga la
+> etiqueta descargada sigue usando la imagen vieja sin avisar. En el caso de pedidos eso
+> significaba un servicio que aceptaba borrados sin credencial mientras el manifiesto decía
+> lo contrario.
 
 ## Ninguno necesita instalar dependencias
 

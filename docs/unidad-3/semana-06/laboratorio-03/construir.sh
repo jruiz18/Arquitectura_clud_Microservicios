@@ -62,7 +62,7 @@ construir() {
 
 construir contador "servicio-contador:1.0"
 construir catalogo "servicio-catalogo:2.0"   # 2.0: el catálogo cambió
-construir pedidos  "servicio-pedidos:1.0"
+construir pedidos  "servicio-pedidos:2.0"   # 2.0: pedidos ahora exige token
 construir puerta   "puerta:1.0"
 
 # --- Resultado ---------------------------------------------------------------

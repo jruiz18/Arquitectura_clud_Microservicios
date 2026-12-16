@@ -67,7 +67,7 @@ function Construir($Carpeta, $Etiqueta) {
 
 Construir "contador" "servicio-contador:1.0"
 Construir "catalogo" "servicio-catalogo:2.0"   # 2.0: el catálogo cambió
-Construir "pedidos"  "servicio-pedidos:1.0"
+Construir "pedidos"  "servicio-pedidos:2.0"   # 2.0: pedidos ahora exige token
 Construir "puerta"   "puerta:1.0"
 
 # --- Resultado ---------------------------------------------------------------

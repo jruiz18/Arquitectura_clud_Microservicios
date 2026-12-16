@@ -14,7 +14,7 @@ cd "$CARPETA"
 echo "Carpeta de trabajo: $CARPETA"
 echo
 
-IMAGENES=(servicio-contador:1.0 servicio-catalogo:2.0 servicio-pedidos:1.0 puerta:1.0)
+IMAGENES=(servicio-contador:1.0 servicio-catalogo:2.0 servicio-pedidos:2.0 puerta:1.0)
 
 # --- 1. ¿Están las imágenes? -------------------------------------------------
 for img in "${IMAGENES[@]}"; do

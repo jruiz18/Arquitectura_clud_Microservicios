@@ -435,9 +435,9 @@ Carpeta de trabajo: C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03
 [+] Building 9.8s (9/9) FINISHED
  => => naming to docker.io/library/servicio-catalogo:2.0
 
-==> construyendo servicio-pedidos:1.0
+==> construyendo servicio-pedidos:2.0
 [+] Building 9.1s (9/9) FINISHED
- => => naming to docker.io/library/servicio-pedidos:1.0
+ => => naming to docker.io/library/servicio-pedidos:2.0
 
 ==> construyendo puerta:1.0
 [+] Building 4.3s (8/8) FINISHED
@@ -445,7 +445,7 @@ Carpeta de trabajo: C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03
 
 ================================================================
 Imágenes construidas:
-  servicio-pedidos:1.0  177MB
+  servicio-pedidos:2.0  177MB
   servicio-catalogo:2.0  177MB
   servicio-contador:1.0  177MB
   puerta:1.0  73.6MB
@@ -456,8 +456,8 @@ Siguiente paso:  .\desplegar.ps1
 **Las dos cosas que tiene que comprobar en esa salida**, y no son el "Building":
 
 1. Que aparecen **las cuatro imágenes** en la lista final, con las etiquetas exactas. El
-   catálogo es **`2.0`**, no `1.0`: cambió respecto al Laboratorio 02. Si ahí sale `1.0`,
-   está construyendo el catálogo viejo.
+   catálogo y pedidos son **`2.0`**, no `1.0`. Si ahí sale `1.0` en alguno de los dos, está
+   construyendo la versión vieja.
 2. Que la línea `corregido:` aparece o no, indistintamente. Si aparece, Windows le había
    puesto `.txt` a un `Dockerfile` y el script acaba de arreglarlo. Si no aparece, no hacía
    falta.
@@ -492,12 +492,12 @@ docker build -t servicio-catalogo:2.0 catalogo
 ```
 
 ```bash
-docker build -t servicio-pedidos:1.0 pedidos
+docker build -t servicio-pedidos:2.0 pedidos
 ```
 
 ```text
 [+] Building 11.2s (9/9) FINISHED
- => => naming to docker.io/library/servicio-pedidos:1.0
+ => => naming to docker.io/library/servicio-pedidos:2.0
 ```
 
 ```bash
@@ -509,10 +509,17 @@ docker build -t puerta:1.0 puerta
  => => naming to docker.io/library/puerta:1.0
 ```
 
-> **¿Por qué el catálogo es `2.0` y no `1.0`?** Porque su código cambió: ya no guarda el
-> contador. Una imagen es inmutable; una versión distinta del código es una etiqueta
-> distinta. Reusar `1.0` para código diferente es la forma más rápida de no saber nunca qué
-> está corriendo en producción.
+> **¿Por qué el catálogo y pedidos son `2.0` y no `1.0`?** Porque su código cambió. El
+> catálogo ya no guarda el contador; pedidos exige un token para borrar, como verá en el
+> paso 15. Una imagen es inmutable: una versión distinta del código es una etiqueta distinta.
+>
+> **Y no es una convención estética.** Los manifiestos dicen `imagePullPolicy: IfNotPresent`,
+> que significa «si ya tengo esa etiqueta, no la vuelvas a traer». Esa política mira **la
+> etiqueta, no el contenido**. Reutilizar `1.0` para código distinto hace que un clúster que
+> ya tenga la vieja siga corriéndola **en silencio**, mientras el manifiesto y el código
+> fuente dicen otra cosa. En el caso de pedidos, eso significa un servicio que acepta
+> borrados sin credencial aunque usted acaba de programar lo contrario: el fallo no se
+> anuncia, se comporta igual que antes.
 
 ### 1.3 Comprobar
 
@@ -3179,6 +3186,7 @@ dato de los que midió lo justifica, y qué no haría todavía.
 | No encuentra la carpeta por ninguna parte | No clonó el repositorio o lo dejó en otro sitio. | Windows: `Get-ChildItem -Path $HOME -Recurse -Filter contrato.yaml \| Select-Object FullName`. Linux o macOS: `find ~ -name contrato.yaml`. |
 | `failed to read dockerfile: open Dockerfile: no such file or directory` | Windows guardó el archivo como `Dockerfile.txt`. | Ejecute `.\construir.ps1`, que lo corrige solo. A mano: `Rename-Item contador\Dockerfile.txt Dockerfile`. |
 | `curl : No es posible conectar...` con `InvokeWebRequestCommand` en el error | Está usando el alias `curl` de PowerShell, que es `Invoke-WebRequest`. | Escriba `curl.exe`. Con `-X POST` o `-H` el alias falla siempre. |
+| El borrado del paso 15 devuelve **200 sin token** | El pod corre una imagen anterior al paso 15. Pasa si se reconstruyó sin cambiar la etiqueta, o si no se reconstruyó. | Compruébelo: `kubectl exec deployment/pedidos -- grep -c TOKEN_ADMIN /app/app.py` tiene que dar un número mayor que 0. Si da 0: `.\construir.ps1`, `kubectl apply -f k8s\03-pedidos.yaml` y `kubectl rollout restart deployment/pedidos`. |
 | `ErrImagePull` / `ImagePullBackOff` en los pods | El clúster no encuentra las imágenes y las busca en Docker Hub, donde no existen. | Con Docker Desktop no debería pasar: compruebe con `docker images` que las cuatro están y que las etiquetas coinciden (`servicio-catalogo:2.0`, no `1.0`). En minikube o kind, [Apéndice A](#apéndice-a--otros-clústeres-minikube-y-kind). |
 | `Service "puerta" is invalid: spec.ports[0].nodePort: Invalid value: 30080: provided port is already allocated` | El Service del Laboratorio 02 sigue ocupando ese puerto. | `kubectl delete service catalogo` y vuelva a aplicar `04-puerta.yaml`. |
 | El pod `puerta` queda en `CrashLoopBackOff` | nginx resuelve los nombres de los servicios al arrancar. Si `catalogo` o `pedidos` no existen todavía, no arranca. | Aplique los manifiestos en orden (00, 01, 02, 03, 04). Si ya pasó: `kubectl rollout restart deployment/puerta`. |
@@ -3235,13 +3243,13 @@ quedan en `ErrImagePull`.
 Después del paso 1 (construir) y antes del paso 2 (desplegar):
 
 ```bash
-minikube image load servicio-contador:1.0 servicio-catalogo:2.0 servicio-pedidos:1.0 puerta:1.0
+minikube image load servicio-contador:1.0 servicio-catalogo:2.0 servicio-pedidos:2.0 puerta:1.0
 ```
 
 Con kind:
 
 ```bash
-kind load docker-image servicio-contador:1.0 servicio-catalogo:2.0 servicio-pedidos:1.0 puerta:1.0 --name kind
+kind load docker-image servicio-contador:1.0 servicio-catalogo:2.0 servicio-pedidos:2.0 puerta:1.0 --name kind
 ```
 
 Sustituya `kind` por el nombre que le dé `kubectl config current-context` sin el prefijo

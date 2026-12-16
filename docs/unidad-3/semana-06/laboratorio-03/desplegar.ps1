@@ -34,7 +34,7 @@ Write-Host "Carpeta de trabajo: $Carpeta"
 Write-Host ""
 
 $Imagenes = @("servicio-contador:1.0", "servicio-catalogo:2.0",
-              "servicio-pedidos:1.0",  "puerta:1.0")
+              "servicio-pedidos:2.0",  "puerta:1.0")
 
 # --- 1. ¿Están las imágenes? -------------------------------------------------
 foreach ($img in $Imagenes) {
