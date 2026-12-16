@@ -10,6 +10,24 @@
 
 $ErrorActionPreference = "Stop"
 
+# --- Comprobaciones que PUEDEN fallar, y eso es normal ------------------------
+# PowerShell 5.1 convierte en error mortal cualquier cosa que un programa
+# externo escriba en su salida de errores cuando $ErrorActionPreference vale
+# "Stop", y lo hace AUNQUE la salida se redirija con *> $null. Por eso una
+# comprobación tan inocente como "¿existe este Service?" abortaba el guion
+# cuando el Service no existía, que es justo el caso que se quería detectar.
+# Esta función aísla esas comprobaciones: silencia la salida, relaja la
+# preferencia solo mientras dura la llamada y devuelve el código de salida.
+function Probar {
+    param([scriptblock]$Comando)
+    $Previo = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    & $Comando 2>&1 | Out-Null
+    $Codigo = $LASTEXITCODE
+    $ErrorActionPreference = $Previo
+    return $Codigo
+}
+
 $Carpeta = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Carpeta
 Write-Host "Carpeta de trabajo: $Carpeta"
@@ -20,8 +38,7 @@ $Imagenes = @("servicio-contador:1.0", "servicio-catalogo:2.0",
 
 # --- 1. ¿Están las imágenes? -------------------------------------------------
 foreach ($img in $Imagenes) {
-    docker image inspect $img *> $null
-    if ($LASTEXITCODE -ne 0) {
+    if ((Probar { docker image inspect $img }) -ne 0) {
         Write-Host "FALTA la imagen $img." -ForegroundColor Red
         Write-Host "Ejecute primero:  .\construir.ps1"
         exit 1
@@ -30,8 +47,7 @@ foreach ($img in $Imagenes) {
 Write-Host "Las cuatro imágenes están construidas."
 
 # --- 2. ¿Hay clúster? --------------------------------------------------------
-kubectl get nodes *> $null
-if ($LASTEXITCODE -ne 0) {
+if ((Probar { kubectl get nodes }) -ne 0) {
     Write-Host ""
     Write-Host "No hay clúster accesible. Arránquelo:" -ForegroundColor Red
     Write-Host "  minikube:        minikube start --driver=docker"
@@ -71,8 +87,7 @@ Write-Host ""
 
 # --- 4. Quitar el Service del Laboratorio 02 ---------------------------------
 # Usaba el mismo NodePort 30080 que ahora necesita la puerta.
-kubectl get service catalogo *> $null
-if ($LASTEXITCODE -eq 0) {
+if ((Probar { kubectl get service catalogo }) -eq 0) {
     $Tipo = (kubectl get service catalogo -o jsonpath='{.spec.type}')
     if ($Tipo -eq "NodePort") {
         Write-Host "==> borrando el Service NodePort del Laboratorio 02 (ocupaba el 30080)" -ForegroundColor Cyan
@@ -95,8 +110,7 @@ Write-Host ""
 Write-Host "==> esperando a que los cuatro servicios estén listos" -ForegroundColor Cyan
 foreach ($d in @("contador", "catalogo", "pedidos", "puerta")) {
     Write-Host -NoNewline "    $d ... "
-    kubectl rollout status "deployment/$d" --timeout=120s *> $null
-    if ($LASTEXITCODE -eq 0) {
+    if ((Probar { kubectl rollout status "deployment/$d" --timeout=120s }) -eq 0) {
         Write-Host "listo"
     } else {
         Write-Host "NO llegó a estar listo" -ForegroundColor Yellow

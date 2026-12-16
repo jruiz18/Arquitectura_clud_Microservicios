@@ -17,14 +17,30 @@ param([int]$Rondas = 0)
 $Carpeta = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Carpeta
 
-kubectl get deployment catalogo *> $null
-if ($LASTEXITCODE -ne 0) {
+# --- Comprobaciones que PUEDEN fallar, y eso es normal ------------------------
+# PowerShell 5.1 convierte en error mortal cualquier cosa que un programa
+# externo escriba en su salida de errores cuando $ErrorActionPreference vale
+# "Stop", y lo hace AUNQUE la salida se redirija con *> $null. Por eso una
+# comprobación tan inocente como "¿existe este Service?" abortaba el guion
+# cuando el Service no existía, que es justo el caso que se quería detectar.
+# Esta función aísla esas comprobaciones: silencia la salida, relaja la
+# preferencia solo mientras dura la llamada y devuelve el código de salida.
+function Probar {
+    param([scriptblock]$Comando)
+    $Previo = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    & $Comando 2>&1 | Out-Null
+    $Codigo = $LASTEXITCODE
+    $ErrorActionPreference = $Previo
+    return $Codigo
+}
+
+if ((Probar { kubectl get deployment catalogo }) -ne 0) {
     Write-Host "El sistema no esta desplegado. Ejecute primero:  .\desplegar.ps1" -ForegroundColor Red
     exit 1
 }
 
-kubectl top pods *> $null
-if ($LASTEXITCODE -ne 0) {
+if ((Probar { kubectl top pods }) -ne 0) {
     Write-Host "No hay metricas disponibles. Falta metrics-server." -ForegroundColor Red
     Write-Host "  Docker Desktop:  kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml"
     Write-Host "  y despues:       kubectl patch deployment metrics-server -n kube-system --type=json -p='[{\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args/-\",\"value\":\"--kubelet-insecure-tls\"}]'"
@@ -43,7 +59,7 @@ while [ `$i -lt $Rondas ]; do
   i=`$((i+1))
 done
 "@
-    kubectl run generador --rm -i --image=curlimages/curl --restart=Never -- sh -c $guion *> $null
+    Probar { kubectl run generador --rm -i --image=curlimages/curl --restart=Never -- sh -c $guion } | Out-Null
     Write-Host "    hecho"
     Write-Host ""
 }
