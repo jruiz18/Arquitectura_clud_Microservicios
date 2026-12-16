@@ -66,7 +66,27 @@ spec:
             # necesita escribir van en volúmenes temporales, más abajo.
             readOnlyRootFilesystem: true
             capabilities:
+              # Se quitan las ~40 piezas de privilegio del núcleo y se devuelven
+              # TRES, ni una más. No es una excepción general: es una lista corta
+              # en la que cada línea se justifica, y eso es lo que hay que poder
+              # defender en el informe.
               drop: ["ALL"]
+              add:
+                # Al montar un volumen vacío en /var/cache/nginx, los
+                # subdirectorios temporales que traía la imagen desaparecen.
+                # nginx los recrea al arrancar y le cambia el dueño al usuario
+                # sin privilegios con el que correrán sus procesos obreros.
+                # Sin CHOWN muere con:
+                #   [emerg] chown("/var/cache/nginx/client_temp", 101) failed
+                - "CHOWN"
+                # El proceso maestro arranca como root y baja a los obreros al
+                # usuario `nginx` (101). Eso son dos llamadas al sistema, y cada
+                # una necesita su capacidad. Sin ellas muere con
+                #   [emerg] setuid(101) failed   o   setgid(101) failed
+                # Justamente por tenerlas, los procesos que atienden el tráfico
+                # NO corren como root: es la capacidad de dejar de ser root.
+                - "SETUID"
+                - "SETGID"
 
           # Los dos directorios que nginx necesita escribir. `emptyDir` crea un
           # volumen vacío que vive y muere con el pod: no persiste nada, que es

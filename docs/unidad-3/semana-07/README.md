@@ -111,7 +111,7 @@ El laboratorio **produce la entrega**. La tabla «Cómo este laboratorio se conv
 Actividad 6», al principio del
 [Laboratorio 03](../semana-06/03-laboratorio-03-comunicacion.md#cómo-este-laboratorio-se-convierte-en-la-actividad-6),
 asocia cada apartado del informe con los pasos que lo alimentan, y el paso 20 son las
-veintitrés preguntas que forman su cuerpo argumentativo.
+veinticuatro preguntas que forman su cuerpo argumentativo.
 
 > **Guarde cada salida en pantalla desde el primer paso.** Un informe que afirme «se redujo el
 > consumo reservado un 40 %» sin la medición antes y después no puntúa.
@@ -127,7 +127,7 @@ retroalimentación antes de la socialización de notas.
 | Completar los pasos del laboratorio que no se terminaron en clase | 2 h |
 | Rellenar [`costos.md`](../semana-06/laboratorio-03/costos.md): consultar precios, estimar, proponer recortes | 2 h |
 | Desplegar fuera del portátil (paso 18) y dibujar el diagrama | 1 h |
-| Responder las veintitrés preguntas del paso 20 | 2 h |
+| Responder las veinticuatro preguntas del paso 20 | 2 h |
 | Redactar y armar el informe de la Actividad 6 | 3 h |
 
 ## Conexión con lo anterior y lo siguiente

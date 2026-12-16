@@ -2747,15 +2747,47 @@ kubectl get deployment puerta -o jsonpath='{.spec.template.spec.containers[0].vo
 [{"mountPath":"/var/cache/nginx","name":"cache"},{"mountPath":"/var/run","name":"ejecucion"}]
 ```
 
-> **Este es el momento en que la seguridad estorba, y es donde se decide si se aplica el
-> principio o se abandona.** Lo fácil habría sido quitar la restricción entera porque «nginx
-> no arranca». Eso le devuelve permiso de escritura sobre **todo** el sistema de archivos
-> para resolver una necesidad de dos directorios. La excepción se **acota, se documenta y se
-> justifica** —y eso último es lo que casi siempre falta: una excepción sin explicación
+### 16.5 Tres capacidades devueltas, y por qué exactamente tres
+
+Mire ahora el bloque `capabilities` de ese mismo archivo. Dice `drop: ["ALL"]`, como los
+otros tres servicios, y después **devuelve tres**:
+
+```bash
+kubectl get deployment puerta -o jsonpath='{.spec.template.spec.containers[0].securityContext.capabilities}'
+```
+
+```text
+{"add":["CHOWN","SETUID","SETGID"],"drop":["ALL"]}
+```
+
+Las dos decisiones del apartado anterior **se estorban entre sí**, y de ahí salen estas tres:
+
+| Capacidad | Para qué | Si falta |
+|---|---|---|
+| `CHOWN` | El volumen vacío borra los directorios temporales que traía la imagen. nginx los recrea y le cambia el dueño al usuario sin privilegios | `[emerg] chown("/var/cache/nginx/client_temp", 101) failed` |
+| `SETGID` | Bajar los procesos obreros al grupo `nginx` | `[emerg] setgid(101) failed` |
+| `SETUID` | Bajar los procesos obreros al usuario `nginx` | `[emerg] setuid(101) failed` |
+
+Quitando cualquiera de las tres, el pod entra en `CrashLoopBackOff`. **Y no sobra ninguna
+cuarta**: `DAC_OVERRIDE`, que parecería necesaria para escribir en directorios ajenos, no
+hace falta.
+
+> **Fíjese en la paradoja de las dos últimas.** `SETUID` y `SETGID` suenan a privilegio, y de
+> hecho lo son. Pero aquí son **la capacidad de dejar de ser root**: sin ellas, el proceso
+> maestro no puede degradar a sus obreros y los que atienden el tráfico se quedarían con
+> todos los permisos. Quitar esa capacidad no endurece el contenedor: lo ablanda. Es el
+> ejemplo más claro de que la seguridad no se mide contando restricciones.
+
+> **Aquí es donde la seguridad estorba, y donde se decide si se aplica el principio o se
+> abandona.** Lo fácil, cuando el pod no arranca, es quitar el bloque entero —el `drop`, el
+> solo lectura, todo— porque «nginx no funciona con eso». Eso cambia una necesidad de tres
+> capacidades por la devolución de las cuarenta. La alternativa es la de este manifiesto:
+> **se acota, se documenta y se justifica línea por línea.** Una excepción sin explicación
 > escrita es indistinguible de un descuido para quien lea el manifiesto dentro de seis meses.
 >
 > Lo correcto en producción sería `nginxinc/nginx-unprivileged`, una variante oficial
-> preparada para correr sin root. No se usa aquí para no introducir una imagen más.
+> preparada para correr sin root, que no necesitaría ninguna de las tres. No se usa aquí para
+> no introducir una imagen más, y **decir eso en el informe vale más que ocultarlo**.
 
 ---
 
@@ -3056,11 +3088,15 @@ Responda por escrito. Estas respuestas son el cuerpo argumentativo del informe d
     Ninguna de esas dos medidas evita una intrusión. Explique entonces qué aportan, usando el
     concepto de defensa en profundidad.
 
-22. La puerta es la excepción documentada del paso 16.4. Describa la excepción, por qué se
-    acotó a dos directorios en lugar de quitar la restricción entera, y qué se habría hecho
-    en producción.
+22. La puerta es la excepción documentada de los pasos 16.4 y 16.5. Describa las dos partes
+    —los dos volúmenes y las tres capacidades devueltas—, por qué se acotó en lugar de quitar
+    la restricción entera, y qué se habría hecho en producción.
 
-23. El despliegue usa `--kubelet-insecure-tls` (paso 13.1) y un token escrito en claro dentro
+23. `SETUID` y `SETGID` son capacidades de privilegio, y sin embargo quitárselas a la puerta
+    haría que sus procesos obreros **conservaran** los permisos de `root`. Explique la
+    paradoja y qué dice sobre medir la seguridad contando restricciones.
+
+24. El despliegue usa `--kubelet-insecure-tls` (paso 13.1) y un token escrito en claro dentro
     de un manifiesto versionado. Las dos cosas son aceptables en un laboratorio e
     inaceptables en producción. **Reconózcalas explícitamente en el informe** y diga qué las
     sustituye.
