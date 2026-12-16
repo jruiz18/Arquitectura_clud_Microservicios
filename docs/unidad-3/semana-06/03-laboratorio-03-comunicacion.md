@@ -807,6 +807,70 @@ llegó a aplicarse: vuelva a ejecutar `.\desplegar.ps1`.
 El error se reconoce porque menciona `Invoke-WebRequest` o `InvokeWebRequestCommand`. En
 PowerShell, `curl` es otra cosa. Escriba siempre `curl.exe`.
 
+### 3.3 Si las tres pasan y aun así no responde
+
+Pasa en algunas instalaciones de Docker Desktop: **el clúster funciona, pero Windows no
+publica el puerto 30080**. Antes de dar nada por roto, haga las dos comprobaciones que lo
+demuestran.
+
+**Primera: ¿hay algo escuchando en Windows?**
+
+```bash
+netstat -ano | findstr :30080
+```
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> netstat -ano | findstr :30080
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03>
+```
+
+**Si no devuelve nada, nadie escucha en ese puerto.** No es que su petición llegue y la
+rechacen: es que no hay a dónde llegar. Por eso `curl.exe` devuelve `000` en lugar de un
+código HTTP —`000` significa «no hubo respuesta», no «respuesta con error»—.
+
+**Segunda: ¿funciona el sistema por dentro?**
+
+```bash
+kubectl run probador --rm -i --image=curlimages/curl --restart=Never -- curl -s http://puerta:8080/health
+```
+
+```text
+{"estado":"ok","servicio":"puerta"}
+pod "probador" deleted from default namespace
+```
+
+Si **esto responde**, su sistema está completo y correcto: los cuatro servicios se hablan,
+la puerta encamina y el `Service` reparte. Lo único que falta es el puente entre Windows y
+el clúster, que no es parte de lo que usted construyó.
+
+**La solución: un túnel explícito.** Abra una **segunda ventana de PowerShell** y deje
+corriendo:
+
+```bash
+kubectl port-forward service/puerta 30080:8080
+```
+
+```text
+Forwarding from 127.0.0.1:30080 -> 8080
+Forwarding from [::1]:30080 -> 8080
+```
+
+**Esa ventana se queda ocupada: no la cierre.** Mientras siga abierta, todos los comandos
+del laboratorio funcionan tal como están escritos, sin cambiar ni una dirección. Vuelva a la
+primera ventana y continúe.
+
+> **Por qué aquí sí vale `port-forward` y en el Laboratorio 02 no.** Allí se descartó porque
+> hablaba siempre con la misma réplica y escondía el reparto de carga, que era justo lo que
+> había que observar. Aquí el túnel va al `Service` de la **puerta**, que tiene **una sola
+> réplica**: no hay reparto que esconder. Y el reparto que sí importa —el de las tres
+> réplicas del catálogo— ocurre **dentro** del clúster, donde el `Service` sigue balanceando
+> igual. Compruébelo usted mismo en el paso 4: los números seguirán subiendo 1, 2, 3 y la
+> instancia seguirá cambiando.
+>
+> La misma herramienta es inaceptable en un caso y correcta en otro, y la diferencia no está
+> en la herramienta sino en qué se quiere observar. Es exactamente el tipo de distinción que
+> el informe de la Actividad 6 debe saber hacer.
+
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/health
 curl: (7) Failed to connect to localhost port 30080 after 2 ms: Could not connect to server
@@ -816,7 +880,7 @@ Ese mensaje concreto —`Failed to connect`— significa que **no hay nada escuc
 puerto**, no que la petición fuera mal escrita. Es la primera o la segunda causa, nunca la
 tercera.
 
-### 3.3 Las cuatro rutas
+### 3.4 Las cuatro rutas
 
 Son las cuatro que la puerta deja pasar. Pruébelas una por una y compare con lo que aquí se
 indica: si alguna no responde lo esperado, ese servicio tiene un problema y conviene
@@ -910,7 +974,7 @@ La lista vacía es la respuesta correcta: todavía no ha creado ninguno. **Una l
 es un error** y por eso devuelve 200, no 404. Es una distinción del contrato REST que la
 Semana 6 trató en teoría y que acaba de ver funcionando.
 
-### 3.4 Lo que la puerta NO deja pasar
+### 3.5 Lo que la puerta NO deja pasar
 
 Pruebe a llegar al contador directamente:
 
@@ -3120,7 +3184,7 @@ dato de los que midió lo justifica, y qué no haría todavía.
 | El pod `puerta` queda en `CrashLoopBackOff` | nginx resuelve los nombres de los servicios al arrancar. Si `catalogo` o `pedidos` no existen todavía, no arranca. | Aplique los manifiestos en orden (00, 01, 02, 03, 04). Si ya pasó: `kubectl rollout restart deployment/puerta`. |
 | La puerta devuelve 502 aunque los pods estén `Running` | Borró y recreó un Service: su IP cambió y nginx tiene la vieja en caché. | `kubectl rollout restart deployment/puerta`. |
 | La puerta responde pero un servicio concreto da 502 | El pod de ese servicio no está `Ready` todavía. | `kubectl get pods -l app=pedidos` y `kubectl describe pod <nombre>`, sección *Events*. |
-| `curl: (7) Failed to connect to localhost port 30080: Could not connect to server` | No hay nada escuchando en ese puerto. Tres causas, en este orden: los pods no están `Running`; el Service `puerta` no existe; o `kubectl` apunta a otro clúster. | Paso 3.2. Compruebe `kubectl get pods`, `kubectl get service puerta` y `kubectl config current-context` (tiene que decir `docker-desktop`). Si usa minikube o kind, [Apéndice A](#apéndice-a--otros-clústeres-minikube-y-kind). |
+| `curl: (7) Failed to connect to localhost port 30080` o un código `000` | No hay nada escuchando en ese puerto. Cuatro causas, en este orden: los pods no están `Running`; el Service `puerta` no existe; `kubectl` apunta a otro clúster; o **Docker Desktop no publica los NodePort en Windows**. | Pasos 3.2 y **3.3**. Si `kubectl get pods`, `kubectl get service puerta` y `kubectl config current-context` están bien pero `netstat -ano \| findstr :30080` no devuelve nada, es el cuarto caso: abra un túnel con `kubectl port-forward service/puerta 30080:8080` en otra ventana. |
 | `curl: (6) Could not resolve host: puerta` | Copió un comando con `http://puerta:8080`. Ese nombre solo existe **dentro** del clúster. | Desde Windows la dirección es siempre `http://localhost:30080`. |
 | `/api/visitas` devuelve 503 y no entiende por qué | El contador no está disponible, o está lento. | `kubectl get pods -l app=contador`, `kubectl logs -l app=contador`. Compruebe que `RETARDO_MS` sea 0: `kubectl set env deployment/contador RETARDO_MS=0`. |
 | Cambió el ConfigMap y no pasó nada | Un ConfigMap leído como variable de entorno se aplica al arrancar el contenedor, no en caliente. | `kubectl rollout restart deployment/catalogo` (o el que corresponda). |
@@ -3255,7 +3319,7 @@ minikube stop
 > con sus propios ojos que los servicios internos existen y responden, aunque desde Windows
 > sean inalcanzables.
 
-En el paso 3.4 vimos que el contador no se puede tocar desde fuera. Esa afirmación se puede
+En el paso 3.5 vimos que el contador no se puede tocar desde fuera. Esa afirmación se puede
 verificar, y para hacerlo hay que estar **dentro** del clúster. Kubernetes permite lanzar un
 contenedor desechable con una terminal interactiva:
 
