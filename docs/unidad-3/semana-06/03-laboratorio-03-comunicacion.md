@@ -2722,6 +2722,14 @@ command terminated with exit code 1
 
 **El error es el resultado correcto.** Guarde esa captura.
 
+> **Si en lugar de `Read-only file system` le sale `Permission denied`**, el endurecimiento
+> no está aplicado: lo que le impidió escribir fue el permiso del directorio, porque el
+> proceso no es `root`, no el sistema de archivos de solo lectura. Casi siempre significa que
+> está desplegando manifiestos de una copia antigua de la carpeta. Compruébelo con
+> `kubectl get deployment catalogo -o jsonpath='{.spec.template.spec.containers[0].securityContext}'`:
+> si sale vacío, vuelva a aplicar los manifiestos de `k8s`. **Las dos negativas se parecen y
+> no son lo mismo**, y distinguirlas es parte de saber leer un error.
+
 ### 16.4 La excepción documentada: la puerta
 
 Mire ahora `k8s\04-puerta.yaml`. nginx **no** corre con `runAsNonRoot`, y el manifiesto
