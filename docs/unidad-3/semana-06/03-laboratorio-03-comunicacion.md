@@ -445,10 +445,10 @@ Carpeta de trabajo: C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03
 
 ================================================================
 Imágenes construidas:
-  servicio-catalogo:2.0  119MB
-  servicio-contador:1.0  119MB
-  servicio-pedidos:1.0  119MB
-  puerta:1.0  48.2MB
+  servicio-pedidos:1.0  177MB
+  servicio-catalogo:2.0  177MB
+  servicio-contador:1.0  177MB
+  puerta:1.0  73.6MB
 
 Siguiente paso:  .\desplegar.ps1
 ```
@@ -524,10 +524,10 @@ Deben aparecer las cuatro:
 
 ```
 REPOSITORY            TAG    SIZE
-puerta                1.0    48.2MB
-servicio-pedidos      1.0    119MB
-servicio-catalogo      2.0    119MB
-servicio-contador     1.0    119MB
+puerta                1.0    73.6MB
+servicio-pedidos      1.0    177MB
+servicio-catalogo     2.0    177MB
+servicio-contador     1.0    177MB
 ```
 
 > La puerta pesa la mitad porque no lleva Python: es nginx sobre Alpine, una distribución

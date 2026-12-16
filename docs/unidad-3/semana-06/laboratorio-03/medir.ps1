@@ -1,4 +1,4 @@
-# Laboratorio 03 — Mide el consumo real frente a lo reservado (Windows · PowerShell)
+﻿# Laboratorio 03 — Mide el consumo real frente a lo reservado (Windows · PowerShell)
 # Arquitecturas cloud y microservicios · IBERO
 #
 # Uso:  .\medir.ps1  [rondas]

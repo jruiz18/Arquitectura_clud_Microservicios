@@ -1,4 +1,4 @@
-# Laboratorio 03 — Despliega el sistema completo (Windows · PowerShell)
+﻿# Laboratorio 03 — Despliega el sistema completo (Windows · PowerShell)
 # Arquitecturas cloud y microservicios · IBERO
 #
 # Uso:  .\desplegar.ps1

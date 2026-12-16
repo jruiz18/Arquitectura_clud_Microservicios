@@ -1,4 +1,4 @@
-# Laboratorio 03 — Construye las cuatro imágenes (Windows · PowerShell)
+﻿# Laboratorio 03 — Construye las cuatro imágenes (Windows · PowerShell)
 # Arquitecturas cloud y microservicios · IBERO
 #
 # Uso:  .\construir.ps1
