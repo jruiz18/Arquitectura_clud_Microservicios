@@ -830,7 +830,26 @@ curl.exe http://localhost:30080/api/productos
 
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/api/productos
-{"instancia":"catalogo-7c9d8f5b4-7nqrt","productos":[{"id":1,"nombre":"Teclado mecanico","precio":320000},{"id":2,"nombre":"Monitor 27 pulgadas","precio":1150000},{"id":3,"nombre":"Mouse inalambrico","precio":95000}]}
+{
+  "instancia": "catalogo-7c9d8f5b4-7nqrt",
+  "productos": [
+    {
+      "id": 1,
+      "nombre": "Teclado mecánico",
+      "precio": 249000
+    },
+    {
+      "id": 2,
+      "nombre": "Monitor 27 pulgadas",
+      "precio": 1150000
+    },
+    {
+      "id": 3,
+      "nombre": "Audífonos con cancelación de ruido",
+      "precio": 680000
+    }
+  ]
+}
 ```
 
 **Un producto concreto.**
@@ -863,7 +882,11 @@ curl.exe http://localhost:30080/api/visitas
 
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/api/visitas
-{"instancia":"catalogo-7c9d8f5b4-xz9vl","visitas":0,"contador":"contador-5f8b6c9d7-k2mxp"}
+{
+  "instancia": "catalogo-7c9d8f5b4-xz9vl",
+  "visitas": 0,
+  "contador": "contador-5f8b6c9d7-k2mxp"
+}
 ```
 
 En un sistema recién desplegado el número es `0`. En el paso 4 lo veremos subir.
@@ -876,7 +899,11 @@ curl.exe http://localhost:30080/api/pedidos
 
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/api/pedidos
-{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedidos":[],"total":0}
+{
+  "instancia": "pedidos-6d4f7a8b9-w8tvn",
+  "total": 0,
+  "pedidos": []
+}
 ```
 
 La lista vacía es la respuesta correcta: todavía no ha creado ninguno. **Una lista vacía no
@@ -950,9 +977,21 @@ Desde PowerShell, lo mismo que entonces:
 Salida real:
 
 ```json
-{"instancia":"catalogo-7c9d8f5b4-2kxmp","visitas":1,"contador":"contador-5f8b6c9d7-k2mxp"}
-{"instancia":"catalogo-7c9d8f5b4-xz9vl","visitas":2,"contador":"contador-5f8b6c9d7-k2mxp"}
-{"instancia":"catalogo-7c9d8f5b4-7nqrt","visitas":3,"contador":"contador-5f8b6c9d7-k2mxp"}
+{
+  "instancia": "catalogo-7c9d8f5b4-2kxmp",
+  "visitas": 1,
+  "contador": "contador-5f8b6c9d7-k2mxp"
+}
+{
+  "instancia": "catalogo-7c9d8f5b4-xz9vl",
+  "visitas": 2,
+  "contador": "contador-5f8b6c9d7-k2mxp"
+}
+{
+  "instancia": "catalogo-7c9d8f5b4-7nqrt",
+  "visitas": 3,
+  "contador": "contador-5f8b6c9d7-k2mxp"
+}
 ```
 
 **Lea los tres campos de cada línea:**
@@ -972,12 +1011,36 @@ Consulte seis veces seguidas:
 ```
 
 ```text
-{"instancia":"catalogo-7c9d8f5b4-2kxmp","visitas":3,"contador":"contador-5f8b6c9d7-k2mxp"}
-{"instancia":"catalogo-7c9d8f5b4-xz9vl","visitas":3,"contador":"contador-5f8b6c9d7-k2mxp"}
-{"instancia":"catalogo-7c9d8f5b4-7nqrt","visitas":3,"contador":"contador-5f8b6c9d7-k2mxp"}
-{"instancia":"catalogo-7c9d8f5b4-2kxmp","visitas":3,"contador":"contador-5f8b6c9d7-k2mxp"}
-{"instancia":"catalogo-7c9d8f5b4-xz9vl","visitas":3,"contador":"contador-5f8b6c9d7-k2mxp"}
-{"instancia":"catalogo-7c9d8f5b4-7nqrt","visitas":3,"contador":"contador-5f8b6c9d7-k2mxp"}
+{
+  "instancia": "catalogo-7c9d8f5b4-2kxmp",
+  "visitas": 3,
+  "contador": "contador-5f8b6c9d7-k2mxp"
+}
+{
+  "instancia": "catalogo-7c9d8f5b4-xz9vl",
+  "visitas": 3,
+  "contador": "contador-5f8b6c9d7-k2mxp"
+}
+{
+  "instancia": "catalogo-7c9d8f5b4-7nqrt",
+  "visitas": 3,
+  "contador": "contador-5f8b6c9d7-k2mxp"
+}
+{
+  "instancia": "catalogo-7c9d8f5b4-2kxmp",
+  "visitas": 3,
+  "contador": "contador-5f8b6c9d7-k2mxp"
+}
+{
+  "instancia": "catalogo-7c9d8f5b4-xz9vl",
+  "visitas": 3,
+  "contador": "contador-5f8b6c9d7-k2mxp"
+}
+{
+  "instancia": "catalogo-7c9d8f5b4-7nqrt",
+  "visitas": 3,
+  "contador": "contador-5f8b6c9d7-k2mxp"
+}
 ```
 
 **Las seis respuestas dicen `3`**, aunque las dé una réplica distinta cada vez. Compare con
@@ -1286,7 +1349,26 @@ curl.exe http://localhost:30080/api/productos
 
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/api/productos
-{"instancia":"catalogo-7c9d8f5b4-9xptr","productos":[{"id":1,"nombre":"Teclado mecanico","precio":320000},{"id":2,"nombre":"Monitor 27 pulgadas","precio":1150000},{"id":3,"nombre":"Mouse inalambrico","precio":95000}]}
+{
+  "instancia": "catalogo-7c9d8f5b4-9xptr",
+  "productos": [
+    {
+      "id": 1,
+      "nombre": "Teclado mecánico",
+      "precio": 249000
+    },
+    {
+      "id": 2,
+      "nombre": "Monitor 27 pulgadas",
+      "precio": 1150000
+    },
+    {
+      "id": 3,
+      "nombre": "Audífonos con cancelación de ruido",
+      "precio": 680000
+    }
+  ]
+}
 ```
 
 > **Si el nombre del Deployment no cambió pero sí el sufijo del pod**, es lo esperado: el
@@ -1569,7 +1651,10 @@ curl.exe -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-pr
 > es `401`. El paso 15 lo desarrolla; por ahora basta con copiarla.
 
 ```text
-{"borrados":2,"instancia":"pedidos-6d4f7a8b9-m3prs"}
+{
+  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "borrados": 2
+}
 ```
 
 Esa ruta existe solo para poder repetir el experimento; **no estaría en un sistema real**.
@@ -1580,10 +1665,18 @@ curl.exe http://localhost:30080/api/pedidos
 ```
 
 ```text
-{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedidos":[],"total":0}
+{
+  "instancia": "pedidos-6d4f7a8b9-w8tvn",
+  "total": 0,
+  "pedidos": []
+}
 ```
 
 ### 9.2 Sin clave de idempotencia
+
+> **Sobre los bloques de salida de este paso.** Para que la comparación se lea de un vistazo,
+> aquí se muestran **solo los campos que importan** del pedido. La respuesta real trae además
+> `precio_unitario`, `creado`, `atendido_por` y `catalogo_consultado`, como se vio en el paso 5.
 
 Envíe **la misma petición dos veces**, como haría un cliente que reintenta porque no recibió
 la respuesta:
@@ -1593,7 +1686,16 @@ curl.exe -s -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}'
 ```
 
 ```text
-{"instancia":"pedidos-6d4f7a8b9-m3prs","pedido":{"id":"b8aacc34","producto_id":1,"producto_nombre":"Teclado mecanico","cantidad":1,"total":320000}}
+{
+  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "pedido": {
+    "id": "b8aacc34",
+    "producto_id": 1,
+    "producto_nombre": "Teclado mecánico",
+    "cantidad": 1,
+    "total": 249000
+  }
+}
 ```
 
 ```bash
@@ -1601,7 +1703,16 @@ curl.exe -s -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}'
 ```
 
 ```text
-{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedido":{"id":"a8b9c138","producto_id":1,"producto_nombre":"Teclado mecanico","cantidad":1,"total":320000}}
+{
+  "instancia": "pedidos-6d4f7a8b9-w8tvn",
+  "pedido": {
+    "id": "a8b9c138",
+    "producto_id": 1,
+    "producto_nombre": "Teclado mecánico",
+    "cantidad": 1,
+    "total": 249000
+  }
+}
 ```
 
 Los `id` son distintos: `b8aacc34` y `a8b9c138`. Cuente:
@@ -1611,7 +1722,22 @@ curl.exe -s http://localhost:30080/api/pedidos
 ```
 
 ```text
-{"instancia":"pedidos-6d4f7a8b9-m3prs","pedidos":[{"id":"b8aacc34","producto_id":1,"total":320000},{"id":"a8b9c138","producto_id":1,"total":320000}],"total":2}
+{
+  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "total": 2,
+  "pedidos": [
+    {
+      "id": "b8aacc34",
+      "producto_id": 1,
+      "total": 249000
+    },
+    {
+      "id": "a8b9c138",
+      "producto_id": 1,
+      "total": 249000
+    }
+  ]
+}
 ```
 
 **Hay dos pedidos.** El usuario pidió un teclado y le van a llegar dos. En un sistema real
@@ -1626,7 +1752,10 @@ curl.exe -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-pr
 ```
 
 ```text
-{"borrados":2,"instancia":"pedidos-6d4f7a8b9-m3prs"}
+{
+  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "borrados": 2
+}
 ```
 
 ```bash
@@ -1668,7 +1797,17 @@ curl.exe -s http://localhost:30080/api/pedidos
 ```
 
 ```text
-{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedidos":[{"id":"d595c90b","producto_id":2,"total":1150000}],"total":1}
+{
+  "instancia": "pedidos-6d4f7a8b9-w8tvn",
+  "total": 1,
+  "pedidos": [
+    {
+      "id": "d595c90b",
+      "producto_id": 2,
+      "total": 1150000
+    }
+  ]
+}
 ```
 
 **Un solo pedido.** El reintento ya no duplica.
@@ -1780,7 +1919,17 @@ curl.exe -s -H "X-Correlacion: MI-PRUEBA-001" -X POST -H "Content-Type: applicat
 ```
 
 ```text
-{"instancia":"pedidos-6d4f7a8b9-m3prs","pedido":{"id":"7f21ab09","producto_id":3,"producto_nombre":"Mouse inalambrico","cantidad":1,"total":95000,"correlacion":"MI-PRUEBA-001"}}
+{
+  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "pedido": {
+    "id": "7f21ab09",
+    "producto_id": 3,
+    "producto_nombre": "Audífonos con cancelación de ruido",
+    "cantidad": 1,
+    "total": 680000,
+    "correlacion": "MI-PRUEBA-001"
+  }
+}
 ```
 
 **El identificador que usted mandó vuelve en la respuesta.** No lo generó el sistema: lo
@@ -1936,25 +2085,36 @@ curl.exe -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-pr
 ```
 
 ```text
-{"borrados":1,"instancia":"pedidos-6d4f7a8b9-m3prs"}
+{
+  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "borrados": 1
+}
 ```
 
-Cree cuatro pedidos de golpe:
+Cree **cinco** pedidos de golpe:
 
 ```bash
-1..4 | ForEach-Object { curl.exe -s -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}' http://localhost:30080/api/pedidos > $null }
+1..5 | ForEach-Object { curl.exe -s -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}' http://localhost:30080/api/pedidos > $null }
 ```
 
 ```text
-PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> 1..4 | ForEach-Object { curl.exe -s ... > $null }
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> 1..5 | ForEach-Object { curl.exe -s ... > $null }
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03>
 ```
 
-No imprime nada: el `> $null` descarta las respuestas a propósito. Ahora consulte la lista
-seis veces seguidas:
+No imprime nada: el `> $null` descarta las respuestas a propósito.
+
+> **Cinco, no cuatro, y la razón importa.** El reparto entre las dos réplicas es alterno, así
+> que un número **par** de pedidos deja a las dos con la misma cuenta y el defecto **no se
+> ve**: las seis consultas devolverían 2 y 2, y la conclusión sería «funciona bien». Con un
+> número impar la asimetría queda a la vista. Que un defecto real se esconda según cómo se
+> pruebe es, en sí mismo, parte de lo que este paso enseña.
+
+Ahora consulte la lista seis veces seguidas. Solo interesan las tres primeras líneas de cada
+respuesta, que son las que traen la instancia y el total:
 
 ```bash
-1..6 | ForEach-Object { curl.exe -s http://localhost:30080/api/pedidos; "" }
+1..6 | ForEach-Object { curl.exe -s http://localhost:30080/api/pedidos | Select-Object -First 3; "" }
 ```
 
 ### 12.2 Qué va a ver
@@ -1962,17 +2122,35 @@ seis veces seguidas:
 El campo `total` **cambia** según qué réplica responda:
 
 ```text
-{"instancia":"pedidos-6d4f7a8b9-m3prs","pedidos":[...],"total":3}
-{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedidos":[...],"total":1}
-{"instancia":"pedidos-6d4f7a8b9-m3prs","pedidos":[...],"total":3}
-{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedidos":[...],"total":1}
-{"instancia":"pedidos-6d4f7a8b9-m3prs","pedidos":[...],"total":3}
-{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedidos":[...],"total":1}
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> 1..6 | ForEach-Object { curl.exe -s ... | Select-Object -First 3; "" }
+{
+  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "total": 3,
+
+{
+  "instancia": "pedidos-6d4f7a8b9-w8tvn",
+  "total": 2,
+
+{
+  "instancia": "pedidos-6d4f7a8b9-w8tvn",
+  "total": 2,
+
+{
+  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "total": 3,
+
+{
+  "instancia": "pedidos-6d4f7a8b9-w8tvn",
+  "total": 2,
+
+{
+  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "total": 3,
 ```
 
-**Tres y uno, alternándose.** Creó cuatro pedidos y ninguna réplica tiene los cuatro: cada
-una guardó los que le tocaron. Es exactamente el defecto del contador en el Laboratorio 02,
-reaparecido en otro servicio.
+**Tres y dos, según quién responda.** Creó cinco pedidos y ninguna réplica tiene los cinco:
+cada una guardó los que le tocaron. Es exactamente el defecto del contador en el
+Laboratorio 02, reaparecido en otro servicio.
 
 > Si le salen los seis iguales, repita el comando: el reparto puede mandar varias seguidas a
 > la misma réplica. Con seis intentos es muy raro que no se vea el salto.
@@ -2400,7 +2578,10 @@ curl.exe -i -X DELETE http://localhost:30080/api/pedidos
 
 ```text
 HTTP/1.1 401 Unauthorized
-{"error":"se requiere autorizacion","como":"cabecera Authorization: Bearer <token>"}
+{
+  "error": "se requiere autorizacion",
+  "como": "cabecera Authorization: Bearer <token>"
+}
 ```
 
 **401 y no 403**, y la distinción importa en el informe: 401 significa «no se ha
@@ -2414,7 +2595,10 @@ curl.exe -i -X DELETE -H "Authorization: Bearer token-inventado" http://localhos
 
 ```text
 HTTP/1.1 401 Unauthorized
-{"error":"se requiere autorizacion","como":"cabecera Authorization: Bearer <token>"}
+{
+  "error": "se requiere autorizacion",
+  "como": "cabecera Authorization: Bearer <token>"
+}
 ```
 
 ### 15.3 Fallar cerrado
@@ -2453,7 +2637,10 @@ curl.exe -i -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su
 
 ```text
 HTTP/1.1 503 Service Unavailable
-{"error":"operacion administrativa no configurada","detalle":"falta el Secret con TOKEN_ADMIN"}
+{
+  "error": "operacion administrativa no configurada",
+  "detalle": "falta el Secret con TOKEN_ADMIN"
+}
 ```
 
 **Sin configuración, la operación no existe.** La alternativa —dejar pasar porque falta el
@@ -2646,7 +2833,26 @@ curl.exe http://localhost:30080/api/productos
 ```
 
 ```text
-{"instancia":"catalogo-6c4b9d8f7-k9wzt","productos":[{"id":1,"nombre":"Teclado mecanico","precio":320000},{"id":2,"nombre":"Monitor 27 pulgadas","precio":1150000},{"id":3,"nombre":"Mouse inalambrico","precio":95000}]}
+{
+  "instancia": "catalogo-6c4b9d8f7-k9wzt",
+  "productos": [
+    {
+      "id": 1,
+      "nombre": "Teclado mecánico",
+      "precio": 249000
+    },
+    {
+      "id": 2,
+      "nombre": "Monitor 27 pulgadas",
+      "precio": 1150000
+    },
+    {
+      "id": 3,
+      "nombre": "Audífonos con cancelación de ruido",
+      "precio": 680000
+    }
+  ]
+}
 ```
 
 > **Lo que NO se acepta** es un despliegue hecho a mano, contenedor por contenedor, con
@@ -3020,9 +3226,21 @@ Desde ahí, los nombres de los Service sí se resuelven:
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl run probador --rm -it --image=curlimages/curl --restart=Never -- sh
 If you don't see a command prompt, try pressing enter.
 ~ $ curl http://contador:8000/api/contador/visitas
-{"valor":3,"instancia":"contador-5f8b6c9d7-k2mxp"}
+{
+  "valor": 3,
+  "instancia": "contador-5f8b6c9d7-k2mxp"
+}
 ~ $ curl http://catalogo:8000/api/productos
-{"instancia":"catalogo-7c9d8f5b4-7nqrt","productos":[{"id":1,"nombre":"Teclado mecanico","precio":320000}]}
+{
+  "instancia": "catalogo-7c9d8f5b4-7nqrt",
+  "productos": [
+    {
+      "id": 1,
+      "nombre": "Teclado mecánico",
+      "precio": 249000
+    }
+  ]
+}
 ~ $ exit
 pod "probador" deleted
 ```
