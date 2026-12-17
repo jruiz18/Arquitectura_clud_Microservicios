@@ -18,6 +18,8 @@ mismo sistema.
 | `construir.sh` · `construir.ps1` | Construyen las cuatro imágenes. Se sitúan solos. |
 | `desplegar.sh` · `desplegar.ps1` | Cargan las imágenes y aplican los manifiestos en orden. |
 | `medir.sh` · `medir.ps1` | Consumo real frente a capacidad reservada. Se usan en el paso 13. |
+| `reiniciar.sh` · `reiniciar.ps1` | Dejan el clúster vacío y vuelven a desplegar. `-SoloLimpiar` borra sin desplegar. Paso 19. |
+| `parche-metrics-server.json` | Añade `--kubelet-insecure-tls` a `metrics-server`. Se aplica a mano en el paso 13.1. |
 | `costos.md` | Plantilla del análisis de costos. Es un entregable de la Actividad 6 (paso 17). |
 
 ## Arranque rápido
@@ -148,7 +150,6 @@ todo el sistema depende de un pod. Lo plantea la pregunta 13 del paso 20.
 | `03-pedidos.yaml` | Deployment (2 réplicas) + Service `pedidos` | Paso 2 |
 | `04-puerta.yaml` | Deployment (1 réplica) + Service NodePort 30080 | Paso 2 |
 | `05-autoescalado.yaml` | HorizontalPodAutoscaler del catálogo | **Paso 14**, a mano |
-| `parche-metrics-server.json` | Parche que añade `--kubelet-insecure-tls` a `metrics-server` | **Paso 13.1**, a mano |
 
 `desplegar.ps1` y `desplegar.sh` aplican los seis primeros. El séptimo no: el autoescalado se
 aplica cuando el estudiante ya ha medido el consumo real, porque configurarlo sobre `requests`

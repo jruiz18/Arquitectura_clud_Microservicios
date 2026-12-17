@@ -2321,7 +2321,7 @@ metrics-server-7b8d4c9f5-pq2xn    0/1     Running   0          72s
 de arranque, y esa modificación viene escrita en un archivo que ya tiene:
 
 ```bash
-type k8s\parche-metrics-server.json
+type parche-metrics-server.json
 ```
 
 ```text
@@ -2340,7 +2340,7 @@ final»), el **valor** `--kubelet-insecure-tls`. Eso es un *JSON Patch*: no reem
 despliegue entero, solo describe la diferencia. Aplíquelo:
 
 ```bash
-kubectl patch deployment metrics-server -n kube-system --type=json --patch-file k8s\parche-metrics-server.json
+kubectl patch deployment metrics-server -n kube-system --type=json --patch-file parche-metrics-server.json
 ```
 
 ```text
@@ -3149,6 +3149,11 @@ flowchart TB
 
 ## Paso 19 — Limpieza
 
+> **Este paso es el final del laboratorio completo, no el final de la Semana 6.** Si acaba de
+> terminar el paso 12, **no limpie nada**: la Semana 7 continúa sobre este mismo sistema y
+> volver a construirlo cuesta varios minutos. Deje los pods corriendo y vuelva aquí al
+> terminar el paso 20.
+
 Desde su carpeta de trabajo:
 
 ```bash
@@ -3158,6 +3163,7 @@ kubectl delete -f k8s\
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl delete -f k8s\
 configmap "ajustes" deleted
+secret "credenciales" deleted
 deployment.apps "contador" deleted
 service "contador" deleted
 deployment.apps "catalogo" deleted
@@ -3166,19 +3172,21 @@ deployment.apps "pedidos" deleted
 service "pedidos" deleted
 deployment.apps "puerta" deleted
 service "puerta" deleted
-configmap "nginx-conf" deleted
+horizontalpodautoscaler.autoscaling "catalogo" deleted
 ```
 
-Compruebe que no queda nada:
+Once líneas: los once objetos de los siete archivos de `k8s\`. **Si alguna falta, es porque
+ese objeto no existía**, y `kubectl` lo dice con `not found` en lugar de callarse. Compruebe
+que no queda nada:
 
 ```bash
-kubectl get pods,services,configmap
+kubectl get pods,services,configmap,secret,hpa
 ```
 
 Tiene que quedar **solo** el Service `kubernetes`, que es del propio clúster y no se toca:
 
 ```text
-PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get pods,services,configmap
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get pods,services,configmap,secret,hpa
 NAME                 TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
 service/kubernetes   ClusterIP   10.96.0.1    <none>        443/TCP   14d
 
@@ -3186,10 +3194,75 @@ NAME                         DATA   AGE
 configmap/kube-root-ca.crt   1      14d
 ```
 
-> **Este paso es el final del laboratorio completo, no el final de la Semana 6.** Si acaba de
-> terminar el paso 12, **no limpie nada**: la Semana 7 continúa sobre este mismo sistema y
-> volver a construirlo cuesta varios minutos. Deje los pods corriendo y vuelva aquí al
-> terminar el paso 20.
+### Empezar de cero a mitad del laboratorio
+
+Otra cosa es querer **reiniciar** sin haber terminado: lleva media hora probando, algo quedó
+raro y ya no distingue qué síntoma viene de qué intento. Pasa, y no es un fracaso: es la
+situación normal cuando se experimenta sobre un sistema con estado.
+
+El problema de `kubectl delete -f k8s\` para eso es que **solo borra lo que está en esos
+archivos**. Un Secret que usted creó a mano en el paso 15.3, o el Service del Laboratorio 02
+ocupando el puerto 30080, sobreviven y siguen causando síntomas. Para esos casos hay un
+guion:
+
+```bash
+.\reiniciar.ps1
+```
+
+Borra el autoescalado, los cuatro servicios, la configuración, las credenciales **y** los
+restos del Laboratorio 02; espera a que los pods desaparezcan de verdad; y vuelve a
+desplegar. Para dejarlo limpio sin desplegar:
+
+```bash
+.\reiniciar.ps1 -SoloLimpiar
+```
+
+```text
+=== 1. Se retira el autoescalado (paso 14) ===
+  horizontalpodautoscaler.autoscaling "catalogo" deleted
+
+=== 2. Se retiran los cuatro servicios ===
+  deployment.apps "puerta" deleted
+  service "puerta" deleted
+  deployment.apps "pedidos" deleted
+  service "pedidos" deleted
+  deployment.apps "catalogo" deleted
+  service "catalogo" deleted
+  deployment.apps "contador" deleted
+  service "contador" deleted
+
+=== 3. Se retiran la configuracion y las credenciales ===
+  configmap "ajustes" deleted
+  secret "credenciales" deleted
+
+=== 4. Restos del Laboratorio 02 ===
+  (no estaba) deployment servicio-catalogo
+  (no estaba) service servicio-catalogo
+
+Esperando a que desaparezcan los pods...
+  quedan 7
+  quedan 4
+No resources found in default namespace.
+
+Clúster limpio.
+Para volver a desplegar: .\desplegar.ps1
+```
+
+`(no estaba)` **no es un error**: significa que ese objeto no existía, que es lo normal si
+nunca hizo el Laboratorio 02 o si ya lo limpió. El guion está escrito para que borrar algo
+inexistente sea un caso previsto y no aborte nada.
+
+> **Lo que `reiniciar.ps1` no toca, a propósito.** Las imágenes de Docker se quedan:
+> reconstruirlas tarda minutos y casi nunca es lo que está roto. Y `metrics-server` también
+> se queda, porque es infraestructura del clúster, no del laboratorio; si lo borrara, el
+> paso 13 habría que rehacerlo entero cada vez. **Reiniciar bien es borrar lo justo**: de
+> más, y se pierde tiempo reconstruyendo lo que funcionaba; de menos, y el síntoma
+> sobrevive al reinicio y uno acaba desconfiando del método.
+
+Si aun así quedara algo raro —y esto es el último recurso—, Docker Desktop tiene
+**Settings → Kubernetes → Reset Kubernetes Cluster**, que borra el clúster entero y lo
+vuelve a crear. Tarda varios minutos y obliga a reinstalar `metrics-server`, así que es para
+cuando ya no se entiende nada.
 
 **No apague Kubernetes en Docker Desktop** si piensa volver mañana: encenderlo otra vez
 tarda más que dejarlo corriendo, y en reposo apenas consume.
@@ -3327,6 +3400,7 @@ dato de los que midió lo justifica, y qué no haría todavía.
 | `/api/visitas` devuelve 503 y no entiende por qué | El contador no está disponible, o está lento. | `kubectl get pods -l app=contador`, `kubectl logs -l app=contador`. Compruebe que `RETARDO_MS` sea 0: `kubectl set env deployment/contador RETARDO_MS=0`. |
 | `The request is invalid: the server rejected our request due to an error in our request` al aplicar un parche | PowerShell retira las comillas dobles al pasar argumentos a un programa que no es suyo, así que `kubectl` recibe un JSON deformado. El mensaje no lo dice. | Nunca pegue JSON detrás de `-p=` en Windows. Use `--patch-file archivo.json`, como en el [paso 13.1](#paso-13--medir-el-consumo-real-y-ajustar-los-recursos). |
 | `rollout status` termina en `error: timed out waiting for the condition` | El pod nuevo no arranca. Causa frecuente: pide un ConfigMap o un Secret que no existe. | `kubectl get pods -l app=<servicio>`: si dice `CreateContainerConfigError`, el motivo exacto está en `kubectl describe pod -l app=<servicio>`, sección *Events*. Los pods viejos siguen sirviendo: el servicio no se cayó, el despliegue se quedó a medias. |
+| Lleva varios intentos y ya no sabe qué síntoma viene de cuál | El clúster acumula objetos de todos los intentos: un HPA del paso 14, un Secret vacío de una prueba del 15.3, un Service del Laboratorio 02. | `.\reiniciar.ps1`, que borra todo eso y vuelve a desplegar. Ver [paso 19](#paso-19--limpieza). |
 | Cambió el ConfigMap y no pasó nada | Un ConfigMap leído como variable de entorno se aplica al arrancar el contenedor, no en caliente. | `kubectl rollout restart deployment/catalogo` (o el que corresponda). |
 | Los pods quedan en `Pending` | El nodo no tiene recursos para las `requests` declaradas. Siete pods piden más que tres. | `kubectl describe pod <nombre>` y leer *Events*. Baje `replicas` del catálogo a 2, o dé más memoria al clúster. |
 | `kubectl logs -l app=catalogo` mezcla las tres réplicas | Es lo que hace `-l`: junta los registros de todos los pods con esa etiqueta. | Para una sola: `kubectl logs <nombre-del-pod>`. Para distinguirlas, use el identificador de correlación. |
@@ -3355,6 +3429,7 @@ dato de los que midió lo justifica, y qué no haría todavía.
 | Esperar a que un cambio termine | `kubectl rollout status deployment/catalogo` |
 | Por qué un pod no arranca | `kubectl describe pod <nombre>` |
 | Borrar todo el laboratorio | `kubectl delete -f k8s/` |
+| Empezar de cero (borra además los restos de otros intentos) | `.\reiniciar.ps1` · solo limpiar: `.\reiniciar.ps1 -SoloLimpiar` |
 
 ---
 
