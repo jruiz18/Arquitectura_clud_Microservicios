@@ -2713,20 +2713,24 @@ imprime las dos tablas que necesita el informe:
 
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> .\medir.ps1 200
-==> generando 200 rondas de peticiones (tarda un poco)
-    hecho
+==> generando 200 rondas de peticiones y midiendo mientras
+    (metrics-server refresca cada ~15 s, asi que esto tarda)
+    . . . . . .
+    carga terminada; dos muestras mas, porque metrics-server va por detras
+    . .
 
 ================================================================
- CONSUMO REAL   (kubectl top pods)
+ CONSUMO REAL   (pico observado durante la carga)
 ================================================================
-NAME                        CPU(cores)   MEMORY(bytes)
-catalogo-78777555c6-62945    34m          27Mi
-catalogo-78777555c6-dmn5w    31m          26Mi
-catalogo-78777555c6-qmnlh    33m          27Mi
-contador-66674b5668-n4zgg    22m          24Mi
-pedidos-8578c56949-8qsrc     29m          28Mi
-pedidos-8578c56949-l8sqs     27m          27Mi
-puerta-59bcd96844-7dj4x      12m          12Mi
+
+NAME                          CPU(cores)   MEMORY(bytes)
+catalogo-78777555c6-62945     14m          17Mi
+catalogo-78777555c6-dmn5w     18m          17Mi
+catalogo-78777555c6-qmnlh     15m          16Mi
+contador-66674b5668-n4zgg     17m          14Mi
+pedidos-8578c56949-8qsrc      20m          16Mi
+pedidos-8578c56949-l8sqs       8m          16Mi
+puerta-59bcd96844-7dj4x       16m          2Mi
 
 ================================================================
  LO RESERVADO   (requests y limits de cada Deployment)
@@ -2740,24 +2744,44 @@ pedidos       50m       64Mi      200m      128Mi
 puerta        25m       32Mi      100m      64Mi
 ```
 
-> **Ejecute `kubectl top pods` tres o cuatro veces seguidas mientras corre la carga y anote
-> el valor MÁS ALTO, no el promedio.** El núcleo del sistema mata un contenedor por un
-> instante de exceso, no por una media alta. Un servicio que promedia 27 Mi pero toca 40 en
-> un pico necesita un tope por encima de 40.
+> **El guion muestrea durante la carga y se queda con el valor MÁS ALTO, no con el
+> promedio.** El núcleo del sistema mata un contenedor por un instante de exceso, no por una
+> media alta. Un servicio que promedia 17 Mi pero toca 40 en un pico necesita un tope por
+> encima de 40.
+>
+> **Y por eso el guion tarda tanto.** `metrics-server` no observa el consumo instantáneo:
+> recoge muestras del nodo cada quince segundos y publica la última ventana ya cerrada. Una
+> versión anterior de `medir.ps1` generaba la carga, esperaba a que terminara y medía **una
+> sola vez**; para entonces la ventana vigente era la de *antes* de la carga, así que la
+> tabla salía con `1m` en todos los servicios y el paso no demostraba nada. **Medir un
+> sistema es, también, saber cuándo mirar.** Si alguna vez una herramienta le dice que su
+> servicio no consume nada bajo carga, sospeche del instrumento antes que del servicio.
+
+Compruébelo usted mismo si quiere: lance `kubectl top pods` a mano en otra ventana mientras
+el guion trabaja, y verá las cifras subir y bajar. Ese vaivén es lo que el pico resume.
 
 ### 13.3 Leer las dos tablas juntas
 
 Compare fila por fila. Con los números del ejemplo:
 
-| Servicio | Memoria reservada | Memoria usada | Aprovechado |
-|---|---|---|---|
-| catalogo | 64 Mi | 27 Mi | 42 % |
-| contador | 48 Mi | 24 Mi | 50 % |
-| pedidos | 64 Mi | 28 Mi | 44 % |
-| puerta | 32 Mi | 12 Mi | 38 % |
+| Servicio | Memoria reservada | Pico medido | Aprovechado | CPU reservada | Pico de CPU |
+|---|---|---|---|---|---|
+| catalogo | 64 Mi | 17 Mi | 27 % | 50m | 18m |
+| contador | 48 Mi | 14 Mi | 29 % | 25m | 17m |
+| pedidos | 64 Mi | 16 Mi | 25 % | 50m | 20m |
+| puerta | 32 Mi | 2 Mi | 6 % | 25m | 16m |
 
-**Menos de la mitad.** Y el clúster cuenta lo reservado como ocupado: el planificador suma
-`requests`, no consumos. Un nodo con 400 Mi apartados y 150 usados está, para él, lleno.
+**Entre la cuarta parte y la vigésima.** Y el clúster cuenta lo reservado como ocupado: el
+planificador suma `requests`, no consumos. Un nodo con 400 Mi apartados y 100 usados está,
+para él, lleno: rechazará pods que cabrían de sobra.
+
+> **La puerta es el caso extremo y conviene mirarlo despacio: 2 Mi de 32.** nginx es un
+> servidor escrito en C que no guarda estado, así que su consumo de memoria es minúsculo
+> comparado con el de los tres servicios en Python. **Reservar por costumbre, o por
+> simetría con los demás, cuesta dinero todos los días.** En CPU, en cambio, la puerta va a
+> la par que los otros (16m frente a 18m), porque por ella pasa *todo* el tráfico mientras
+> que cada servicio ve solo su parte. Memoria y CPU no se parecen, y dimensionarlas con la
+> misma regla es un error caro.
 
 > **Esta tabla es el corazón del apartado de uso responsable de recursos.** Cópiela al
 > informe con sus propios números y con la captura que la respalda.
@@ -2765,15 +2789,24 @@ Compare fila por fila. Con los números del ejemplo:
 ### 13.4 Ajustar con el dato
 
 La regla, que es una heurística y conviene presentarla como tal: **reserva ≈ el pico
-medido; tope ≈ el doble del pico.**
+medido; tope ≈ el doble del pico.** Con los números de arriba, el catálogo pasa de reservar
+50m y 64 Mi a reservar 20m y 24 Mi:
 
 ```bash
-kubectl set resources deployment/catalogo --requests=cpu=35m,memory=40Mi --limits=cpu=200m,memory=96Mi
+kubectl set resources deployment/catalogo --requests=cpu=20m,memory=24Mi --limits=cpu=100m,memory=64Mi
 ```
 
 ```text
 deployment.apps/catalogo resource requirements updated
 ```
+
+> **El tope de memoria se deja en 64 Mi, no en 34.** El doble del pico sería 34 Mi, y sin
+> embargo aquí sería imprudente, por una razón que el informe debe recoger: **el pico que
+> usted midió es el de una carga que usted inventó.** Doscientas rondas de tres peticiones
+> secuenciales no se parecen a un lunes por la mañana. La heurística sirve para la reserva,
+> que solo afecta a dónde cabe el pod; el tope es otra cosa, porque pasarse del tope no
+> ralentiza nada: **mata el contenedor**. Apretar la reserva ahorra dinero; apretar el tope
+> arriesga una caída. No son decisiones simétricas y no se toman con el mismo nervio.
 
 ```bash
 kubectl rollout status deployment/catalogo

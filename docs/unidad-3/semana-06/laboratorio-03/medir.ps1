@@ -43,13 +43,47 @@ if ((Probar { kubectl get deployment catalogo }) -ne 0) {
 if ((Probar { kubectl top pods }) -ne 0) {
     Write-Host "No hay metricas disponibles. Falta metrics-server." -ForegroundColor Red
     Write-Host "  Docker Desktop:  kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml"
-    Write-Host "  y despues:       kubectl patch deployment metrics-server -n kube-system --type=json -p='[{\"op\":\"add\",\"path\":\"/spec/template/spec/containers/0/args/-\",\"value\":\"--kubelet-insecure-tls\"}]'"
+    Write-Host "  y despues:       kubectl patch deployment metrics-server -n kube-system --type=json --patch-file parche-metrics-server.json"
     exit 1
 }
 
-# ---------------------------------------------------------------- 1. carga
+# ------------------------------------------------- 1. muestreo del consumo
+# POR QUE SE MIDE MIENTRAS Y NO DESPUES
+# metrics-server no observa el consumo instantaneo: recoge muestras del nodo
+# cada quince segundos y publica la ultima ventana cerrada. Una version
+# anterior de este guion generaba la carga, esperaba a que terminara y medIa
+# una sola vez: para entonces la ventana vigente era la de ANTES de la carga,
+# asi que la tabla mostraba 1m en todos los servicios y el paso entero
+# quedaba sin demostrar. Ahora se muestrea durante la carga y un poco
+# despues, y se guarda el PICO de cada pod, que es ademas lo que hay que
+# llevar al informe: el nucleo mata un contenedor por un instante de exceso,
+# no por una media alta.
+$script:Picos = @{}
+
+function Muestrear {
+    $Previo = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    $Lineas = & kubectl top pods --no-headers 2>&1 |
+              Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] }
+    $ErrorActionPreference = $Previo
+    foreach ($L in $Lineas) {
+        $C = @(($L -split "\s+") | Where-Object { $_ -ne "" })
+        if ($C.Count -lt 3) { continue }
+        $Nombre = $C[0]
+        $Cpu = 0; $Mem = 0
+        [void][int]::TryParse(($C[1] -replace "m$", ""), [ref]$Cpu)
+        [void][int]::TryParse(($C[2] -replace "Mi$", ""), [ref]$Mem)
+        if (-not $script:Picos.ContainsKey($Nombre)) {
+            $script:Picos[$Nombre] = @{ cpu = 0; mem = 0 }
+        }
+        if ($Cpu -gt $script:Picos[$Nombre].cpu) { $script:Picos[$Nombre].cpu = $Cpu }
+        if ($Mem -gt $script:Picos[$Nombre].mem) { $script:Picos[$Nombre].mem = $Mem }
+    }
+}
+
 if ($Rondas -gt 0) {
-    Write-Host "==> generando $Rondas rondas de peticiones (tarda un poco)" -ForegroundColor Cyan
+    Write-Host "==> generando $Rondas rondas de peticiones y midiendo mientras" -ForegroundColor Cyan
+    Write-Host "    (metrics-server refresca cada ~15 s, asi que esto tarda)"
     $guion = @"
 i=0
 while [ `$i -lt $Rondas ]; do
@@ -59,16 +93,44 @@ while [ `$i -lt $Rondas ]; do
   i=`$((i+1))
 done
 "@
-    Probar { kubectl run generador --rm -i --image=curlimages/curl --restart=Never -- sh -c $guion } | Out-Null
-    Write-Host "    hecho"
+    $Trabajo = Start-Job -ScriptBlock {
+        param($G)
+        kubectl run generador --rm -i --image=curlimages/curl --restart=Never -- sh -c $G 2>&1 | Out-Null
+    } -ArgumentList $guion
+
+    $Limite = (Get-Date).AddMinutes(10)
+    while ($Trabajo.State -eq "Running" -and (Get-Date) -lt $Limite) {
+        Muestrear
+        Write-Host "    ." -NoNewline
+        Start-Sleep -Seconds 15
+    }
+    Receive-Job $Trabajo -ErrorAction SilentlyContinue | Out-Null
+    Remove-Job $Trabajo -Force -ErrorAction SilentlyContinue
     Write-Host ""
+    Write-Host "    carga terminada; dos muestras mas, porque metrics-server va por detras"
+    foreach ($i in 1..2) { Start-Sleep -Seconds 15; Muestrear; Write-Host "    ." -NoNewline }
+    Write-Host ""
+    Write-Host ""
+}
+else {
+    Muestrear
 }
 
 # -------------------------------------------------- 2. consumo real por pod
 Write-Host "================================================================"
-Write-Host " CONSUMO REAL   (kubectl top pods)"
+if ($Rondas -gt 0) {
+    Write-Host " CONSUMO REAL   (pico observado durante la carga)"
+} else {
+    Write-Host " CONSUMO REAL   (una sola muestra, el sistema como este ahora)"
+}
 Write-Host "================================================================"
-kubectl top pods
+Write-Host ""
+Write-Host "NAME                          CPU(cores)   MEMORY(bytes)"
+foreach ($N in ($script:Picos.Keys | Sort-Object)) {
+    Write-Host ("{0,-28}  {1,-11}  {2}" -f $N,
+                ("" + $script:Picos[$N].cpu + "m"),
+                ("" + $script:Picos[$N].mem + "Mi"))
+}
 Write-Host ""
 
 # ------------------------------------------------- 3. lo que se reservo

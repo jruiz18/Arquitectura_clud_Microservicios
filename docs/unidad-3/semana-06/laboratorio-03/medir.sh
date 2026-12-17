@@ -25,8 +25,27 @@ if ! kubectl top pods >/dev/null 2>&1; then
   exit 1
 fi
 
+# POR QUE SE MIDE MIENTRAS Y NO DESPUES
+# metrics-server no observa el consumo instantaneo: recoge muestras del nodo
+# cada quince segundos y publica la ultima ventana cerrada. Una version
+# anterior generaba la carga, esperaba a que terminara y medIa una sola vez;
+# para entonces la ventana vigente era la de ANTES de la carga y la tabla
+# salia con 1m en todos los servicios. Ahora se muestrea durante la carga y
+# un poco despues, guardando el PICO de cada pod, que es ademas lo que hay
+# que llevar al informe.
+PICOS=$(mktemp)
+trap 'rm -f "$PICOS"' EXIT
+
+muestrear() {
+  kubectl top pods --no-headers 2>/dev/null | while read -r nombre cpu mem _; do
+    [ -z "$nombre" ] && continue
+    echo "$nombre ${cpu%m} ${mem%Mi}"
+  done >> "$PICOS"
+}
+
 if [ "$RONDAS" -gt 0 ]; then
-  echo "==> generando $RONDAS rondas de peticiones (tarda un poco)"
+  echo "==> generando $RONDAS rondas de peticiones y midiendo mientras"
+  echo "    (metrics-server refresca cada ~15 s, asi que esto tarda)"
   kubectl run generador --rm -i --image=curlimages/curl --restart=Never -- sh -c "
 i=0
 while [ \$i -lt $RONDAS ]; do
@@ -35,15 +54,34 @@ while [ \$i -lt $RONDAS ]; do
   curl -s -o /dev/null -X POST -H 'Content-Type: application/json' -d '{\"producto_id\":1}' http://puerta:8080/api/pedidos
   i=\$((i+1))
 done
-" >/dev/null 2>&1
-  echo "    hecho"
+" >/dev/null 2>&1 &
+  GENERADOR=$!
+  while kill -0 "$GENERADOR" 2>/dev/null; do
+    muestrear
+    printf "    .\n"
+    sleep 15
+  done
+  wait "$GENERADOR" 2>/dev/null || true
+  echo "    carga terminada; dos muestras mas, porque metrics-server va por detras"
+  for _ in 1 2; do sleep 15; muestrear; done
   echo
+else
+  muestrear
 fi
 
 echo "================================================================"
-echo " CONSUMO REAL   (kubectl top pods)"
+if [ "$RONDAS" -gt 0 ]; then
+  echo " CONSUMO REAL   (pico observado durante la carga)"
+else
+  echo " CONSUMO REAL   (una sola muestra, el sistema como este ahora)"
+fi
 echo "================================================================"
-kubectl top pods
+echo
+printf "%-28s  %-11s  %s\n" "NAME" "CPU(cores)" "MEMORY(bytes)"
+sort "$PICOS" | awk '
+  { if ($2+0 > c[$1]) c[$1] = $2+0; if ($3+0 > m[$1]) m[$1] = $3+0 }
+  END { for (n in c) printf "%-28s  %-11s  %s\n", n, c[n] "m", m[n] "Mi" }
+' | sort
 echo
 
 echo "================================================================"
