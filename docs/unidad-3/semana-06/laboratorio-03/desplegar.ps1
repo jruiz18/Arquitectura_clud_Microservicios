@@ -133,6 +133,16 @@ if ($Contexto -eq "docker-desktop") {
     Write-Host "  curl.exe http://localhost:30080/api/productos"
     Write-Host ""
     Write-Host "  (escriba curl.exe, no curl: en PowerShell 'curl' es otro comando)"
+    Write-Host ""
+    # Hay instalaciones de Docker Desktop que NO publican los NodePort en
+    # Windows. El Service existe, los pods responden dentro del clúster y, aun
+    # así, curl devuelve 000 contra localhost. Comprobarlo cuesta un segundo y
+    # ahorra una hora de buscar el fallo donde no está.
+    Write-Host "  Si eso devuelve 000 o 'Failed to connect', su Docker Desktop" -ForegroundColor Yellow
+    Write-Host "  no publica los NodePort. No es un fallo suyo. Abra un túnel" -ForegroundColor Yellow
+    Write-Host "  en OTRA ventana de PowerShell y déjela abierta:" -ForegroundColor Yellow
+    Write-Host "      kubectl port-forward service/puerta 30080:8080" -ForegroundColor Yellow
+    Write-Host "  (paso 3.3 del laboratorio)" -ForegroundColor Yellow
 }
 elseif ($Contexto -eq "minikube") {
     Write-Host "  minikube no publica el NodePort en localhost. Pida la dirección:"
@@ -148,4 +158,5 @@ Write-Host "      kubectl run probador --rm -it --image=curlimages/curl --restar
 Write-Host "      # y dentro:"
 Write-Host "      curl http://puerta:8080/api/productos"
 Write-Host ""
-Write-Host "Para borrar todo:  kubectl delete -f k8s\"
+Write-Host "Para borrar todo:   kubectl delete -f k8s\"
+Write-Host "Para empezar de cero: .\reiniciar.ps1   (borra además restos de otros intentos)"

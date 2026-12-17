@@ -134,4 +134,5 @@ echo "      kubectl run probador --rm -it --image=curlimages/curl --restart=Neve
 echo "      # y dentro:"
 echo "      curl http://puerta:8080/api/productos"
 echo
-echo "Para borrar todo:  kubectl delete -f k8s/"
+echo "Para borrar todo:   kubectl delete -f k8s/"
+echo "Para empezar de cero: ./reiniciar.sh   (borra ademas restos de otros intentos)"
