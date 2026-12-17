@@ -1002,6 +1002,19 @@ Forwarding from [::1]:30080 -> 8080
 del laboratorio funcionan tal como están escritos, sin cambiar ni una dirección. Vuelva a la
 primera ventana y continúe.
 
+> **Si a mitad del laboratorio todo empieza a devolver `000`, mire esa segunda ventana.**
+> El túnel no va al Service en abstracto: se engancha a **un pod concreto** de la puerta. Si
+> ese pod se reemplaza, el túnel se corta, normalmente con un `lost connection to pod` o un
+> `an error occurred forwarding`. Pasa siempre que ejecute `.\reiniciar.ps1`, y puede pasar
+> si aplica `kubectl set resources` o `kubectl rollout restart` sobre `puerta`.
+>
+> No es un fallo del sistema ni de su trabajo: **el sistema sigue funcionando**, lo que se
+> rompió fue el puente entre Windows y el clúster. Cierre esa ventana con `Ctrl+C`, vuelva a
+> lanzar `kubectl port-forward service/puerta 30080:8080` y siga donde estaba. Para
+> comprobar que el problema es el túnel y no el sistema, use la llamada desde dentro del
+> clúster de unas líneas más arriba: si `kubectl run probador` responde, lo único caído es
+> el túnel.
+
 > **Por qué aquí sí vale `port-forward` y en el Laboratorio 02 no.** Allí se descartó porque
 > hablaba siempre con la misma réplica y escondía el reparto de carga, que era justo lo que
 > había que observar. Aquí el túnel va al `Service` de la **puerta**, que tiene **una sola
