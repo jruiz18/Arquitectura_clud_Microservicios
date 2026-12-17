@@ -20,6 +20,17 @@ que crea Windows y construye la imagen.
 .\construir.ps1
 ```
 
+> **Si Windows dice «la ejecución de scripts está deshabilitada en este sistema»**
+> (`UnauthorizedAccess`), no le falta ningún permiso: es la directiva de ejecución de
+> PowerShell. Escriba esto una vez en esa ventana y vuelva a intentarlo:
+>
+> ```bash
+> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+> ```
+>
+> Vale solo para esa ventana; al cerrarla, Windows vuelve a su configuración de siempre.
+
+
 ```bash
 bash construir.sh
 ```

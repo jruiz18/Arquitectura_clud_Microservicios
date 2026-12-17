@@ -102,6 +102,11 @@ ls
 > **Atajo.** Los scripts `desplegar.ps1` y `desplegar.sh` de esta misma carpeta se sitúan
 > solos donde deben, así que puede invocarlos desde cualquier sitio. El resto de los
 > comandos del laboratorio, no.
+>
+> **Si Windows se niega** con «la ejecución de scripts está deshabilitada en este sistema»
+> (`UnauthorizedAccess`), es la directiva de ejecución de PowerShell, no un permiso que le
+> falte. Una línea, una vez por ventana:
+> `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`.
 
 ### Dónde NO hay archivos que buscar
 

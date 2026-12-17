@@ -407,6 +407,50 @@ bien: `--ignore-not-found` existe justo para que no sea un error.
 Cada servicio es una imagen independiente. Eso **es** el modelo de microservicios: cuatro
 artefactos que se versionan, despliegan y escalan por separado.
 
+### 1.0 Permitir que los guiones se ejecuten (una vez por ventana)
+
+Windows viene configurado para **no** ejecutar guiones de PowerShell. Si lo intenta sin
+más, verá esto:
+
+```text
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> .\construir.ps1
+.\construir.ps1 : No se puede cargar el archivo
+C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03\construir.ps1 porque la ejecución
+de scripts está deshabilitada en este sistema. Para obtener más información, consulta el
+tema about_Execution_Policies en https://go.microsoft.com/fwlink/?LinkID=135170.
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess
+```
+
+**No es un fallo del laboratorio ni un permiso que le falte a usted.** Es la *directiva de
+ejecución*, una protección pensada para que un archivo `.ps1` llegado por correo no se
+ejecute con un doble clic. Escriba esto **una vez en cada ventana** donde vaya a correr un
+guion:
+
+```bash
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+No devuelve nada, y a partir de ahí `.\construir.ps1` y los demás funcionan con normalidad.
+
+> **Por qué `-Scope Process` y no otra cosa.** Vale solo para **esa ventana**: al cerrarla,
+> Windows vuelve a su configuración de siempre. No pide permisos de administrador y no deja
+> nada cambiado en el equipo. La alternativa que circula por internet,
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, es **permanente**: baja la
+> protección de su usuario para siempre a cambio de ahorrarse una línea cada vez.
+>
+> **Es exactamente el tipo de decisión que el apartado de uso responsable de la Actividad 6
+> tiene que saber justificar**: no «desactivé la seguridad porque estorbaba», sino «abrí la
+> excepción más estrecha que resolvía el problema, y se cierra sola». Lo mismo que hicimos
+> con `--kubelet-insecure-tls` en el paso 13.1 y con las tres capacidades del paso 16.5.
+
+Si prefiere no cambiar nada ni siquiera en la ventana, cada guion se puede lanzar de uno en
+uno así:
+
+```bash
+powershell -ExecutionPolicy Bypass -File .\construir.ps1
+```
+
 ### 1.1 La forma corta
 
 Desde su carpeta de trabajo:
@@ -3385,6 +3429,7 @@ dato de los que midió lo justifica, y qué no haría todavía.
 
 | Síntoma | Causa | Solución |
 |---|---|---|
+| `No se puede cargar el archivo ... porque la ejecución de scripts está deshabilitada en este sistema` · `UnauthorizedAccess` | La directiva de ejecución de PowerShell, que por omisión no deja correr guiones `.ps1`. No le falta ningún permiso. | `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` en esa ventana, y vuelva a intentarlo. Ver [paso 1.0](#10-permitir-que-los-guiones-se-ejecuten-una-vez-por-ventana). |
 | `error: the path "k8s/00-ajustes.yaml" does not exist` | No está en la carpeta de trabajo. | `cd` a la carpeta que contiene `contrato.yaml` y compruebe con `dir` o `ls`. |
 | No encuentra la carpeta por ninguna parte | No clonó el repositorio o lo dejó en otro sitio. | Windows: `Get-ChildItem -Path $HOME -Recurse -Filter contrato.yaml \| Select-Object FullName`. Linux o macOS: `find ~ -name contrato.yaml`. |
 | `failed to read dockerfile: open Dockerfile: no such file or directory` | Windows guardó el archivo como `Dockerfile.txt`. | Ejecute `.\construir.ps1`, que lo corrige solo. A mano: `Rename-Item contador\Dockerfile.txt Dockerfile`. |
