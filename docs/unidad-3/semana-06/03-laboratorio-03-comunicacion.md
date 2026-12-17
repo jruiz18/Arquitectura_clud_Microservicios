@@ -630,13 +630,13 @@ service/puerta created
 
 ================================================================
 NAME                        READY   STATUS    RESTARTS   AGE   IP
-catalogo-7c9d8f5b4-2kxmp    1/1     Running   0          45s   10.244.0.6
-catalogo-7c9d8f5b4-7nqrt    1/1     Running   0          45s   10.244.0.7
-catalogo-7c9d8f5b4-xz9vl    1/1     Running   0          45s   10.244.0.8
-contador-5f8b6c9d7-k2mxp    1/1     Running   0          48s   10.244.0.5
-pedidos-78f5c4b96-m3prs     1/1     Running   0          42s   10.244.0.9
-pedidos-78f5c4b96-w8tvn     1/1     Running   0          42s   10.244.0.10
-puerta-8a5c3d9e2-q7hkj      1/1     Running   0          38s   10.244.0.11
+catalogo-78777555c6-62945    1/1     Running   0          45s   10.244.0.6
+catalogo-78777555c6-dmn5w    1/1     Running   0          45s   10.244.0.7
+catalogo-78777555c6-qmnlh    1/1     Running   0          45s   10.244.0.8
+contador-66674b5668-n4zgg    1/1     Running   0          48s   10.244.0.5
+pedidos-8578c56949-8qsrc     1/1     Running   0          42s   10.244.0.9
+pedidos-8578c56949-l8sqs     1/1     Running   0          42s   10.244.0.10
+puerta-59bcd96844-7dj4x      1/1     Running   0          38s   10.244.0.11
 
 NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
 catalogo   ClusterIP   10.96.142.31    <none>        8000/TCP         45s
@@ -752,13 +752,13 @@ Espere hasta ver **siete pods en `1/1 Running`**. Tarda entre veinte segundos y 
 
 ```
 NAME                        READY   STATUS    RESTARTS   AGE
-catalogo-7c9d8f5b4-2kxmp    1/1     Running   0          45s
-catalogo-7c9d8f5b4-7nqrt    1/1     Running   0          45s
-catalogo-7c9d8f5b4-xz9vl    1/1     Running   0          45s
-contador-5f8b6c9d7-k2mxp    1/1     Running   0          48s
-pedidos-78f5c4b96-m3prs     1/1     Running   0          42s
-pedidos-78f5c4b96-w8tvn     1/1     Running   0          42s
-puerta-8a5c3d9e2-q7hkj      1/1     Running   0          38s
+catalogo-78777555c6-62945    1/1     Running   0          45s
+catalogo-78777555c6-dmn5w    1/1     Running   0          45s
+catalogo-78777555c6-qmnlh    1/1     Running   0          45s
+contador-66674b5668-n4zgg    1/1     Running   0          48s
+pedidos-8578c56949-8qsrc     1/1     Running   0          42s
+pedidos-8578c56949-l8sqs     1/1     Running   0          42s
+puerta-59bcd96844-7dj4x      1/1     Running   0          38s
 ```
 
 Y los servicios:
@@ -820,13 +820,13 @@ kubectl get pods
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get pods
 NAME                        READY   STATUS              RESTARTS   AGE
-catalogo-7c9d8f5b4-2kxmp    1/1     Running             0          40s
-catalogo-7c9d8f5b4-7nqrt    1/1     Running             0          40s
-catalogo-7c9d8f5b4-xz9vl    1/1     Running             0          40s
-contador-5f8b6c9d7-k2mxp    1/1     Running             0          43s
-pedidos-78f5c4b96-m3prs     1/1     Running             0          37s
-pedidos-78f5c4b96-w8tvn     1/1     Running             0          37s
-puerta-8a5c3d9e2-q7hkj      0/1     ContainerCreating   0          12s
+catalogo-78777555c6-62945    1/1     Running             0          40s
+catalogo-78777555c6-dmn5w    1/1     Running             0          40s
+catalogo-78777555c6-qmnlh    1/1     Running             0          40s
+contador-66674b5668-n4zgg    1/1     Running             0          43s
+pedidos-8578c56949-8qsrc     1/1     Running             0          37s
+pedidos-8578c56949-l8sqs     1/1     Running             0          37s
+puerta-59bcd96844-7dj4x      0/1     ContainerCreating   0          12s
 ```
 
 En ese ejemplo, **la puerta todavía no está lista** (`0/1`) y por eso el `curl` falla.
@@ -946,7 +946,7 @@ curl.exe http://localhost:30080/api/productos
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/api/productos
 {
-  "instancia": "catalogo-7c9d8f5b4-7nqrt",
+  "instancia": "catalogo-78777555c6-dmn5w",
   "productos": [
     {
       "id": 1,
@@ -975,7 +975,7 @@ curl.exe http://localhost:30080/api/productos/2
 
 ```json
 {
-  "instancia": "catalogo-7c9d8f5b4-2kxmp",
+  "instancia": "catalogo-78777555c6-62945",
   "producto": {
     "id": 2,
     "nombre": "Monitor 27 pulgadas",
@@ -998,9 +998,9 @@ curl.exe http://localhost:30080/api/visitas
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/api/visitas
 {
-  "instancia": "catalogo-7c9d8f5b4-xz9vl",
+  "instancia": "catalogo-78777555c6-qmnlh",
   "visitas": 0,
-  "contador": "contador-5f8b6c9d7-k2mxp"
+  "contador": "contador-66674b5668-n4zgg"
 }
 ```
 
@@ -1015,7 +1015,7 @@ curl.exe http://localhost:30080/api/pedidos
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/api/pedidos
 {
-  "instancia": "pedidos-78f5c4b96-w8tvn",
+  "instancia": "pedidos-8578c56949-l8sqs",
   "total": 0,
   "pedidos": []
 }
@@ -1093,19 +1093,19 @@ Salida real:
 
 ```json
 {
-  "instancia": "catalogo-7c9d8f5b4-2kxmp",
+  "instancia": "catalogo-78777555c6-62945",
   "visitas": 1,
-  "contador": "contador-5f8b6c9d7-k2mxp"
+  "contador": "contador-66674b5668-n4zgg"
 }
 {
-  "instancia": "catalogo-7c9d8f5b4-xz9vl",
+  "instancia": "catalogo-78777555c6-qmnlh",
   "visitas": 2,
-  "contador": "contador-5f8b6c9d7-k2mxp"
+  "contador": "contador-66674b5668-n4zgg"
 }
 {
-  "instancia": "catalogo-7c9d8f5b4-7nqrt",
+  "instancia": "catalogo-78777555c6-dmn5w",
   "visitas": 3,
-  "contador": "contador-5f8b6c9d7-k2mxp"
+  "contador": "contador-66674b5668-n4zgg"
 }
 ```
 
@@ -1127,34 +1127,34 @@ Consulte seis veces seguidas:
 
 ```text
 {
-  "instancia": "catalogo-7c9d8f5b4-2kxmp",
+  "instancia": "catalogo-78777555c6-62945",
   "visitas": 3,
-  "contador": "contador-5f8b6c9d7-k2mxp"
+  "contador": "contador-66674b5668-n4zgg"
 }
 {
-  "instancia": "catalogo-7c9d8f5b4-xz9vl",
+  "instancia": "catalogo-78777555c6-qmnlh",
   "visitas": 3,
-  "contador": "contador-5f8b6c9d7-k2mxp"
+  "contador": "contador-66674b5668-n4zgg"
 }
 {
-  "instancia": "catalogo-7c9d8f5b4-7nqrt",
+  "instancia": "catalogo-78777555c6-dmn5w",
   "visitas": 3,
-  "contador": "contador-5f8b6c9d7-k2mxp"
+  "contador": "contador-66674b5668-n4zgg"
 }
 {
-  "instancia": "catalogo-7c9d8f5b4-2kxmp",
+  "instancia": "catalogo-78777555c6-62945",
   "visitas": 3,
-  "contador": "contador-5f8b6c9d7-k2mxp"
+  "contador": "contador-66674b5668-n4zgg"
 }
 {
-  "instancia": "catalogo-7c9d8f5b4-xz9vl",
+  "instancia": "catalogo-78777555c6-qmnlh",
   "visitas": 3,
-  "contador": "contador-5f8b6c9d7-k2mxp"
+  "contador": "contador-66674b5668-n4zgg"
 }
 {
-  "instancia": "catalogo-7c9d8f5b4-7nqrt",
+  "instancia": "catalogo-78777555c6-dmn5w",
   "visitas": 3,
-  "contador": "contador-5f8b6c9d7-k2mxp"
+  "contador": "contador-66674b5668-n4zgg"
 }
 ```
 
@@ -1254,7 +1254,7 @@ HTTP/1.1 503 Service Unavailable
   "dependencia": "servicio-contador",
   "motivo": "no se pudo conectar: [Errno 111] Connection refused",
   "intentos": 1,
-  "instancia": "catalogo-7c9d8f5b4-2kxmp"
+  "instancia": "catalogo-78777555c6-62945"
 }
 ```
 
@@ -1304,7 +1304,7 @@ Salida real:
 
 ```json
 {
-  "instancia": "pedidos-78f5c4b96-m3prs",
+  "instancia": "pedidos-8578c56949-8qsrc",
   "pedido": {
     "id": "3164b4f9",
     "producto_id": 2,
@@ -1313,8 +1313,8 @@ Salida real:
     "precio_unitario": 1150000,
     "total": 3450000,
     "creado": "2026-12-11T05:14:07+00:00",
-    "atendido_por": "pedidos-78f5c4b96-m3prs",
-    "catalogo_consultado": "catalogo-7c9d8f5b4-xz9vl",
+    "atendido_por": "pedidos-8578c56949-8qsrc",
+    "catalogo_consultado": "catalogo-78777555c6-qmnlh",
     "correlacion": "6e54dafc2877ee7082cbb064ec944c01"
   }
 }
@@ -1342,7 +1342,7 @@ HTTP/1.1 404 Not Found
 {
   "error": "el producto no existe en el catálogo",
   "producto_id": 99,
-  "instancia": "pedidos-78f5c4b96-m3prs"
+  "instancia": "pedidos-8578c56949-8qsrc"
 }
 ```
 
@@ -1392,7 +1392,7 @@ HTTP/1.1 503 Service Unavailable
   "dependencia": "servicio-catalogo",
   "motivo": "no se pudo conectar: ...",
   "intentos": 1,
-  "instancia": "pedidos-78f5c4b96-m3prs"
+  "instancia": "pedidos-8578c56949-8qsrc"
 }
 ```
 
@@ -1524,9 +1524,9 @@ kubectl delete pod -l app=catalogo --field-selector status.phase=Running --wait=
 
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl delete pod -l app=catalogo --field-selector status.phase=Running --wait=false
-pod "catalogo-7c9d8f5b4-2kxmp" deleted
-pod "catalogo-7c9d8f5b4-7nqrt" deleted
-pod "catalogo-7c9d8f5b4-xz9vl" deleted
+pod "catalogo-78777555c6-62945" deleted
+pod "catalogo-78777555c6-dmn5w" deleted
+pod "catalogo-78777555c6-qmnlh" deleted
 ```
 
 Espere a que las tres réplicas nuevas estén listas —otra vez, no a ojo—:
@@ -1563,9 +1563,9 @@ kubectl get pods -l app=catalogo
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get pods -l app=catalogo
 NAME                        READY   STATUS    RESTARTS   AGE
-catalogo-7c9d8f5b4-4vbnm    1/1     Running   0          22s
-catalogo-7c9d8f5b4-9xptr    1/1     Running   0          22s
-catalogo-7c9d8f5b4-c6zkd    1/1     Running   0          22s
+catalogo-78777555c6-4vbnm    1/1     Running   0          22s
+catalogo-78777555c6-9xptr    1/1     Running   0          22s
+catalogo-78777555c6-c6zkd    1/1     Running   0          22s
 ```
 
 **Las tres IP son otras. Los tres nombres son otros.** Y la configuración del sistema no se
@@ -1578,7 +1578,7 @@ curl.exe http://localhost:30080/api/productos
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/api/productos
 {
-  "instancia": "catalogo-7c9d8f5b4-9xptr",
+  "instancia": "catalogo-78777555c6-9xptr",
   "productos": [
     {
       "id": 1,
@@ -1685,9 +1685,9 @@ kubectl get pods -l app=catalogo
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get pods -l app=catalogo
 NAME                        READY   STATUS    RESTARTS   AGE
-catalogo-7c9d8f5b4-2kxmp    1/1     Running   0          11m
-catalogo-7c9d8f5b4-7nqrt    1/1     Running   0          11m
-catalogo-7c9d8f5b4-xz9vl    1/1     Running   0          11m
+catalogo-78777555c6-62945    1/1     Running   0          11m
+catalogo-78777555c6-dmn5w    1/1     Running   0          11m
+catalogo-78777555c6-qmnlh    1/1     Running   0          11m
 ```
 
 Los tres pods siguen en `1/1 Running`, con **`RESTARTS` en 0**. **El catálogo no se declara enfermo porque una
@@ -1941,7 +1941,7 @@ curl.exe -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-pr
 
 ```text
 {
-  "instancia": "pedidos-78f5c4b96-m3prs",
+  "instancia": "pedidos-8578c56949-8qsrc",
   "borrados": 2
 }
 ```
@@ -1955,7 +1955,7 @@ curl.exe http://localhost:30080/api/pedidos
 
 ```text
 {
-  "instancia": "pedidos-78f5c4b96-w8tvn",
+  "instancia": "pedidos-8578c56949-l8sqs",
   "total": 0,
   "pedidos": []
 }
@@ -1976,7 +1976,7 @@ curl.exe -s -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}'
 
 ```text
 {
-  "instancia": "pedidos-78f5c4b96-m3prs",
+  "instancia": "pedidos-8578c56949-8qsrc",
   "pedido": {
     "id": "b8aacc34",
     "producto_id": 1,
@@ -1993,7 +1993,7 @@ curl.exe -s -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}'
 
 ```text
 {
-  "instancia": "pedidos-78f5c4b96-w8tvn",
+  "instancia": "pedidos-8578c56949-l8sqs",
   "pedido": {
     "id": "a8b9c138",
     "producto_id": 1,
@@ -2012,7 +2012,7 @@ curl.exe -s http://localhost:30080/api/pedidos
 
 ```text
 {
-  "instancia": "pedidos-78f5c4b96-m3prs",
+  "instancia": "pedidos-8578c56949-8qsrc",
   "total": 2,
   "pedidos": [
     {
@@ -2054,7 +2054,7 @@ kubectl get pods -l app=pedidos
 
 ```text
 NAME                       READY   STATUS    RESTARTS   AGE
-pedidos-78f5c4b96-m3prs    1/1     Running   0          14m
+pedidos-8578c56949-8qsrc    1/1     Running   0          14m
 ```
 
 Ahora sí. Limpie y repita, pero añadiendo la cabecera `Idempotency-Key`:
@@ -2065,7 +2065,7 @@ curl.exe -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-pr
 
 ```text
 {
-  "instancia": "pedidos-78f5c4b96-m3prs",
+  "instancia": "pedidos-8578c56949-8qsrc",
   "borrados": 2
 }
 ```
@@ -2088,7 +2088,7 @@ curl.exe -i -X POST -H "Content-Type: application/json" -H "Idempotency-Key: ped
 ```
 HTTP/1.1 200 OK
 {
-  "instancia": "pedidos-78f5c4b96-m3prs",
+  "instancia": "pedidos-8578c56949-8qsrc",
   "pedido": { "id": "d595c90b", ... },
   "repetido": true,
   "nota": "clave de idempotencia ya usada; no se creó un pedido nuevo"
@@ -2110,7 +2110,7 @@ curl.exe -s http://localhost:30080/api/pedidos
 
 ```text
 {
-  "instancia": "pedidos-78f5c4b96-w8tvn",
+  "instancia": "pedidos-8578c56949-l8sqs",
   "total": 1,
   "pedidos": [
     {
@@ -2270,7 +2270,7 @@ curl.exe -s -H "X-Correlacion: MI-PRUEBA-001" -X POST -H "Content-Type: applicat
 
 ```text
 {
-  "instancia": "pedidos-78f5c4b96-m3prs",
+  "instancia": "pedidos-8578c56949-8qsrc",
   "pedido": {
     "id": "7f21ab09",
     "producto_id": 3,
@@ -2308,8 +2308,8 @@ Salida de los tres, puesta en orden:
 
 ```
 172.18.0.6 corr=MI-PRUEBA-001 "POST /api/pedidos HTTP/1.1" estado=201 destino=10.244.0.7:8000 tiempo_total=0.008 tiempo_servicio=0.008
-[pedidos-78f5c4b96-m3prs] corr=MI-PRUEBA-001 "POST /api/pedidos HTTP/1.1" 201 -
-[catalogo-7c9d8f5b4-xz9vl] corr=MI-PRUEBA-001 "GET /api/productos/3 HTTP/1.1" 200 -
+[pedidos-8578c56949-8qsrc] corr=MI-PRUEBA-001 "POST /api/pedidos HTTP/1.1" 201 -
+[catalogo-78777555c6-qmnlh] corr=MI-PRUEBA-001 "GET /api/productos/3 HTTP/1.1" 200 -
 ```
 
 **Ese es el recorrido completo de una petición**, reconstruido con un identificador y tres
@@ -2436,7 +2436,7 @@ curl.exe -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-pr
 
 ```text
 {
-  "instancia": "pedidos-78f5c4b96-m3prs",
+  "instancia": "pedidos-8578c56949-8qsrc",
   "borrados": 1
 }
 ```
@@ -2494,27 +2494,27 @@ El campo `total` **cambia** según qué réplica responda:
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> 1..6 | ForEach-Object { curl.exe -s ... | Select-Object -First 3; "" }
 {
-  "instancia": "pedidos-78f5c4b96-m3prs",
+  "instancia": "pedidos-8578c56949-8qsrc",
   "total": 3,
 
 {
-  "instancia": "pedidos-78f5c4b96-w8tvn",
+  "instancia": "pedidos-8578c56949-l8sqs",
   "total": 2,
 
 {
-  "instancia": "pedidos-78f5c4b96-w8tvn",
+  "instancia": "pedidos-8578c56949-l8sqs",
   "total": 2,
 
 {
-  "instancia": "pedidos-78f5c4b96-m3prs",
+  "instancia": "pedidos-8578c56949-8qsrc",
   "total": 3,
 
 {
-  "instancia": "pedidos-78f5c4b96-w8tvn",
+  "instancia": "pedidos-8578c56949-l8sqs",
   "total": 2,
 
 {
-  "instancia": "pedidos-78f5c4b96-m3prs",
+  "instancia": "pedidos-8578c56949-8qsrc",
   "total": 3,
 ```
 
@@ -2549,9 +2549,9 @@ curl.exe -s -X POST -H "Content-Type: application/json" -H "Idempotency-Key: k1"
 ```
 
 ```text
-{"instancia":"pedidos-78f5c4b96-m3prs","pedido":{"id":"c01a7e55",...},"repetido":true}
-{"instancia":"pedidos-78f5c4b96-w8tvn","pedido":{"id":"3d9f0b21",...}}
-{"instancia":"pedidos-78f5c4b96-m3prs","pedido":{"id":"c01a7e55",...},"repetido":true}
+{"instancia":"pedidos-8578c56949-8qsrc","pedido":{"id":"c01a7e55",...},"repetido":true}
+{"instancia":"pedidos-8578c56949-l8sqs","pedido":{"id":"3d9f0b21",...}}
+{"instancia":"pedidos-8578c56949-8qsrc","pedido":{"id":"c01a7e55",...},"repetido":true}
 ```
 
 Repita el mismo comando varias veces. **De vez en cuando crea un pedido nuevo en lugar de
@@ -2685,19 +2685,21 @@ kubectl top pods
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl top pods
 NAME                        CPU(cores)   MEMORY(bytes)
-catalogo-7c9d8f5b4-2kxmp    1m           21Mi
-catalogo-7c9d8f5b4-7nqrt    1m           21Mi
-catalogo-7c9d8f5b4-xz9vl    1m           20Mi
-contador-5f8b6c9d7-k2mxp    1m           19Mi
-pedidos-78f5c4b96-m3prs     1m           22Mi
-pedidos-78f5c4b96-w8tvn     1m           21Mi
-puerta-8a5c3d9e2-q7hkj      1m           10Mi
+catalogo-78777555c6-62945   1m           17Mi
+catalogo-78777555c6-dmn5w   1m           16Mi
+catalogo-78777555c6-qmnlh   1m           16Mi
+contador-66674b5668-n4zgg   1m           14Mi
+pedidos-8578c56949-8qsrc    1m           16Mi
+pedidos-8578c56949-l8sqs    1m           16Mi
+puerta-59bcd96844-7dj4x     1m           2Mi
 ```
 
 ### 13.2 Medir en reposo no sirve
 
 Esos números son del sistema **sin hacer nada**. Un servicio en reposo consume lo que cuesta
-estar vivo, que no tiene relación con lo que cuesta trabajar. Medir así y reservar con ese
+estar vivo, que no tiene relación con lo que cuesta trabajar. Fíjese en la puerta: **2 Mi**,
+veinte veces menos que lo que tiene reservado. Es nginx sin una sola petición que atender, y
+sería un disparate dimensionarla con ese dato. Medir así y reservar con ese
 número garantiza que el contenedor muera en el primer pico real.
 
 Genere carga y mida después:
@@ -2718,13 +2720,13 @@ PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> .\medir.ps1 200
  CONSUMO REAL   (kubectl top pods)
 ================================================================
 NAME                        CPU(cores)   MEMORY(bytes)
-catalogo-7c9d8f5b4-2kxmp    34m          27Mi
-catalogo-7c9d8f5b4-7nqrt    31m          26Mi
-catalogo-7c9d8f5b4-xz9vl    33m          27Mi
-contador-5f8b6c9d7-k2mxp    22m          24Mi
-pedidos-78f5c4b96-m3prs     29m          28Mi
-pedidos-78f5c4b96-w8tvn     27m          27Mi
-puerta-8a5c3d9e2-q7hkj      12m          12Mi
+catalogo-78777555c6-62945    34m          27Mi
+catalogo-78777555c6-dmn5w    31m          26Mi
+catalogo-78777555c6-qmnlh    33m          27Mi
+contador-66674b5668-n4zgg    22m          24Mi
+pedidos-8578c56949-8qsrc     29m          28Mi
+pedidos-8578c56949-l8sqs     27m          27Mi
+puerta-59bcd96844-7dj4x      12m          12Mi
 
 ================================================================
  LO RESERVADO   (requests y limits de cada Deployment)
@@ -2789,9 +2791,9 @@ kubectl get pods -l app=catalogo
 
 ```text
 NAME                        READY   STATUS    RESTARTS   AGE
-catalogo-6c4b9d8f7-h4mnp    1/1     Running   0          28s
-catalogo-6c4b9d8f7-k9wzt    1/1     Running   0          26s
-catalogo-6c4b9d8f7-v2rbd    1/1     Running   0          24s
+catalogo-78777555c6-h4mnp    1/1     Running   0          28s
+catalogo-78777555c6-k9wzt    1/1     Running   0          26s
+catalogo-78777555c6-v2rbd    1/1     Running   0          24s
 ```
 
 Lo que tiene que ver: **`1/1 Running` y `RESTARTS` en 0**. Si en vez de eso aparece
@@ -2799,7 +2801,7 @@ Lo que tiene que ver: **`1/1 Running` y `RESTARTS` en 0**. Si en vez de eso apar
 
 ```text
 NAME                        READY   STATUS      RESTARTS   AGE
-catalogo-6c4b9d8f7-h4mnp    0/1     OOMKilled   2          41s
+catalogo-78777555c6-h4mnp    0/1     OOMKilled   2          41s
 ```
 
 > **No es un fallo del ejercicio: es el ejercicio enseñándole dónde estaba el límite.** Suba
@@ -3357,13 +3359,13 @@ kubectl get pods
 
 ```text
 NAME                        READY   STATUS    RESTARTS   AGE
-catalogo-6c4b9d8f7-h4mnp    1/1     Running   0          54s
-catalogo-6c4b9d8f7-k9wzt    1/1     Running   0          54s
-catalogo-6c4b9d8f7-v2rbd    1/1     Running   0          54s
-contador-5f8b6c9d7-k2mxp    1/1     Running   0          57s
-pedidos-78f5c4b96-m3prs     1/1     Running   0          51s
-pedidos-78f5c4b96-w8tvn     1/1     Running   0          51s
-puerta-8a5c3d9e2-q7hkj      1/1     Running   0          47s
+catalogo-78777555c6-h4mnp    1/1     Running   0          54s
+catalogo-78777555c6-k9wzt    1/1     Running   0          54s
+catalogo-78777555c6-v2rbd    1/1     Running   0          54s
+contador-66674b5668-n4zgg    1/1     Running   0          57s
+pedidos-8578c56949-8qsrc     1/1     Running   0          51s
+pedidos-8578c56949-l8sqs     1/1     Running   0          51s
+puerta-59bcd96844-7dj4x      1/1     Running   0          47s
 ```
 
 Y segundo, una petición funcionando contra él:
@@ -3374,7 +3376,7 @@ curl.exe http://localhost:30080/api/productos
 
 ```text
 {
-  "instancia": "catalogo-6c4b9d8f7-k9wzt",
+  "instancia": "catalogo-78777555c6-k9wzt",
   "productos": [
     {
       "id": 1,
@@ -3859,11 +3861,11 @@ If you don't see a command prompt, try pressing enter.
 ~ $ curl http://contador:8000/api/contador/visitas
 {
   "valor": 3,
-  "instancia": "contador-5f8b6c9d7-k2mxp"
+  "instancia": "contador-66674b5668-n4zgg"
 }
 ~ $ curl http://catalogo:8000/api/productos
 {
-  "instancia": "catalogo-7c9d8f5b4-7nqrt",
+  "instancia": "catalogo-78777555c6-dmn5w",
   "productos": [
     {
       "id": 1,
