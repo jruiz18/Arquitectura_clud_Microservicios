@@ -1529,7 +1529,24 @@ pod "catalogo-7c9d8f5b4-7nqrt" deleted
 pod "catalogo-7c9d8f5b4-xz9vl" deleted
 ```
 
-**Espere veinte segundos** y mire otra vez:
+Espere a que las tres réplicas nuevas estén listas —otra vez, no a ojo—:
+
+```bash
+kubectl rollout status deployment/catalogo --timeout=120s
+```
+
+```text
+Waiting for deployment "catalogo" rollout to finish: 1 of 3 updated replicas are available...
+deployment "catalogo" successfully rolled out
+```
+
+> Aquí `rollout status` **sí** basta, y la diferencia con el paso 8.1 merece un segundo.
+> Allí el problema era el pod *viejo*, que seguía atendiendo después del `rolled out`. Aquí
+> no hay versión vieja: los tres pods murieron a la vez y los tres nuevos son idénticos. **La
+> orden correcta depende de qué está esperando**: que algo nazca (`rollout status`), que algo
+> muera (`wait --for=delete`), o que no quede rastro del anterior (contar los pods).
+
+Ahora mire otra vez:
 
 ```bash
 kubectl get endpointslices -l kubernetes.io/service-name=catalogo
