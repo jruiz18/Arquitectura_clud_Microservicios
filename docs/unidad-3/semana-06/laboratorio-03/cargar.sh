@@ -42,7 +42,7 @@ printf "%-8s  %-11s  %-3s  %-3s  %s\n" "HORA" "TARGETS" "MIN" "MAX" "REPLICAS"
 printf -- "--------  -----------  ---  ---  --------\n"
 
 FIN_CARGA=""
-LIMITE=$(( $(date +%s) + SEGUNDOS + 360 ))
+LIMITE=$(( $(date +%s) + SEGUNDOS + 540 ))
 while [ "$(date +%s)" -lt "$LIMITE" ]; do
   LINEA=$(kubectl get hpa catalogo --no-headers 2>/dev/null | head -1)
   if [ -n "$LINEA" ]; then
@@ -54,9 +54,10 @@ while [ "$(date +%s)" -lt "$LIMITE" ]; do
   if ! kill -0 "$CARGA" 2>/dev/null; then
     if [ -z "$FIN_CARGA" ]; then
       FIN_CARGA=$(date +%s)
-      echo "--- carga terminada; se vigila el descenso durante 5 minutos ---"
+      echo "--- carga terminada; se vigila el descenso durante 8 minutos ---"
+      echo "    (scaleDown toma la recomendacion MAS ALTA de los ultimos 300 s)"
     fi
-    [ $(( $(date +%s) - FIN_CARGA )) -gt 330 ] && break
+    [ $(( $(date +%s) - FIN_CARGA )) -gt 480 ] && break
   fi
 done
 

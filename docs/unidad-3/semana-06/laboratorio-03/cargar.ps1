@@ -66,7 +66,7 @@ $Trabajo = Start-Job -ScriptBlock {
 Write-Host "HORA      TARGETS      MIN  MAX  REPLICAS"
 Write-Host "--------  -----------  ---  ---  --------"
 
-$Limite = (Get-Date).AddSeconds($Segundos + 360)
+$Limite = (Get-Date).AddSeconds($Segundos + 540)
 $Previas = ""
 $script:FinCarga = $null
 while ((Get-Date) -lt $Limite) {
@@ -95,9 +95,15 @@ while ((Get-Date) -lt $Limite) {
         # una ventana de estabilizacion de 300 s y es la mitad de la leccion.
         if (-not $script:FinCarga) {
             $script:FinCarga = (Get-Date)
-            Write-Host "--- carga terminada; se vigila el descenso durante 5 minutos ---" -ForegroundColor Yellow
+            Write-Host "--- carga terminada; se vigila el descenso durante 8 minutos ---" -ForegroundColor Yellow
+            Write-Host "    (scaleDown toma la recomendacion MAS ALTA de los ultimos 300 s," -ForegroundColor Yellow
+            Write-Host "     contados desde la ultima lectura alta, asi que no baja antes)" -ForegroundColor Yellow
         }
-        if (((Get-Date) - $script:FinCarga).TotalSeconds -gt 330) { break }
+        # 480 y no 330: la ventana de 300 s empieza a contar en la ULTIMA
+        # lectura alta, no cuando termina la carga, y ademas el autoescalador
+        # revisa cada 15 s. Con 330 el guion dejaba de mirar justo antes de
+        # que bajara, y el descenso -que es la mitad de la leccion- no se veia.
+        if (((Get-Date) - $script:FinCarga).TotalSeconds -gt 480) { break }
     }
 }
 
@@ -106,4 +112,11 @@ Remove-Job $Trabajo -Force -ErrorAction SilentlyContinue
 
 Write-Host ""
 Write-Host "Replicas al terminar: $Previas" -ForegroundColor Green
-Write-Host "Si nunca subio, suba los clientes:  .\cargar.ps1 240 12"
+if ($Previas -eq "2") {
+    Write-Host "Bajo hasta el minimo: el ciclo completo esta demostrado." -ForegroundColor Green
+} else {
+    Write-Host "Todavia no ha vuelto al minimo (2). No es un fallo: el descenso es lento"
+    Write-Host "a proposito. Vigilelo un rato mas con:  kubectl get hpa catalogo -w"
+}
+Write-Host "Si nunca paso del 70%, suba los clientes:  .\cargar.ps1 240 12"
+Write-Host "Si se fue de golpe al maximo, bajelos:     .\cargar.ps1 240 2"

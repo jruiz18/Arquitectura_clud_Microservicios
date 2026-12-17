@@ -2953,30 +2953,52 @@ PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> .\cargar.ps1
 
 HORA      TARGETS      MIN  MAX  REPLICAS
 --------  -----------  ---  ---  --------
-14:02:11  5%/70%       2    6    3
-14:02:31  64%/70%      2    6    3
-14:02:51  91%/70%      2    6    3
-14:03:11  91%/70%      2    6    5
-14:03:31  58%/70%      2    6    5
-14:03:51  55%/70%      2    6    5
-14:04:11  57%/70%      2    6    5
---- carga terminada; se vigila el descenso durante 5 minutos ---
-14:06:31  4%/70%       2    6    5
-14:08:51  4%/70%       2    6    5
-14:09:11  4%/70%       2    6    2
+23:09:12  5%/70%       2    6    3
+23:09:33  5%/70%       2    6    3
+23:09:53  197%/70%     2    6    3
+23:10:13  402%/70%     2    6    4
+23:10:33  417%/70%     2    6    4
+23:10:53  312%/70%     2    6    6
+23:11:14  209%/70%     2    6    6
+23:11:34  188%/70%     2    6    6
+23:12:15  188%/70%     2    6    6
+23:12:55  192%/70%     2    6    6
+23:13:15  192%/70%     2    6    6
+--- carga terminada; se vigila el descenso durante 8 minutos ---
+23:13:56  95%/70%      2    6    6
+23:14:16  5%/70%       2    6    6
+23:16:17  5%/70%       2    6    6
+23:18:38  5%/70%       2    6    6
+23:19:18  5%/70%       2    6    2
 ```
 
 **Léalo de arriba abajo, que cada línea dice algo distinto:**
 
-1. Reposo al 5 %.
-2. Llega la carga: 64 %, luego 91 %. **Y las réplicas siguen en 3.**
-3. Veinte segundos después del 91 %, y no antes, pasa a **5 réplicas**. Esa demora es la
-   ventana de estabilización: el autoescalador esperó a confirmar que la carga no era un
-   suspiro.
-4. Con cinco repartiéndose el trabajo, el porcentaje **baja solo**, a 58 %. El sistema se
-   corrigió sin que nadie interviniera.
-5. Termina la carga, el consumo cae al 4 %… **y las réplicas no bajan**. Pasan casi cinco
-   minutos antes de volver a 2.
+1. Reposo al 5 %, con las 3 réplicas de partida.
+2. Llega la carga: **197 %**. Y las réplicas **siguen en 3**.
+3. Veinte segundos después, y no antes, pasa a 4. Esa demora es la ventana de
+   estabilización: el autoescalador esperó a confirmar que la carga no era un suspiro.
+4. Sube a 6 y **ahí se queda**, aunque el porcentaje siga por encima del objetivo. Ha
+   llegado a `maxReplicas`. Eso no es un fallo; es el techo que usted puso, y de eso trata
+   el apartado 14.4.
+5. Con seis repartiéndose el trabajo, el porcentaje **baja solo** de 417 % a 188 %. El
+   sistema se corrigió sin que nadie interviniera. Que no llegue al 70 % significa que la
+   carga era mayor de lo que seis réplicas pueden absorber cómodamente.
+6. Termina la carga, el consumo cae al 5 %… **y las réplicas no bajan.** Pasan casi **seis
+   minutos** antes de volver a 2.
+
+> **Los 402 % merecen un comentario, porque no son un error.** El objetivo del 70 % no es un
+> tope: es el punto a partir del cual hay que reaccionar. El autoescalador no puede impedir
+> que la carga suba, solo puede añadir réplicas, y añadirlas lleva tiempo —arrancar un pod,
+> pasar su sonda, entrar en el reparto—. Durante esos segundos el sistema **está por encima
+> del objetivo y no hay nada que hacer al respecto**. Si esa ventana le parece inaceptable
+> para su proyecto, la respuesta no es bajar el umbral hasta el absurdo: es tener réplicas
+> de más esperando, y pagar por ellas. **El autoescalado no elimina el compromiso entre
+> costo y capacidad de respuesta; lo hace explícito y ajustable.**
+>
+> **Y si a usted le sale un 402 % donde aquí sale uno, también está bien.** Seis clientes
+> contra tres réplicas satura mucho o poco según la máquina. Para una curva más gradual,
+> que se ve mejor: `.\cargar.ps1 240 2`.
 
 > **Si en su ejecución nunca pasa del 70 %**, su equipo es más rápido que el de esta prueba
 > y seis clientes no bastan para saturar tres réplicas. Suba el número:
