@@ -2724,13 +2724,13 @@ PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> .\medir.ps1 200
 ================================================================
 
 NAME                          CPU(cores)   MEMORY(bytes)
-catalogo-78777555c6-62945     14m          17Mi
-catalogo-78777555c6-dmn5w     18m          17Mi
-catalogo-78777555c6-qmnlh     15m          16Mi
+catalogo-78777555c6-62945      9m          17Mi
+catalogo-78777555c6-dmn5w     18m          16Mi
+catalogo-78777555c6-qmnlh     19m          17Mi
 contador-66674b5668-n4zgg     17m          14Mi
-pedidos-8578c56949-8qsrc      20m          16Mi
-pedidos-8578c56949-l8sqs       8m          16Mi
-puerta-59bcd96844-7dj4x       16m          2Mi
+pedidos-8578c56949-8qsrc      14m          16Mi
+pedidos-8578c56949-l8sqs      15m          16Mi
+puerta-59bcd96844-7dj4x       21m           3Mi
 
 ================================================================
  LO RESERVADO   (requests y limits de cada Deployment)
@@ -2766,22 +2766,27 @@ Compare fila por fila. Con los números del ejemplo:
 
 | Servicio | Memoria reservada | Pico medido | Aprovechado | CPU reservada | Pico de CPU |
 |---|---|---|---|---|---|
-| catalogo | 64 Mi | 17 Mi | 27 % | 50m | 18m |
+| catalogo | 64 Mi | 17 Mi | 27 % | 50m | 19m |
 | contador | 48 Mi | 14 Mi | 29 % | 25m | 17m |
-| pedidos | 64 Mi | 16 Mi | 25 % | 50m | 20m |
-| puerta | 32 Mi | 2 Mi | 6 % | 25m | 16m |
+| pedidos | 64 Mi | 16 Mi | 25 % | 50m | 15m |
+| puerta | 32 Mi | 3 Mi | **9 %** | 25m | **21m** |
 
-**Entre la cuarta parte y la vigésima.** Y el clúster cuenta lo reservado como ocupado: el
+**Entre la cuarta parte y la décima.** Y el clúster cuenta lo reservado como ocupado: el
 planificador suma `requests`, no consumos. Un nodo con 400 Mi apartados y 100 usados está,
 para él, lleno: rechazará pods que cabrían de sobra.
 
-> **La puerta es el caso extremo y conviene mirarlo despacio: 2 Mi de 32.** nginx es un
-> servidor escrito en C que no guarda estado, así que su consumo de memoria es minúsculo
-> comparado con el de los tres servicios en Python. **Reservar por costumbre, o por
-> simetría con los demás, cuesta dinero todos los días.** En CPU, en cambio, la puerta va a
-> la par que los otros (16m frente a 18m), porque por ella pasa *todo* el tráfico mientras
-> que cada servicio ve solo su parte. Memoria y CPU no se parecen, y dimensionarlas con la
-> misma regla es un error caro.
+> **Mire la fila de la puerta, porque es la que enseña algo que las otras no.** Es el
+> servicio que **menos memoria** consume de los siete —3 Mi de 32 reservados— y, a la vez,
+> **el que más CPU** gasta: 21m, por encima del catálogo y de pedidos. No es una anomalía,
+> es exactamente lo que debería ocurrir. nginx está escrito en C y no guarda nada, así que
+> su huella de memoria es minúscula frente a la de tres intérpretes de Python; pero por él
+> pasa **todo** el tráfico, mientras que cada servicio ve solo la parte que le toca.
+>
+> **De ahí salen dos conclusiones para el informe, y ninguna es evidente antes de medir.**
+> La primera: memoria y CPU no se parecen en nada, y dimensionar las dos con la misma regla
+> —o peor, por simetría con los servicios vecinos— cuesta dinero todos los días. La segunda,
+> más incómoda: **la pieza más barata del sistema es la más cargada**, y es la única que
+> tiene una sola réplica. Guárdelo para la pregunta 13 del paso 20.
 
 > **Esta tabla es el corazón del apartado de uso responsable de recursos.** Cópiela al
 > informe con sus propios números y con la captura que la respalda.
@@ -2790,7 +2795,7 @@ para él, lleno: rechazará pods que cabrían de sobra.
 
 La regla, que es una heurística y conviene presentarla como tal: **reserva ≈ el pico
 medido; tope ≈ el doble del pico.** Con los números de arriba, el catálogo pasa de reservar
-50m y 64 Mi a reservar 20m y 24 Mi:
+50m y 64 Mi a reservar 20m y 24 Mi, que sigue dejando holgura sobre su pico de 19m:
 
 ```bash
 kubectl set resources deployment/catalogo --requests=cpu=20m,memory=24Mi --limits=cpu=100m,memory=64Mi
