@@ -2317,15 +2317,51 @@ NAME                              READY   STATUS    RESTARTS   AGE
 metrics-server-7b8d4c9f5-pq2xn    0/1     Running   0          72s
 ```
 
-`0/1` significa que el pod corre pero no pasa su sonda. Se arregla con una bandera:
+`0/1` significa que el pod corre pero no pasa su sonda. Se arregla añadiéndole una bandera
+de arranque, y esa modificación viene escrita en un archivo que ya tiene:
 
 ```bash
-kubectl patch deployment metrics-server -n kube-system --type=json -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+type k8s\parche-metrics-server.json
+```
+
+```text
+[
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/args/-",
+    "value": "--kubelet-insecure-tls"
+  }
+]
+```
+
+Léalo despacio, porque dice exactamente lo que va a pasar: **añadir** (`add`), al **final de
+la lista de argumentos** del primer contenedor (`/args/-`, donde el guion significa «al
+final»), el **valor** `--kubelet-insecure-tls`. Eso es un *JSON Patch*: no reemplaza el
+despliegue entero, solo describe la diferencia. Aplíquelo:
+
+```bash
+kubectl patch deployment metrics-server -n kube-system --type=json --patch-file k8s\parche-metrics-server.json
 ```
 
 ```text
 deployment.apps/metrics-server patched
 ```
+
+> **Por qué un archivo y no el parche escrito en la misma línea.** Casi toda la
+> documentación de Kubernetes muestra esta orden con el JSON pegado detrás de `-p=`. En
+> PowerShell **no funciona**: al pasar argumentos a un programa que no es de PowerShell, el
+> intérprete retira las comillas dobles, de modo que `kubectl` recibe `[{op:add,...}]` en
+> lugar de `[{"op":"add",...}]` y el servidor responde:
+>
+> ```text
+> The request is invalid: the server rejected our request due to an error in our request
+> ```
+>
+> Ese mensaje no dice «sus comillas se perdieron», dice «su petición es inválida», y ahí se
+> pierde una hora. `--patch-file` evita el problema de raíz: el archivo llega intacto porque
+> el intérprete nunca lo toca. **Es el mismo motivo por el que, en general, conviene mover a
+> un archivo cualquier argumento con estructura** —JSON, YAML, una consulta— en vez de
+> pelear con el entrecomillado de cada sistema operativo.
 
 ```bash
 kubectl rollout status deployment/metrics-server -n kube-system
@@ -2674,7 +2710,12 @@ HTTP/1.1 401 Unauthorized
 
 ### 15.3 Fallar cerrado
 
-Ahora la parte que de verdad enseña algo. Quite el Secret y reinicie el servicio:
+Dos cosas distintas protegen esta operación, y se ven por separado. La primera no está en
+su código.
+
+**Capa 1: Kubernetes se niega a arrancar lo que no puede configurar.**
+
+Quite el Secret y reinicie el servicio:
 
 ```bash
 kubectl delete secret credenciales
@@ -2686,21 +2727,91 @@ secret "credenciales" deleted
 
 ```bash
 kubectl rollout restart deployment/pedidos
+kubectl rollout status deployment/pedidos --timeout=120s
 ```
 
 ```text
 deployment.apps/pedidos restarted
+Waiting for deployment "pedidos" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "pedidos" rollout to finish: 1 out of 2 new replicas have been updated...
+error: timed out waiting for the condition
 ```
 
+**`error: timed out` es el resultado correcto, no un fallo del laboratorio.** Mire qué pasó:
+
 ```bash
-kubectl rollout status deployment/pedidos
+kubectl get pods -l app=pedidos
 ```
 
 ```text
+NAME                       READY   STATUS                       RESTARTS   AGE
+pedidos-6f4b9c8d7-k2mzq    0/1     CreateContainerConfigError   0          2m
+pedidos-7d9f5b4c2-8xvlt    1/1     Running                      0          34m
+pedidos-7d9f5b4c2-r6nwp    1/1     Running                      0          34m
+```
+
+Y el motivo exacto:
+
+```bash
+kubectl describe pod -l app=pedidos | Select-String "not found"
+```
+
+```text
+  Warning  Failed     2m   kubelet  Error: secret "credenciales" not found
+```
+
+El manifiesto pide `TOKEN_ADMIN` de un Secret que ya no existe. Kubernetes **no inventa un
+valor vacío ni arranca el contenedor a medias**: lo deja en `CreateContainerConfigError` y,
+como el pod nuevo nunca está listo, **no retira los dos viejos**. Por eso, si prueba el
+borrado ahora:
+
+```bash
+curl.exe -i -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-proyecto" http://localhost:30080/api/pedidos
+```
+
+```text
+HTTP/1.1 200 OK
+{
+  "instancia": "pedidos-7d9f5b4c2-8xvlt",
+  "borrados": 3
+}
+```
+
+**200, no 503**, y está bien que así sea: quien respondió fue un pod viejo, que sí recibió
+el token cuando arrancó. Esta es la red de seguridad que más veces lo salva en la vida
+real: **un despliegue mal configurado no tumba el servicio, se queda a mitad de camino y se
+lo dice.** La versión rota nunca llega a recibir tráfico.
+
+> **Anótelo para el informe.** Es la diferencia entre «se cayó producción por un Secret
+> faltante» y «el despliegue no avanzó y seguimos sirviendo la versión anterior». La misma
+> equivocación, dos desenlaces, y lo que los separa es una propiedad de la plataforma que
+> usted no tuvo que programar.
+
+**Capa 2: el código también se inclina a negar.**
+
+Para ver esta segunda capa hay que conseguir que el contenedor **sí** arranque, pero con el
+token vacío. Reemplace el Secret por uno cuyo valor no tiene contenido:
+
+```bash
+kubectl create secret generic credenciales --from-literal=TOKEN_ADMIN= --dry-run=client -o yaml | kubectl apply -f -
+```
+
+```text
+secret/credenciales configured
+```
+
+```bash
+kubectl rollout restart deployment/pedidos
+kubectl rollout status deployment/pedidos --timeout=120s
+```
+
+```text
+deployment.apps/pedidos restarted
 deployment "pedidos" successfully rolled out
 ```
 
-Pruebe la operación **con el token correcto**:
+Ahora el Secret existe, el contenedor arranca y `TOKEN_ADMIN` llega vacío. Pruebe la
+operación **con el token correcto**:
 
 ```bash
 curl.exe -i -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-proyecto" http://localhost:30080/api/pedidos
@@ -2714,8 +2825,29 @@ HTTP/1.1 503 Service Unavailable
 }
 ```
 
-**Sin configuración, la operación no existe.** La alternativa —dejar pasar porque falta el
-Secret— convertiría un despiste de despliegue en una puerta abierta, y nadie se enteraría.
+**Sin configuración, la operación no existe.** Son tres líneas en `app.py`:
+
+```python
+if not TOKEN_ADMIN:
+    self._responder(503, {
+        "error": "operacion administrativa no configurada",
+        "detalle": "falta el Secret con TOKEN_ADMIN",
+    }, correlacion)
+    return
+```
+
+Está en `pedidos/app.py`, línea 341, y es lo primero que hace `do_DELETE`: antes de mirar
+la cabecera, antes de tocar la lista de pedidos.
+
+La alternativa —dejar pasar porque falta el Secret— convertiría un despiste de despliegue
+en una puerta abierta, y nadie se enteraría: el servicio respondería 200 a todo el mundo y
+los registros se verían normales.
+
+> **Las dos capas no son redundantes, cubren casos distintos.** La capa 1 actúa cuando falta
+> el Secret entero; la capa 2, cuando el Secret existe pero su contenido está vacío, o
+> cuando alguien marca la referencia como `optional: true` para que el pod arranque igual.
+> Ninguna de las dos cubre lo que cubre la otra. **En el informe, al describir seguridad, no
+> basta con nombrar el mecanismo: hay que decir qué equivocación concreta ataja.**
 
 > **Fallar cerrado es un principio, no una línea de código.** Cuando las dos equivocaciones
 > posibles tienen costos distintos, el sistema se inclina a propósito hacia la barata: negar
@@ -2726,23 +2858,21 @@ Secret— convertiría un despiste de despliegue en una puerta abierta, y nadie 
 > de hace diez minutos es mejor que no mostrar nada, y eso es fallar abierto a propósito. La
 > regla aplica donde hay algo que proteger.
 
-Restaure el Secret antes de seguir:
+Restaure el Secret verdadero antes de seguir:
 
 ```bash
 kubectl apply -f k8s\00-secreto.yaml
-```
-
-```text
-secret/credenciales created
-```
-
-```bash
 kubectl rollout restart deployment/pedidos
+kubectl rollout status deployment/pedidos --timeout=120s
 ```
 
 ```text
+secret/credenciales configured
 deployment.apps/pedidos restarted
+deployment "pedidos" successfully rolled out
 ```
+
+Compruebe que volvió a su sitio: sin cabecera debe dar **401** y con el token bueno, **200**.
 
 ---
 
@@ -3195,6 +3325,8 @@ dato de los que midió lo justifica, y qué no haría todavía.
 | `curl: (7) Failed to connect to localhost port 30080` o un código `000` | No hay nada escuchando en ese puerto. Cuatro causas, en este orden: los pods no están `Running`; el Service `puerta` no existe; `kubectl` apunta a otro clúster; o **Docker Desktop no publica los NodePort en Windows**. | Pasos 3.2 y **3.3**. Si `kubectl get pods`, `kubectl get service puerta` y `kubectl config current-context` están bien pero `netstat -ano \| findstr :30080` no devuelve nada, es el cuarto caso: abra un túnel con `kubectl port-forward service/puerta 30080:8080` en otra ventana. |
 | `curl: (6) Could not resolve host: puerta` | Copió un comando con `http://puerta:8080`. Ese nombre solo existe **dentro** del clúster. | Desde Windows la dirección es siempre `http://localhost:30080`. |
 | `/api/visitas` devuelve 503 y no entiende por qué | El contador no está disponible, o está lento. | `kubectl get pods -l app=contador`, `kubectl logs -l app=contador`. Compruebe que `RETARDO_MS` sea 0: `kubectl set env deployment/contador RETARDO_MS=0`. |
+| `The request is invalid: the server rejected our request due to an error in our request` al aplicar un parche | PowerShell retira las comillas dobles al pasar argumentos a un programa que no es suyo, así que `kubectl` recibe un JSON deformado. El mensaje no lo dice. | Nunca pegue JSON detrás de `-p=` en Windows. Use `--patch-file archivo.json`, como en el [paso 13.1](#paso-13--medir-el-consumo-real-y-ajustar-los-recursos). |
+| `rollout status` termina en `error: timed out waiting for the condition` | El pod nuevo no arranca. Causa frecuente: pide un ConfigMap o un Secret que no existe. | `kubectl get pods -l app=<servicio>`: si dice `CreateContainerConfigError`, el motivo exacto está en `kubectl describe pod -l app=<servicio>`, sección *Events*. Los pods viejos siguen sirviendo: el servicio no se cayó, el despliegue se quedó a medias. |
 | Cambió el ConfigMap y no pasó nada | Un ConfigMap leído como variable de entorno se aplica al arrancar el contenedor, no en caliente. | `kubectl rollout restart deployment/catalogo` (o el que corresponda). |
 | Los pods quedan en `Pending` | El nodo no tiene recursos para las `requests` declaradas. Siete pods piden más que tres. | `kubectl describe pod <nombre>` y leer *Events*. Baje `replicas` del catálogo a 2, o dé más memoria al clúster. |
 | `kubectl logs -l app=catalogo` mezcla las tres réplicas | Es lo que hace `-l`: junta los registros de todos los pods con esa etiqueta. | Para una sola: `kubectl logs <nombre-del-pod>`. Para distinguirlas, use el identificador de correlación. |

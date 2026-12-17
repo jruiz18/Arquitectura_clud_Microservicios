@@ -148,6 +148,7 @@ todo el sistema depende de un pod. Lo plantea la pregunta 13 del paso 20.
 | `03-pedidos.yaml` | Deployment (2 réplicas) + Service `pedidos` | Paso 2 |
 | `04-puerta.yaml` | Deployment (1 réplica) + Service NodePort 30080 | Paso 2 |
 | `05-autoescalado.yaml` | HorizontalPodAutoscaler del catálogo | **Paso 14**, a mano |
+| `parche-metrics-server.json` | Parche que añade `--kubelet-insecure-tls` a `metrics-server` | **Paso 13.1**, a mano |
 
 `desplegar.ps1` y `desplegar.sh` aplican los seis primeros. El séptimo no: el autoescalado se
 aplica cuando el estudiante ya ha medido el consumo real, porque configurarlo sobre `requests`
