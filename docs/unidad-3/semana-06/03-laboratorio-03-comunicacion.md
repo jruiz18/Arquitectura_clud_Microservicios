@@ -576,10 +576,16 @@ Deben aparecer las cuatro:
 ```
 REPOSITORY            TAG    SIZE
 puerta                1.0    73.6MB
-servicio-pedidos      1.0    177MB
+servicio-pedidos      2.0    177MB
 servicio-catalogo     2.0    177MB
 servicio-contador     1.0    177MB
 ```
+
+> **Las columnas no le van a coincidir, y da igual.** Las versiones recientes de Docker
+> Desktop cambiaron la tabla de `docker images`: ahora encabezan `IMAGE`, `ID`, `DISK USAGE`,
+> `CONTENT SIZE` y `EXTRA`, y parten cada imagen en dos líneas. Aquí se recortó a lo único
+> que importa. Lo que debe comprobar son los **cuatro nombres con sus cuatro etiquetas**,
+> no el formato de la tabla.
 
 > La puerta pesa la mitad porque no lleva Python: es nginx sobre Alpine, una distribución
 > de Linux mínima. El tamaño de una imagen es una decisión de arquitectura, no un detalle.
@@ -3602,7 +3608,8 @@ que no queda nada:
 kubectl get pods,services,configmap,secret,hpa
 ```
 
-Tiene que quedar **solo** el Service `kubernetes`, que es del propio clúster y no se toca:
+Tienen que quedar **solo** dos cosas, y las dos son del propio clúster: el Service
+`kubernetes` y el ConfigMap `kube-root-ca.crt`. No se tocan.
 
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get pods,services,configmap,secret,hpa
