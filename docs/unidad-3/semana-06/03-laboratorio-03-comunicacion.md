@@ -1166,7 +1166,54 @@ el Laboratorio 02, donde seis consultas daban números que saltaban entre 1 y 14
 > solo se podía arreglar en la aplicación. Esa es la conclusión de la Semana 3 que hoy queda
 > demostrada con datos propios.
 
-### 4.4 El precio del arreglo
+### 4.4 La otra cara: el número vuelve a cero
+
+Antes de seguir, provoque usted mismo algo que parece una avería y no lo es. Reinicie el
+contador y vuelva a mirar:
+
+```bash
+kubectl rollout restart deployment/contador
+kubectl rollout status deployment/contador --timeout=120s
+curl.exe -s http://localhost:30080/api/visitas
+```
+
+```text
+{
+  "instancia": "catalogo-78777555c6-qmnlh",
+  "visitas": 0,
+  "contador": "contador-66674b5668-k4jwz"
+}
+```
+
+**La cuenta se perdió.** No se estropeó nada: el contador guarda su número en **memoria**, y
+la memoria de un contenedor muere con el contenedor. Mire el comentario en
+`contador/app.py`, línea 58: *«El estado mutable de todo el sistema vive aquí, y solo
+aquí»*. Aquí, es decir, en una variable de Python dentro de un proceso dentro de un pod.
+
+Esto va a pasarle **sin que usted lo pida**: Kubernetes reinicia pods cuando fallan las
+sondas, cuando el nodo se queda sin memoria, cuando usted aplica un manifiesto nuevo o
+cuando reinicia el equipo. Si en mitad del laboratorio ve que el número ha vuelto a empezar,
+ya sabe por qué.
+
+> **Lo que esto significa para su proyecto.** Haber sacado el estado de las réplicas del
+> catálogo resolvió el problema de la fragmentación —tres copias que no se ponían de
+> acuerdo—, pero **no lo resolvió del todo**: lo concentró en un sitio donde sigue siendo
+> volátil. El arreglo completo tiene un nombre y está fuera del alcance de este laboratorio:
+> **persistencia**. Una base de datos, o Redis con su archivo de volcado, o un
+> `PersistentVolume` montado en el pod.
+>
+> **En el informe de la Actividad 6 esto no se esconde, se nombra.** Una frase basta: «el
+> contador mantiene su estado en memoria; un reinicio lo pierde. Para producción se
+> sustituiría por *<lo que usted elija>*, con el costo y la complejidad que eso añade».
+> Reconocer un límite conocido vale más que fingir que no existe, y el evaluador que
+> encuentre la fragilidad por su cuenta sacará la conclusión contraria.
+>
+> **Y el matiz:** para un contador de visitas, perder la cuenta en un reinicio puede ser
+> perfectamente aceptable. Para un saldo bancario, no. **La decisión depende de lo que
+> cuesta el dato perdido**, y esa frase es la que distingue un informe de arquitectura de
+> una lista de tecnologías.
+
+### 4.5 El precio del arreglo
 
 Nada es gratis. Compruebe cuánto cuesta:
 
@@ -3345,9 +3392,12 @@ Responda por escrito. Estas respuestas son el cuerpo argumentativo del informe d
    Explique el mecanismo. ¿Por qué no bastaba con Kubernetes para lograrlo?
 
 2. El contador tiene **una** réplica. Argumente por qué no se puede escalar a dos, y qué
-   consecuencia tiene eso para la disponibilidad del sistema.
+   consecuencia tiene eso para la disponibilidad del sistema. Añada la segunda mitad del
+   problema, la del paso 4.4: su número vive en memoria y un reinicio lo borra. **Las dos
+   limitaciones tienen la misma raíz y el mismo arreglo.** Nómbrelo, diga qué añade en
+   costo y en complejidad, y defienda si para *este* dato concreto vale la pena.
 
-3. El paso 4.4 mostró que el catálogo «ganó corrección y perdió autonomía». Explique el
+3. El paso 4.5 mostró que el catálogo «ganó corrección y perdió autonomía». Explique el
    intercambio con los datos que obtuvo. ¿En qué circunstancias preferiría la versión
    anterior, la que nunca fallaba pero mentía?
 
@@ -3467,6 +3517,7 @@ dato de los que midió lo justifica, y qué no haría todavía.
 | `The request is invalid: the server rejected our request due to an error in our request` al aplicar un parche | PowerShell retira las comillas dobles al pasar argumentos a un programa que no es suyo, así que `kubectl` recibe un JSON deformado. El mensaje no lo dice. | Nunca pegue JSON detrás de `-p=` en Windows. Use `--patch-file archivo.json`, como en el [paso 13.1](#paso-13--medir-el-consumo-real-y-ajustar-los-recursos). |
 | `rollout status` termina en `error: timed out waiting for the condition` | El pod nuevo no arranca. Causa frecuente: pide un ConfigMap o un Secret que no existe. | `kubectl get pods -l app=<servicio>`: si dice `CreateContainerConfigError`, el motivo exacto está en `kubectl describe pod -l app=<servicio>`, sección *Events*. Los pods viejos siguen sirviendo: el servicio no se cayó, el despliegue se quedó a medias. |
 | Lleva varios intentos y ya no sabe qué síntoma viene de cuál | El clúster acumula objetos de todos los intentos: un HPA del paso 14, un Secret vacío de una prueba del 15.3, un Service del Laboratorio 02. | `.\reiniciar.ps1`, que borra todo eso y vuelve a desplegar. Ver [paso 19](#paso-19--limpieza). |
+| El contador de visitas volvió a empezar en 0 o en 1 | El pod del contador se reinició. Su número vive en memoria y muere con el contenedor. **No es una avería.** | Nada que arreglar: ver [paso 4.4](#44-la-otra-cara-el-número-vuelve-a-cero). Si necesita que sobreviva, hace falta persistencia, que está fuera del alcance del laboratorio. |
 | Cambió el ConfigMap y no pasó nada | Un ConfigMap leído como variable de entorno se aplica al arrancar el contenedor, no en caliente. | `kubectl rollout restart deployment/catalogo` (o el que corresponda). |
 | Los pods quedan en `Pending` | El nodo no tiene recursos para las `requests` declaradas. Siete pods piden más que tres. | `kubectl describe pod <nombre>` y leer *Events*. Baje `replicas` del catálogo a 2, o dé más memoria al clúster. |
 | `kubectl logs -l app=catalogo` mezcla las tres réplicas | Es lo que hace `-l`: junta los registros de todos los pods con esa etiqueta. | Para una sola: `kubectl logs <nombre-del-pod>`. Para distinguirlas, use el identificador de correlación. |
