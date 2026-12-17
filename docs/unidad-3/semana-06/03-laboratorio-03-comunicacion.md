@@ -2874,6 +2874,29 @@ permanentemente por el pico.
 
 ### 14.1 Aplicar el autoescalado
 
+**Este paso no funciona si no ha hecho el 13.4.** No es una recomendación: el autoescalador
+mide el consumo como un **porcentaje de las `requests`**, así que con las reservas de
+fábrica —50m para el catálogo— el umbral del 70 % está en 35m, y usted acaba de medir que
+el pico real ronda los 19m. El autoescalador no subiría **nunca**, y no habría forma de
+saber si está mal configurado o es que no hace falta escalar. Compruebe que la reserva
+ajustada está puesta:
+
+```bash
+kubectl get deployment catalogo -o jsonpath='{.spec.template.spec.containers[0].resources.requests.cpu}'
+```
+
+```text
+20m
+```
+
+Si le devuelve `50m`, vuelva al [paso 13.4](#134-ajustar-con-el-dato) antes de seguir.
+
+> **Esto es lo que significa «autoescalar sobre `requests` inventadas es automatizar una
+> decisión equivocada».** No es que escale mal: es que el umbral deja de tener relación con
+> la realidad del servicio. Una reserva demasiado alta vuelve el autoescalador sordo; una
+> demasiado baja lo vuelve histérico. **El paso 13 no es un preámbulo del 14, es su
+> requisito.**
+
 ```bash
 kubectl apply -f k8s\05-autoescalado.yaml
 ```
@@ -2897,9 +2920,10 @@ catalogo   Deployment/catalogo   3%/70%         2         6         3          2
 > nunca.
 
 Fíjese en que el objetivo es **un porcentaje de las `requests`**, no del límite ni de la
-máquina. Con `requests: cpu: 35m` y objetivo 70 %, actúa cuando el consumo medio pasa de
-24m. Por eso el paso 13 va antes que este: **autoescalar sobre `requests` inventadas es
-automatizar una decisión equivocada.**
+máquina. Con `requests: cpu: 20m` y objetivo 70 %, actúa cuando el consumo medio de las
+réplicas pasa de **14m** —y el pico que midió en el paso 13 era de 19m, así que hay margen
+para que se dispare—. Con las reservas de fábrica, 50m, el umbral habría estado en 35m y no
+se habría disparado jamás.
 
 ### 14.2 Verlo subir
 
