@@ -38,6 +38,11 @@ identificado, y **Paso 4**, reflexionar sobre el proceso y los resultados obteni
 > 🔗 **Cierre del hilo.** Se retoma el proyecto producto de las Actividades 2 y 4: el
 > problema identificado y la arquitectura seleccionada.
 
+> 📄 **El enunciado completo, con el escenario de empresa y las seis preguntas que hay que
+> saber responder, está en el
+> [Laboratorio 03](../unidad-3/semana-06/03-laboratorio-03-comunicacion.md#enunciado--el-problema-a-resolver).
+> Ese laboratorio **es** el proyecto base de esta actividad: no hay un proyecto aparte.
+
 ## Desarrollo
 
 1. **Retomar y revisar el proyecto base.** Examinar la aplicación proporcionada por el

@@ -26,6 +26,92 @@ que arrastramos desde la Semana 2 se arregla hoy.
 
 ---
 
+## Enunciado — el problema a resolver
+
+### El escenario
+
+*Carga Andina S.A.S. es una empresa ficticia. La situación que sigue no lo es: es el patrón
+de fallo más repetido en las primeras migraciones a la nube.*
+
+Carga Andina mueve unas 40.000 guías al mes entre nueve ciudades. Su sistema de despachos
+es un único programa que lleva ocho años funcionando en un servidor propio: consulta el
+estado de una guía, registra despachos nuevos y asigna el **número consecutivo de guía**,
+todo dentro del mismo proceso. Funciona. Pero el día del cierre de mes tarda veinte segundos
+en responder, y cualquier cambio, por pequeño que sea, obliga a detener el sistema entero.
+
+La empresa decide llevarlo a la nube y replicarlo. El piloto resolvió la lentitud en una
+tarde: tres copias del mismo programa detrás de un balanceador, y los veinte segundos
+bajaron a dos. Dos semanas después, operaciones reportó el incidente que paró la migración:
+**dos despachos distintos salieron con el mismo número de guía.**
+
+No fue un error de programación. El código que asigna el consecutivo era el mismo de los
+ocho años anteriores y es correcto. Lo que cambió es que ese número vivía en la memoria del
+proceso, y ahora hay tres procesos. Cada copia llevaba su propia cuenta y ninguna sabía de
+las otras. La empresa revirtió la migración y volvió al servidor único.
+
+### Lo que el incidente revela
+
+Carga Andina tropezó con la pregunta que define cualquier arquitectura distribuida:
+**replicar un servicio multiplica su capacidad de atender, pero fragmenta todo lo que ese
+servicio recuerde.** Y en cuanto el sistema deja de ser un programa replicado y pasa a ser
+varios servicios que se llaman entre sí, el problema se multiplica con él:
+
+- El módulo de despachos necesita preguntarle al de consulta si la guía existe. ¿Qué pasa
+  el día que el de consulta no responde? ¿El despacho se queda colgado, falla, o espera
+  para siempre?
+- La aplicación del conductor reintenta la petición cuando pierde señal en carretera.
+  ¿Eso crea un despacho o dos?
+- Operaciones pide anular los despachos de una ruta. Si son ciento veinte repartidos en
+  tres réplicas, ¿la respuesta «anulados: 40» significa que funcionó?
+- Finanzas pregunta cuánto cuesta al mes la nueva infraestructura, y por qué esa cifra.
+
+Ninguna de esas preguntas se responde leyendo el código. Se responden **provocando el fallo
+y observando lo que el sistema hace**, que es exactamente lo que va a hacer en este
+laboratorio.
+
+### El encargo
+
+Construya, despliegue y defienda un sistema compuesto por **cuatro servicios**: uno de
+consulta intensiva y replicable, uno transaccional que depende del anterior, uno que es el
+**único dueño** de un dato compartido, y un punto único de entrada. Debe quedar funcionando
+en un clúster que no es su portátil, con los recursos dimensionados a partir de mediciones
+propias, endurecido frente a un atacante que ya esté dentro, y con el costo mensual estimado
+y defendible.
+
+La entrega no se juzga por que el sistema responda. Se juzga por que usted pueda contestar,
+**con la evidencia en pantalla y no con afirmaciones**, estas seis preguntas:
+
+| # | La pregunta | Dónde se responde |
+|---|---|---|
+| 1 | **¿Dónde vive el estado y quién es su dueño?** Por qué el contador deja de fallar cuando pasa a ser un servicio propio con una sola réplica, y qué precio se paga por esa decisión. | Pasos 4 y 6 |
+| 2 | **¿Qué pasa cuando una dependencia no está?** Si el sistema se cuelga esperando, se cae entero, o falla rápido y lo dice. Y quién decide cuánto es «demasiado tiempo». | Pasos 7 y 8 |
+| 3 | **¿Qué pasa si una petición llega dos veces?** Si se crean dos pedidos o uno solo, y por qué el mecanismo que lo evita deja de funcionar en cuanto el servicio tiene dos réplicas. | Pasos 9 y 12 |
+| 4 | **¿Cuánto consume de verdad?** Medido bajo carga, no en reposo, y comparado con lo que el manifiesto reserva. | Paso 13 |
+| 5 | **¿Qué puede hacer un atacante que ya entró en un contenedor?** Si corre como `root`, si puede escribir en el disco, qué credenciales encuentra y en qué forma. | Pasos 15 y 16 |
+| 6 | **¿Cuánto cuesta al mes y por qué esa cifra?** Con el desglose que permita a otro discutirla. | Paso 17 |
+
+Las seis vuelven a aparecer en el **paso 20**, que es donde se argumentan. Si llega allí y
+no puede responder alguna, el paso que falta está en la columna de la derecha.
+
+> **El criterio de calificación, dicho sin rodeos.** Un sistema que responde `200` a todo y
+> usted no sabe explicar por qué, vale menos en esta actividad que uno que devuelve `503`
+> en el momento correcto y usted puede justificar. Lo que se evalúa no es que funcione,
+> sino que usted sepa **por qué funciona así y no de otra manera**.
+
+### Por qué va a construir un catálogo y no una transportadora
+
+Porque el dominio no es lo que se evalúa. El sistema del laboratorio —productos, pedidos y
+un contador de visitas— es la reducción mínima del escenario de Carga Andina a lo que
+importa: un servicio de lectura, uno de escritura que depende del primero, un dato
+compartido que no admite fragmentarse y una puerta. El consecutivo de guía y el contador de
+visitas **fallan por la misma razón y se arreglan de la misma manera**.
+
+Su propio caso empresarial, el de las Actividades 2 y 4, es otro. La sección
+[«El puente con su caso empresarial»](#el-puente-con-su-caso-empresarial), más abajo, dice
+cómo se concilian las dos cosas sin fingir que el laboratorio es su empresa.
+
+---
+
 ## Cómo este laboratorio se convierte en la Actividad 6
 
 El enunciado de la actividad pide siete apartados en el «Desarrollo». Esta tabla dice qué
@@ -2948,8 +3034,8 @@ vez, sostenidos durante minutos. Para eso está `cargar.ps1`:
 ```
 
 Son cuatro minutos de seis clientes simultáneos contra `/api/productos` —la ruta que atiende
-el catálogo, que es el Deployment que el autoescalador vigila— y luego cinco minutos más de
-observación, porque el descenso es la otra mitad de la lección. El guion imprime una línea
+el catálogo, que es el Deployment que el autoescalador vigila— y luego **hasta ocho minutos**
+de observación, porque el descenso es la otra mitad de la lección. El guion imprime una línea
 cada veinte segundos:
 
 ```text
@@ -3022,8 +3108,15 @@ contenedor cuesta —descargar si no está, iniciar el proceso, pasar la sonda d
 Sin esa espera, un tráfico irregular produce **oscilación**: sube a seis, baja a dos, sube a
 seis. El sistema gasta más en reaccionar que en trabajar.
 
-> **Avise de esto antes de probarlo:** al detener la carga hay que esperar cinco minutos a
-> que bajen las réplicas. No está trabado.
+> **Avise de esto antes de probarlo:** al detener la carga hay que esperar **entre cinco y
+> ocho minutos** a que bajen las réplicas. No está trabado.
+>
+> Los cinco minutos de `stabilizationWindowSeconds` no se cuentan desde que usted detuvo la
+> carga, sino **desde la última lectura alta**; y `metrics-server` tarda hasta quince
+> segundos más en publicar la primera lectura baja. Por eso `cargar.ps1` observa hasta
+> ocho minutos: con cinco, el guion se rendía justo antes de que ocurriera lo interesante.
+> Si al terminar sigue viendo seis réplicas, no es un fallo: repita
+> `kubectl get hpa catalogo` un par de minutos más.
 
 ### 14.4 `maxReplicas` es el techo del gasto
 

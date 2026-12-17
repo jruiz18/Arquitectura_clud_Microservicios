@@ -91,8 +91,9 @@ while ((Get-Date) -lt $Limite) {
     Start-Sleep -Seconds 20
 
     if ($Trabajo.State -ne "Running") {
-        # La carga termino. Se sigue mirando 5 minutos mas: el descenso tiene
-        # una ventana de estabilizacion de 300 s y es la mitad de la leccion.
+        # La carga termino. Se sigue mirando 8 minutos mas: la ventana de
+        # estabilizacion son 300 s, pero se cuentan desde la ULTIMA lectura
+        # alta, no desde aqui. El descenso es la mitad de la leccion.
         if (-not $script:FinCarga) {
             $script:FinCarga = (Get-Date)
             Write-Host "--- carga terminada; se vigila el descenso durante 8 minutos ---" -ForegroundColor Yellow
