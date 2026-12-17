@@ -3136,7 +3136,7 @@ kubectl delete secret credenciales
 ```
 
 ```text
-secret "credenciales" deleted
+secret "credenciales" deleted from default namespace
 ```
 
 ```bash
@@ -3164,15 +3164,20 @@ pedidos-7d9f5b4c2-8xvlt    1/1     Running                      0          34m
 pedidos-7d9f5b4c2-r6nwp    1/1     Running                      0          34m
 ```
 
-Y el motivo exacto:
+Y el motivo exacto. No lo busque en `kubectl describe`, que redacta el mensaje dentro de la
+sección *Events* y no siempre con las mismas palabras; pídaselo al propio objeto, que lo
+guarda en un campo fijo:
 
 ```bash
-kubectl describe pod -l app=pedidos | Select-String "not found"
+kubectl get pods -l app=pedidos -o jsonpath='{.items[*].status.containerStatuses[*].state.waiting.message}'
 ```
 
 ```text
-  Warning  Failed     2m   kubelet  Error: secret "credenciales" not found
+secret "credenciales" not found
 ```
+
+Solo el pod averiado está *esperando* por algo, así que solo él escribe ahí. Los dos que
+funcionan no tienen `state.waiting` y no aportan nada a la línea.
 
 El manifiesto pide `TOKEN_ADMIN` de un Secret que ya no existe. Kubernetes **no inventa un
 valor vacío ni arranca el contenedor a medias**: lo deja en `CreateContainerConfigError` y,
@@ -3819,7 +3824,7 @@ dato de los que midió lo justifica, y qué no haría todavía.
 | `curl: (6) Could not resolve host: puerta` | Copió un comando con `http://puerta:8080`. Ese nombre solo existe **dentro** del clúster. | Desde Windows la dirección es siempre `http://localhost:30080`. |
 | `/api/visitas` devuelve 503 y no entiende por qué | El contador no está disponible, o está lento. | `kubectl get pods -l app=contador`, `kubectl logs -l app=contador`. Compruebe que `RETARDO_MS` sea 0: `kubectl set env deployment/contador RETARDO_MS=0`. |
 | `The request is invalid: the server rejected our request due to an error in our request` al aplicar un parche | PowerShell retira las comillas dobles al pasar argumentos a un programa que no es suyo, así que `kubectl` recibe un JSON deformado. El mensaje no lo dice. | Nunca pegue JSON detrás de `-p=` en Windows. Use `--patch-file archivo.json`, como en el [paso 13.1](#paso-13--medir-el-consumo-real-y-ajustar-los-recursos). |
-| `rollout status` termina en `error: timed out waiting for the condition` | El pod nuevo no arranca. Causa frecuente: pide un ConfigMap o un Secret que no existe. | `kubectl get pods -l app=<servicio>`: si dice `CreateContainerConfigError`, el motivo exacto está en `kubectl describe pod -l app=<servicio>`, sección *Events*. Los pods viejos siguen sirviendo: el servicio no se cayó, el despliegue se quedó a medias. |
+| `rollout status` termina en `error: timed out waiting for the condition` | El pod nuevo no arranca. Causa frecuente: pide un ConfigMap o un Secret que no existe. | `kubectl get pods -l app=<servicio>`: si dice `CreateContainerConfigError`, el motivo exacto lo da `kubectl get pods -l app=<servicio> -o jsonpath='{.items[*].status.containerStatuses[*].state.waiting.message}'`. Los pods viejos siguen sirviendo: el servicio no se cayó, el despliegue se quedó a medias. |
 | Lleva varios intentos y ya no sabe qué síntoma viene de cuál | El clúster acumula objetos de todos los intentos: un HPA del paso 14, un Secret vacío de una prueba del 15.3, un Service del Laboratorio 02. | `.\reiniciar.ps1`, que borra todo eso y vuelve a desplegar. Ver [paso 19](#paso-19--limpieza). |
 | El contador de visitas volvió a empezar en 0 o en 1 | El pod del contador se reinició. Su número vive en memoria y muere con el contenedor. **No es una avería.** | Nada que arreglar: ver [paso 4.4](#44-la-otra-cara-el-número-vuelve-a-cero). Si necesita que sobreviva, hace falta persistencia, que está fuera del alcance del laboratorio. |
 | Apagó un servicio y la ruta que depende de él sigue devolviendo **200** | Midió antes de que el pod muriera. Kubernetes le concede hasta 30 segundos para terminar, y mientras tanto sigue atendiendo. | `kubectl wait --for=delete pod -l app=<servicio> --timeout=90s` antes de medir. Nunca una espera a ojo. |
