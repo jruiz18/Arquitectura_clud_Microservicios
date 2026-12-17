@@ -1225,7 +1225,22 @@ kubectl scale deployment contador --replicas=0
 deployment.apps/contador scaled
 ```
 
-Espere cinco segundos y consulte:
+```bash
+kubectl wait --for=delete pod -l app=contador --timeout=90s
+```
+
+```text
+pod/contador-66674b5668-8s8z2 condition met
+```
+
+> **No escriba aquí «espere cinco segundos».** Un pod no muere cuando usted lo pide: recibe
+> una señal, termina lo que tiene entre manos y se va, y Kubernetes le concede hasta treinta
+> segundos para hacerlo. Si mide antes de tiempo, el pod moribundo todavía contesta y el
+> experimento le dirá lo contrario de lo que quería demostrar. `kubectl wait --for=delete`
+> no sigue hasta que ha desaparecido de verdad. **Esta orden vale para cualquier
+> experimento suyo que necesite que algo esté realmente caído.**
+
+Ahora sí, consulte:
 
 ```bash
 curl.exe -i http://localhost:30080/api/visitas
@@ -1237,7 +1252,7 @@ HTTP/1.1 503 Service Unavailable
 {
   "error": "dependencia no disponible",
   "dependencia": "servicio-contador",
-  "motivo": "no se pudo conectar: [Errno -2] Name or service not known",
+  "motivo": "no se pudo conectar: [Errno 111] Connection refused",
   "intentos": 1,
   "instancia": "catalogo-7c9d8f5b4-2kxmp"
 }
@@ -1352,7 +1367,19 @@ kubectl scale deployment catalogo --replicas=0
 deployment.apps/catalogo scaled
 ```
 
-Espere cinco segundos y vuelva a intentar un pedido **válido**:
+Espere a que el último pod se haya ido de verdad —no a ojo— y vuelva a intentar un pedido
+**válido**:
+
+```bash
+kubectl wait --for=delete pod -l app=catalogo --timeout=90s
+```
+
+```text
+pod/catalogo-78777555c6-qmnlh condition met
+pod/catalogo-78777555c6-dmn5w condition met
+pod/catalogo-78777555c6-62945 condition met
+```
+
 
 ```bash
 curl.exe -i -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}' http://localhost:30080/api/pedidos
@@ -1580,7 +1607,24 @@ kubectl scale deployment contador --replicas=0
 deployment.apps/contador scaled
 ```
 
-Espere cinco segundos. Desde PowerShell, las tres rutas públicas:
+```bash
+kubectl wait --for=delete pod -l app=contador --timeout=90s
+```
+
+```text
+pod/contador-66674b5668-8s8z2 condition met
+```
+
+> **No escriba aquí «espere cinco segundos».** Un pod no muere cuando usted lo pide: recibe
+> una señal, termina lo que tiene entre manos y se va, y Kubernetes le concede hasta treinta
+> segundos para hacerlo. Si mide antes de tiempo, el pod moribundo todavía contesta y el
+> experimento le dirá lo contrario de lo que quería demostrar. `kubectl wait --for=delete`
+> no sigue hasta que ha desaparecido de verdad. **Esta orden vale para cualquier
+> experimento suyo que necesite que algo esté realmente caído.**
+
+Ahora sí, consulte:
+
+Desde PowerShell, las tres rutas públicas:
 
 ```bash
 curl.exe -s -o NUL -w "productos: %{http_code}\n" http://localhost:30080/api/productos
@@ -1681,9 +1725,41 @@ kubectl rollout status deployment/contador
 ```
 
 ```text
-Waiting for deployment "contador" rollout to finish: 0 of 1 updated replicas are available...
+Waiting for deployment "contador" rollout to finish: 1 old replicas are pending termination...
 deployment "contador" successfully rolled out
 ```
+
+**No mida todavía.** `successfully rolled out` quiere decir que el pod nuevo está listo, no
+que el viejo se haya ido. Compruebe cuántos hay:
+
+```bash
+kubectl get pods -l app=contador
+```
+
+```text
+NAME                        READY   STATUS        RESTARTS   AGE
+contador-5c5475cff-gmvpl    1/1     Running       0          12s
+contador-66674b5668-d2qdd   1/1     Terminating   0          6m
+```
+
+Si ve **dos**, espere unos segundos y repita hasta que quede **uno solo**.
+
+> **Por qué importa, y por qué esto es el paso 8 antes de empezar el paso 8.** Durante una
+> actualización progresiva **conviven dos versiones del servicio**, y el Service reparte
+> entre ambas. Aquí una tiene el retardo de 9 segundos y la otra no, así que si mide en esa
+> ventana obtendrá 9 segundos o 14 milisegundos según a cuál le toque responder, y creerá
+> que el laboratorio está roto.
+>
+> **No es un defecto de Kubernetes: es su propósito.** La alternativa —apagar el viejo antes
+> de encender el nuevo— significa un corte del servicio en cada despliegue. El precio de no
+> cortar nunca es que, durante unos segundos, hay dos versiones de su código atendiendo
+> peticiones de verdad.
+>
+> **Y la consecuencia para su proyecto, que es lo que va en el informe:** dos versiones
+> conviviendo obliga a que los cambios sean **compatibles hacia atrás**. Si la versión nueva
+> cambia el nombre de un campo de la respuesta, durante esa ventana unos clientes recibirán
+> el nombre viejo y otros el nuevo. Por eso los campos se añaden antes de usarse y se
+> retiran mucho después de dejar de usarse, en dos despliegues separados y nunca en uno.
 
 ### 8.2 Medir
 
@@ -3518,6 +3594,8 @@ dato de los que midió lo justifica, y qué no haría todavía.
 | `rollout status` termina en `error: timed out waiting for the condition` | El pod nuevo no arranca. Causa frecuente: pide un ConfigMap o un Secret que no existe. | `kubectl get pods -l app=<servicio>`: si dice `CreateContainerConfigError`, el motivo exacto está en `kubectl describe pod -l app=<servicio>`, sección *Events*. Los pods viejos siguen sirviendo: el servicio no se cayó, el despliegue se quedó a medias. |
 | Lleva varios intentos y ya no sabe qué síntoma viene de cuál | El clúster acumula objetos de todos los intentos: un HPA del paso 14, un Secret vacío de una prueba del 15.3, un Service del Laboratorio 02. | `.\reiniciar.ps1`, que borra todo eso y vuelve a desplegar. Ver [paso 19](#paso-19--limpieza). |
 | El contador de visitas volvió a empezar en 0 o en 1 | El pod del contador se reinició. Su número vive en memoria y muere con el contenedor. **No es una avería.** | Nada que arreglar: ver [paso 4.4](#44-la-otra-cara-el-número-vuelve-a-cero). Si necesita que sobreviva, hace falta persistencia, que está fuera del alcance del laboratorio. |
+| Apagó un servicio y la ruta que depende de él sigue devolviendo **200** | Midió antes de que el pod muriera. Kubernetes le concede hasta 30 segundos para terminar, y mientras tanto sigue atendiendo. | `kubectl wait --for=delete pod -l app=<servicio> --timeout=90s` antes de medir. Nunca una espera a ojo. |
+| Tras `kubectl set env`, el servicio se comporta a veces de una forma y a veces de otra | `successfully rolled out` significa que el pod nuevo está listo, no que el viejo se haya ido. Durante unos segundos **conviven las dos versiones** y el Service reparte entre ambas. | `kubectl get pods -l app=<servicio>` hasta que quede **uno solo**. Ver [paso 8.1](#81-hacer-lento-el-contador-a-propósito). |
 | Cambió el ConfigMap y no pasó nada | Un ConfigMap leído como variable de entorno se aplica al arrancar el contenedor, no en caliente. | `kubectl rollout restart deployment/catalogo` (o el que corresponda). |
 | Los pods quedan en `Pending` | El nodo no tiene recursos para las `requests` declaradas. Siete pods piden más que tres. | `kubectl describe pod <nombre>` y leer *Events*. Baje `replicas` del catálogo a 2, o dé más memoria al clúster. |
 | `kubectl logs -l app=catalogo` mezcla las tres réplicas | Es lo que hace `-l`: junta los registros de todos los pods con esa etiqueta. | Para una sola: `kubectl logs <nombre-del-pod>`. Para distinguirlas, use el identificador de correlación. |
