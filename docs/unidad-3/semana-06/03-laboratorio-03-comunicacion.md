@@ -386,7 +386,7 @@ Responde una de estas dos cosas, y **las dos son correctas**:
 
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl delete service catalogo --ignore-not-found
-service "catalogo" deleted
+service "catalogo" deleted from default namespace
 ```
 
 ```text
@@ -614,7 +614,7 @@ Contexto de Kubernetes: docker-desktop
 ==> Docker Desktop comparte el almacén de imágenes: no hay que cargar nada.
 
 ==> borrando el Service NodePort del Laboratorio 02 (ocupaba el 30080)
-service "catalogo" deleted
+service "catalogo" deleted from default namespace
 
 ==> aplicando manifiestos
 configmap/ajustes created
@@ -1530,9 +1530,9 @@ kubectl delete pod -l app=catalogo --field-selector status.phase=Running --wait=
 
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl delete pod -l app=catalogo --field-selector status.phase=Running --wait=false
-pod "catalogo-78777555c6-62945" deleted
-pod "catalogo-78777555c6-dmn5w" deleted
-pod "catalogo-78777555c6-qmnlh" deleted
+pod "catalogo-78777555c6-62945" deleted from default namespace
+pod "catalogo-78777555c6-dmn5w" deleted from default namespace
+pod "catalogo-78777555c6-qmnlh" deleted from default namespace
 ```
 
 Espere a que las tres réplicas nuevas estén listas —otra vez, no a ojo—:
@@ -3587,22 +3587,37 @@ kubectl delete -f k8s\
 
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl delete -f k8s\
-configmap "ajustes" deleted
-secret "credenciales" deleted
-deployment.apps "contador" deleted
-service "contador" deleted
-deployment.apps "catalogo" deleted
-service "catalogo" deleted
-deployment.apps "pedidos" deleted
-service "pedidos" deleted
-deployment.apps "puerta" deleted
-service "puerta" deleted
-horizontalpodautoscaler.autoscaling "catalogo" deleted
+configmap "ajustes" deleted from default namespace
+secret "credenciales" deleted from default namespace
+deployment.apps "contador" deleted from default namespace
+service "contador" deleted from default namespace
+deployment.apps "catalogo" deleted from default namespace
+service "catalogo" deleted from default namespace
+deployment.apps "pedidos" deleted from default namespace
+service "pedidos" deleted from default namespace
+deployment.apps "puerta" deleted from default namespace
+service "puerta" deleted from default namespace
+horizontalpodautoscaler.autoscaling "catalogo" deleted from default namespace
 ```
 
-Once líneas: los once objetos de los siete archivos de `k8s\`. **Si alguna falta, es porque
-ese objeto no existía**, y `kubectl` lo dice con `not found` en lugar de callarse. Compruebe
-que no queda nada:
+Once líneas: los once objetos de los siete archivos de `k8s\`.
+
+> **Si le salen diez y una línea roja al final, no se asuste.** Significa que uno de los
+> once ya no estaba — porque lo borró a mano en una prueba anterior, por ejemplo el Secret
+> del paso 15.3. `kubectl` no se calla ese hueco:
+>
+> ```text
+> Error from server (NotFound): error when deleting "k8s\00-secreto.yaml": secrets "credenciales" not found
+> ```
+>
+> Fíjese **dónde** aparece: al final, después de los diez borrados que sí hizo. `kubectl`
+> procesa los archivos en orden alfabético, pero **junta los errores y los imprime al
+> terminar**, para que el fallo de un archivo no esconda el trabajo de los demás. Es la
+> misma idea de la que vive todo este laboratorio: una operación sobre varios objetos
+> informa de lo que hizo *y* de lo que no pudo hacer, en vez de pararse en seco en el
+> primer tropiezo.
+
+Compruebe que no queda nada:
 
 ```bash
 kubectl get pods,services,configmap,secret,hpa
@@ -3645,21 +3660,21 @@ desplegar. Para dejarlo limpio sin desplegar:
 
 ```text
 === 1. Se retira el autoescalado (paso 14) ===
-  horizontalpodautoscaler.autoscaling "catalogo" deleted
+  horizontalpodautoscaler.autoscaling "catalogo" deleted from default namespace
 
 === 2. Se retiran los cuatro servicios ===
-  deployment.apps "puerta" deleted
-  service "puerta" deleted
-  deployment.apps "pedidos" deleted
-  service "pedidos" deleted
-  deployment.apps "catalogo" deleted
-  service "catalogo" deleted
-  deployment.apps "contador" deleted
-  service "contador" deleted
+  deployment.apps "puerta" deleted from default namespace
+  service "puerta" deleted from default namespace
+  deployment.apps "pedidos" deleted from default namespace
+  service "pedidos" deleted from default namespace
+  deployment.apps "catalogo" deleted from default namespace
+  service "catalogo" deleted from default namespace
+  deployment.apps "contador" deleted from default namespace
+  service "contador" deleted from default namespace
 
 === 3. Se retiran la configuracion y las credenciales ===
-  configmap "ajustes" deleted
-  secret "credenciales" deleted
+  configmap "ajustes" deleted from default namespace
+  secret "credenciales" deleted from default namespace
 
 === 4. Restos del Laboratorio 02 ===
   (no estaba) deployment servicio-catalogo
@@ -4001,7 +4016,7 @@ If you don't see a command prompt, try pressing enter.
   ]
 }
 ~ $ exit
-pod "probador" deleted
+pod "probador" deleted from default namespace
 ```
 
 **Ahí está la demostración completa:** el contador responde perfectamente, y sin embargo
