@@ -634,8 +634,8 @@ catalogo-7c9d8f5b4-2kxmp    1/1     Running   0          45s   10.244.0.6
 catalogo-7c9d8f5b4-7nqrt    1/1     Running   0          45s   10.244.0.7
 catalogo-7c9d8f5b4-xz9vl    1/1     Running   0          45s   10.244.0.8
 contador-5f8b6c9d7-k2mxp    1/1     Running   0          48s   10.244.0.5
-pedidos-6d4f7a8b9-m3prs     1/1     Running   0          42s   10.244.0.9
-pedidos-6d4f7a8b9-w8tvn     1/1     Running   0          42s   10.244.0.10
+pedidos-78f5c4b96-m3prs     1/1     Running   0          42s   10.244.0.9
+pedidos-78f5c4b96-w8tvn     1/1     Running   0          42s   10.244.0.10
 puerta-8a5c3d9e2-q7hkj      1/1     Running   0          38s   10.244.0.11
 
 NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
@@ -756,8 +756,8 @@ catalogo-7c9d8f5b4-2kxmp    1/1     Running   0          45s
 catalogo-7c9d8f5b4-7nqrt    1/1     Running   0          45s
 catalogo-7c9d8f5b4-xz9vl    1/1     Running   0          45s
 contador-5f8b6c9d7-k2mxp    1/1     Running   0          48s
-pedidos-6d4f7a8b9-m3prs     1/1     Running   0          42s
-pedidos-6d4f7a8b9-w8tvn     1/1     Running   0          42s
+pedidos-78f5c4b96-m3prs     1/1     Running   0          42s
+pedidos-78f5c4b96-w8tvn     1/1     Running   0          42s
 puerta-8a5c3d9e2-q7hkj      1/1     Running   0          38s
 ```
 
@@ -824,8 +824,8 @@ catalogo-7c9d8f5b4-2kxmp    1/1     Running             0          40s
 catalogo-7c9d8f5b4-7nqrt    1/1     Running             0          40s
 catalogo-7c9d8f5b4-xz9vl    1/1     Running             0          40s
 contador-5f8b6c9d7-k2mxp    1/1     Running             0          43s
-pedidos-6d4f7a8b9-m3prs     1/1     Running             0          37s
-pedidos-6d4f7a8b9-w8tvn     1/1     Running             0          37s
+pedidos-78f5c4b96-m3prs     1/1     Running             0          37s
+pedidos-78f5c4b96-w8tvn     1/1     Running             0          37s
 puerta-8a5c3d9e2-q7hkj      0/1     ContainerCreating   0          12s
 ```
 
@@ -1015,7 +1015,7 @@ curl.exe http://localhost:30080/api/pedidos
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> curl.exe http://localhost:30080/api/pedidos
 {
-  "instancia": "pedidos-6d4f7a8b9-w8tvn",
+  "instancia": "pedidos-78f5c4b96-w8tvn",
   "total": 0,
   "pedidos": []
 }
@@ -1304,7 +1304,7 @@ Salida real:
 
 ```json
 {
-  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "instancia": "pedidos-78f5c4b96-m3prs",
   "pedido": {
     "id": "3164b4f9",
     "producto_id": 2,
@@ -1313,7 +1313,7 @@ Salida real:
     "precio_unitario": 1150000,
     "total": 3450000,
     "creado": "2026-12-11T05:14:07+00:00",
-    "atendido_por": "pedidos-6d4f7a8b9-m3prs",
+    "atendido_por": "pedidos-78f5c4b96-m3prs",
     "catalogo_consultado": "catalogo-7c9d8f5b4-xz9vl",
     "correlacion": "6e54dafc2877ee7082cbb064ec944c01"
   }
@@ -1342,7 +1342,7 @@ HTTP/1.1 404 Not Found
 {
   "error": "el producto no existe en el catálogo",
   "producto_id": 99,
-  "instancia": "pedidos-6d4f7a8b9-m3prs"
+  "instancia": "pedidos-78f5c4b96-m3prs"
 }
 ```
 
@@ -1392,7 +1392,7 @@ HTTP/1.1 503 Service Unavailable
   "dependencia": "servicio-catalogo",
   "motivo": "no se pudo conectar: ...",
   "intentos": 1,
-  "instancia": "pedidos-6d4f7a8b9-m3prs"
+  "instancia": "pedidos-78f5c4b96-m3prs"
 }
 ```
 
@@ -1929,7 +1929,7 @@ curl.exe -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-pr
 
 ```text
 {
-  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "instancia": "pedidos-78f5c4b96-m3prs",
   "borrados": 2
 }
 ```
@@ -1943,7 +1943,7 @@ curl.exe http://localhost:30080/api/pedidos
 
 ```text
 {
-  "instancia": "pedidos-6d4f7a8b9-w8tvn",
+  "instancia": "pedidos-78f5c4b96-w8tvn",
   "total": 0,
   "pedidos": []
 }
@@ -1964,7 +1964,7 @@ curl.exe -s -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}'
 
 ```text
 {
-  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "instancia": "pedidos-78f5c4b96-m3prs",
   "pedido": {
     "id": "b8aacc34",
     "producto_id": 1,
@@ -1981,7 +1981,7 @@ curl.exe -s -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}'
 
 ```text
 {
-  "instancia": "pedidos-6d4f7a8b9-w8tvn",
+  "instancia": "pedidos-78f5c4b96-w8tvn",
   "pedido": {
     "id": "a8b9c138",
     "producto_id": 1,
@@ -2000,7 +2000,7 @@ curl.exe -s http://localhost:30080/api/pedidos
 
 ```text
 {
-  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "instancia": "pedidos-78f5c4b96-m3prs",
   "total": 2,
   "pedidos": [
     {
@@ -2030,7 +2030,7 @@ curl.exe -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-pr
 
 ```text
 {
-  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "instancia": "pedidos-78f5c4b96-m3prs",
   "borrados": 2
 }
 ```
@@ -2053,7 +2053,7 @@ curl.exe -i -X POST -H "Content-Type: application/json" -H "Idempotency-Key: ped
 ```
 HTTP/1.1 200 OK
 {
-  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "instancia": "pedidos-78f5c4b96-m3prs",
   "pedido": { "id": "d595c90b", ... },
   "repetido": true,
   "nota": "clave de idempotencia ya usada; no se creó un pedido nuevo"
@@ -2075,7 +2075,7 @@ curl.exe -s http://localhost:30080/api/pedidos
 
 ```text
 {
-  "instancia": "pedidos-6d4f7a8b9-w8tvn",
+  "instancia": "pedidos-78f5c4b96-w8tvn",
   "total": 1,
   "pedidos": [
     {
@@ -2197,7 +2197,7 @@ curl.exe -s -H "X-Correlacion: MI-PRUEBA-001" -X POST -H "Content-Type: applicat
 
 ```text
 {
-  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "instancia": "pedidos-78f5c4b96-m3prs",
   "pedido": {
     "id": "7f21ab09",
     "producto_id": 3,
@@ -2235,7 +2235,7 @@ Salida de los tres, puesta en orden:
 
 ```
 172.18.0.6 corr=MI-PRUEBA-001 "POST /api/pedidos HTTP/1.1" estado=201 destino=10.244.0.7:8000 tiempo_total=0.008 tiempo_servicio=0.008
-[pedidos-6d4f7a8b9-m3prs] corr=MI-PRUEBA-001 "POST /api/pedidos HTTP/1.1" 201 -
+[pedidos-78f5c4b96-m3prs] corr=MI-PRUEBA-001 "POST /api/pedidos HTTP/1.1" 201 -
 [catalogo-7c9d8f5b4-xz9vl] corr=MI-PRUEBA-001 "GET /api/productos/3 HTTP/1.1" 200 -
 ```
 
@@ -2363,10 +2363,30 @@ curl.exe -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-pr
 
 ```text
 {
-  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "instancia": "pedidos-78f5c4b96-m3prs",
   "borrados": 1
 }
 ```
+
+**Deténgase en ese `1`.** Si antes había cuatro pedidos, ¿por qué dice que borró uno?
+
+Porque **el borrado también pasa por el repartidor**. La orden llegó a *una* réplica, que
+vació *su* lista; la otra conservó los suyos intactos. Vuelva a lanzar el mismo `DELETE` dos
+o tres veces y verá cambiar el número y la instancia, porque cada vez le toca a una.
+
+> **Este es el mismo defecto que el paso va a demostrar, pero visto desde el lado que hace
+> daño.** Que una lectura devuelva un número incompleto confunde. Que un **borrado** se
+> aplique solo a la mitad de los datos es otra cosa: el sistema le ha dicho `200 OK` a una
+> operación que no hizo. Quien la pidió creerá que los datos ya no están.
+>
+> Imagínelo fuera del laboratorio: un cliente ejerce su derecho a que borren sus datos, el
+> sistema confirma, y la mitad siguen ahí. **La confirmación es la parte peligrosa**, porque
+> cierra la posibilidad de volver a intentarlo. Anótelo para el informe, porque un borrado
+> que miente es un defecto de otra categoría que una lectura inconsistente.
+
+No se preocupe si los números que vea a continuación no son exactamente los de este
+documento: arrastrará los pedidos que el borrado no alcanzó, incluidos los que haya creado
+en pasos anteriores. **Lo que importa no son las cifras, sino que sean distintas entre sí.**
 
 Cree **cinco** pedidos de golpe:
 
@@ -2401,27 +2421,27 @@ El campo `total` **cambia** según qué réplica responda:
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> 1..6 | ForEach-Object { curl.exe -s ... | Select-Object -First 3; "" }
 {
-  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "instancia": "pedidos-78f5c4b96-m3prs",
   "total": 3,
 
 {
-  "instancia": "pedidos-6d4f7a8b9-w8tvn",
+  "instancia": "pedidos-78f5c4b96-w8tvn",
   "total": 2,
 
 {
-  "instancia": "pedidos-6d4f7a8b9-w8tvn",
+  "instancia": "pedidos-78f5c4b96-w8tvn",
   "total": 2,
 
 {
-  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "instancia": "pedidos-78f5c4b96-m3prs",
   "total": 3,
 
 {
-  "instancia": "pedidos-6d4f7a8b9-w8tvn",
+  "instancia": "pedidos-78f5c4b96-w8tvn",
   "total": 2,
 
 {
-  "instancia": "pedidos-6d4f7a8b9-m3prs",
+  "instancia": "pedidos-78f5c4b96-m3prs",
   "total": 3,
 ```
 
@@ -2456,9 +2476,9 @@ curl.exe -s -X POST -H "Content-Type: application/json" -H "Idempotency-Key: k1"
 ```
 
 ```text
-{"instancia":"pedidos-6d4f7a8b9-m3prs","pedido":{"id":"c01a7e55",...},"repetido":true}
-{"instancia":"pedidos-6d4f7a8b9-w8tvn","pedido":{"id":"3d9f0b21",...}}
-{"instancia":"pedidos-6d4f7a8b9-m3prs","pedido":{"id":"c01a7e55",...},"repetido":true}
+{"instancia":"pedidos-78f5c4b96-m3prs","pedido":{"id":"c01a7e55",...},"repetido":true}
+{"instancia":"pedidos-78f5c4b96-w8tvn","pedido":{"id":"3d9f0b21",...}}
+{"instancia":"pedidos-78f5c4b96-m3prs","pedido":{"id":"c01a7e55",...},"repetido":true}
 ```
 
 Repita el mismo comando varias veces. **De vez en cuando crea un pedido nuevo en lugar de
@@ -2596,8 +2616,8 @@ catalogo-7c9d8f5b4-2kxmp    1m           21Mi
 catalogo-7c9d8f5b4-7nqrt    1m           21Mi
 catalogo-7c9d8f5b4-xz9vl    1m           20Mi
 contador-5f8b6c9d7-k2mxp    1m           19Mi
-pedidos-6d4f7a8b9-m3prs     1m           22Mi
-pedidos-6d4f7a8b9-w8tvn     1m           21Mi
+pedidos-78f5c4b96-m3prs     1m           22Mi
+pedidos-78f5c4b96-w8tvn     1m           21Mi
 puerta-8a5c3d9e2-q7hkj      1m           10Mi
 ```
 
@@ -2629,8 +2649,8 @@ catalogo-7c9d8f5b4-2kxmp    34m          27Mi
 catalogo-7c9d8f5b4-7nqrt    31m          26Mi
 catalogo-7c9d8f5b4-xz9vl    33m          27Mi
 contador-5f8b6c9d7-k2mxp    22m          24Mi
-pedidos-6d4f7a8b9-m3prs     29m          28Mi
-pedidos-6d4f7a8b9-w8tvn     27m          27Mi
+pedidos-78f5c4b96-m3prs     29m          28Mi
+pedidos-78f5c4b96-w8tvn     27m          27Mi
 puerta-8a5c3d9e2-q7hkj      12m          12Mi
 
 ================================================================
@@ -3268,8 +3288,8 @@ catalogo-6c4b9d8f7-h4mnp    1/1     Running   0          54s
 catalogo-6c4b9d8f7-k9wzt    1/1     Running   0          54s
 catalogo-6c4b9d8f7-v2rbd    1/1     Running   0          54s
 contador-5f8b6c9d7-k2mxp    1/1     Running   0          57s
-pedidos-6d4f7a8b9-m3prs     1/1     Running   0          51s
-pedidos-6d4f7a8b9-w8tvn     1/1     Running   0          51s
+pedidos-78f5c4b96-m3prs     1/1     Running   0          51s
+pedidos-78f5c4b96-w8tvn     1/1     Running   0          51s
 puerta-8a5c3d9e2-q7hkj      1/1     Running   0          47s
 ```
 
@@ -3532,6 +3552,9 @@ Responda por escrito. Estas respuestas son el cuerpo argumentativo del informe d
 
 12. En el paso 12 encontró dos defectos en el servicio de pedidos. Descríbalos y **proponga
     una solución para cada uno**, indicando qué introduce en la arquitectura y qué cuesta.
+    Incluya el que aparece en el `DELETE`, que respondió `200` a un borrado que solo alcanzó
+    a una réplica. **Argumente por qué ese es más grave que la lectura incompleta**, aunque
+    la causa sea la misma, y qué le exige eso a la respuesta de una operación destructiva.
 
 13. La puerta tiene **una sola réplica**. Explique por qué eso convierte al sistema entero en
     dependiente de un solo pod, y por qué el contador —que también tiene una— no se arregla
