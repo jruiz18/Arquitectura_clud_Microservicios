@@ -9,6 +9,7 @@ mismo sistema.
 
 | Carpeta o archivo | Contenido |
 |---|---|
+| [`ARRANQUE.md`](ARRANQUE.md) | **Hoja de arranque.** En qué orden encender todo al empezar una sesión y qué hacer con las cuatro trampas conocidas. |
 | `contador/` | `servicio-contador`: el único dueño del estado mutable. 1 réplica, y es a propósito. |
 | `catalogo/` | `servicio-catalogo` versión 2: ya no cuenta visitas, las pregunta. |
 | `pedidos/` | `servicio-pedidos`: servicio nuevo que depende del catálogo para validar productos. |

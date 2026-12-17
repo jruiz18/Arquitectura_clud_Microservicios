@@ -213,10 +213,13 @@ Y en la segunda semana, lo que convierte el laboratorio en la Actividad 6:
 
 ## Archivos
 
-Están en [`laboratorio-03/`](laboratorio-03/):
+Están en [`laboratorio-03/`](laboratorio-03/). Antes de empezar una sesión conviene tener a
+mano la [hoja de arranque](laboratorio-03/ARRANQUE.md): dice en qué orden encender todo y
+qué hacer con las cuatro trampas conocidas.
 
 ```
 laboratorio-03/
+├── ARRANQUE.md           hoja de arranque: encendido y trampas conocidas
 ├── contador/
 │   ├── app.py            el dueño del estado mutable
 │   └── Dockerfile
