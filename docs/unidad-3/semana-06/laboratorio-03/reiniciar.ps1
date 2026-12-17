@@ -36,6 +36,23 @@ function Borrar {
     if ($Salida) { Write-Host "  $Salida" } else { Write-Host "  (no estaba) $Que" }
 }
 
+# Cuántos pods quedan vivos. Parece trivial y no lo es: cuando no queda
+# ninguno, "kubectl get pods" NO imprime una lista vacía, escribe "No resources
+# found in default namespace." en su salida de ERRORES. Con
+# $ErrorActionPreference = "Stop", esa línea aborta el guion en cuanto la
+# limpieza funciona —es decir, justo cuando todo va bien—. Por eso se relaja la
+# preferencia mientras dura la llamada y se descartan los registros de error,
+# que en PowerShell llegan por la tubería como objetos de un tipo distinto al
+# de las líneas de texto normales.
+function ContarPods {
+    $Previo = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    $Lineas = & kubectl get pods --no-headers 2>&1 |
+              Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] }
+    $ErrorActionPreference = $Previo
+    return ($Lineas | Measure-Object).Count
+}
+
 $Carpeta = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Carpeta
 Write-Host "Carpeta de trabajo: $Carpeta"
@@ -71,15 +88,25 @@ Write-Host ""
 Write-Host "Esperando a que desaparezcan los pods..." -ForegroundColor Yellow
 $Limite = (Get-Date).AddSeconds(90)
 while ((Get-Date) -lt $Limite) {
-    $Vivos = (kubectl get pods --no-headers 2>$null | Measure-Object).Count
+    $Vivos = ContarPods
     if ($Vivos -eq 0) { break }
     Write-Host "  quedan $Vivos"
     Start-Sleep -Seconds 5
 }
-kubectl get pods
 
-Write-Host ""
-Write-Host "Clúster limpio." -ForegroundColor Green
+# No se usa "kubectl get pods" a secas para el resumen: con el clúster vacío
+# escribiría su "No resources found" en rojo, y un mensaje rojo al final de una
+# limpieza que salió bien es una forma segura de confundir a quien lo lee.
+$Quedan = ContarPods
+if ($Quedan -eq 0) {
+    Write-Host ""
+    Write-Host "Clúster limpio: no queda ningún pod." -ForegroundColor Green
+} else {
+    Write-Host ""
+    Write-Host "AVISO: todavía quedan $Quedan pods tras 90 segundos." -ForegroundColor Yellow
+    kubectl get pods
+    Write-Host "Mírelos con: kubectl describe pod <nombre>" -ForegroundColor Yellow
+}
 
 if ($SoloLimpiar) {
     Write-Host "Para volver a desplegar: .\desplegar.ps1"

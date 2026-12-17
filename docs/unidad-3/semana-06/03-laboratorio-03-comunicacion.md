@@ -3286,9 +3286,8 @@ desplegar. Para dejarlo limpio sin desplegar:
 Esperando a que desaparezcan los pods...
   quedan 7
   quedan 4
-No resources found in default namespace.
 
-Clúster limpio.
+Clúster limpio: no queda ningún pod.
 Para volver a desplegar: .\desplegar.ps1
 ```
 
