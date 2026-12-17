@@ -1831,14 +1831,21 @@ Se abre un editor. Cambie `TIEMPO_ESPERA_MS: "2000"` por `"10000"`, guarde y cie
 Alternativa sin editor, de una sola línea:
 
 ```bash
-kubectl patch configmap ajustes --type merge -p '{"data":{"TIEMPO_ESPERA_MS":"10000"}}'
+kubectl set env deployment/catalogo TIEMPO_ESPERA_MS=10000
 ```
 
 ```text
-configmap/ajustes patched
+deployment.apps/catalogo env updated
 ```
 
-Un ConfigMap no se aplica solo: hay que reiniciar quien lo lee.
+> **No use `kubectl patch` con el JSON pegado detrás de `-p=` en Windows.** PowerShell
+> retira las comillas dobles al pasar argumentos a un programa que no es suyo, así que
+> `kubectl` recibe un JSON deformado y el servidor contesta `The request is invalid`, sin
+> mencionar las comillas por ninguna parte. `set env` fija el valor en el Deployment, que es
+> lo que aquí interesa; para parchear de verdad un ConfigMap desde Windows, `--patch-file`.
+
+Un cambio de configuración no se aplica solo: hay que reiniciar quien lo lee. `set env` lo
+hace por usted, pero si hubiera editado el ConfigMap haría falta:
 
 ```bash
 kubectl rollout restart deployment/catalogo
@@ -1878,12 +1885,17 @@ que manda.
 Deje las cosas como estaban:
 
 ```bash
-kubectl patch configmap ajustes --type merge -p '{"data":{"TIEMPO_ESPERA_MS":"2000"}}'
+kubectl set env deployment/catalogo TIEMPO_ESPERA_MS=2000
+kubectl rollout status deployment/catalogo --timeout=120s
 ```
 
 ```text
-configmap/ajustes patched
+deployment.apps/catalogo env updated
+deployment "catalogo" successfully rolled out
 ```
+
+> Si prefiere dejarlo leyendo el ConfigMap otra vez, en lugar de con un valor fijo:
+> `kubectl apply -f k8s\02-catalogo.yaml`.
 
 ```bash
 kubectl set env deployment/contador RETARDO_MS=0
@@ -2022,7 +2034,30 @@ esto es un cargo duplicado en una tarjeta.
 
 ### 9.3 Con clave de idempotencia
 
-Limpie y repita, pero añadiendo la cabecera `Idempotency-Key`:
+**Antes de nada, deje una sola réplica de pedidos.** La razón la verá en el 9.4, y es la
+mitad de lo que este paso enseña:
+
+```bash
+kubectl scale deployment pedidos --replicas=1
+```
+
+```text
+deployment.apps/pedidos scaled
+```
+
+Repita `kubectl get pods -l app=pedidos` hasta que quede **una sola línea**. Mientras haya
+dos, el experimento le dará resultados al azar:
+
+```bash
+kubectl get pods -l app=pedidos
+```
+
+```text
+NAME                       READY   STATUS    RESTARTS   AGE
+pedidos-78f5c4b96-m3prs    1/1     Running   0          14m
+```
+
+Ahora sí. Limpie y repita, pero añadiendo la cabecera `Idempotency-Key`:
 
 ```bash
 curl.exe -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-proyecto" http://localhost:30080/api/pedidos
@@ -2089,50 +2124,91 @@ curl.exe -s http://localhost:30080/api/pedidos
 
 **Un solo pedido.** El reintento ya no duplica.
 
-### 9.4 Ahora con reintentos automáticos activados
+### 9.4 El mismo experimento, con dos réplicas
+
+Devuelva pedidos a dos réplicas y repítalo exactamente igual, cambiando solo la clave:
+
+```bash
+kubectl scale deployment pedidos --replicas=2
+kubectl rollout status deployment/pedidos --timeout=120s
+```
+
+```text
+deployment.apps/pedidos scaled
+deployment "pedidos" successfully rolled out
+```
+
+```bash
+curl.exe -s -X DELETE -H "Authorization: Bearer token-de-practica-cambielo-en-su-proyecto" http://localhost:30080/api/pedidos
+curl.exe -s -X POST -H "Content-Type: application/json" -H "Idempotency-Key: pedido-002" -d '{\"producto_id\":2}' http://localhost:30080/api/pedidos | Select-String '"id"'
+curl.exe -s -X POST -H "Content-Type: application/json" -H "Idempotency-Key: pedido-002" -d '{\"producto_id\":2}' http://localhost:30080/api/pedidos | Select-String '"id"'
+```
+
+```text
+    "id": "f8b6e93c",
+    "id": "aaadea94",
+```
+
+**Dos identificadores distintos, con la misma clave.** La protección que acaba de funcionar
+ha dejado de funcionar, y no se ha tocado ni una línea de código.
+
+> **Qué ha pasado.** La tabla de claves ya usadas vive **en la memoria de cada réplica**. El
+> primer `POST` lo atendió una y anotó `pedido-002` en su tabla; el segundo lo atendió la
+> otra, que no había visto esa clave en su vida, y creó un pedido nuevo con toda
+> naturalidad. Ninguna de las dos hizo nada incorrecto.
+>
+> **El mecanismo es correcto; su almacenamiento no.** Esta distinción vale más que todo el
+> apartado: una idea de diseño acertada puede quedar inservible por *dónde* se guarda el
+> dato que la sostiene. Y lo peor es cómo falla —**a veces**, según a qué réplica le toque
+> responder—, que es la peor forma de fallar: funciona en sus pruebas, falla en producción,
+> y no hay manera de reproducirlo a voluntad.
+>
+> Si al ejecutarlo le salen los dos `id` **iguales**, no se alegre: significa que las dos
+> peticiones cayeron por azar en la misma réplica. Repítalo y acabará viendo el salto.
+> **Un defecto que solo aparece a veces sigue estando ahí todo el tiempo.**
+
+Es el mismo problema que encontrará en el paso 12 y que la Actividad 6 le pide resolver.
+Apúntelo ahora, porque la solución que elija para los pedidos tiene que arreglar también
+esto: **no basta con compartir la lista de pedidos, hay que compartir la tabla de claves.**
+
+### 9.5 Ahora con reintentos automáticos activados
 
 Suba los reintentos a 2 y repita el experimento del 9.2:
 
 ```bash
-kubectl patch configmap ajustes --type merge -p '{"data":{"REINTENTOS":"2"}}'
+kubectl set env deployment/pedidos REINTENTOS=2
+kubectl rollout status deployment/pedidos --timeout=120s
 ```
 
 ```text
-configmap/ajustes patched
-```
-
-```bash
-kubectl rollout restart deployment/pedidos
-```
-
-```text
-deployment.apps/pedidos restarted
-```
-
-```bash
-kubectl rollout status deployment/pedidos
-```
-
-```text
-Waiting for deployment "pedidos" rollout to finish: 0 of 1 updated replicas are available...
+deployment.apps/pedidos env updated
 deployment "pedidos" successfully rolled out
 ```
 
-Haga lento el catálogo para que los reintentos se disparen:
+> **Por qué `set env` y no `kubectl patch` sobre el ConfigMap.** El valor vive en el
+> ConfigMap `ajustes`, así que lo natural sería parchearlo ahí. En Windows no lo haga:
+> `kubectl patch ... -p '{"data":{"REINTENTOS":"2"}}'` le devolverá
+> `The request is invalid`, porque PowerShell retira las comillas dobles al pasar argumentos
+> a un programa que no es suyo y `kubectl` recibe un JSON deformado. `set env` sobre el
+> Deployment hace el mismo trabajo sin pelearse con el entrecomillado, y sustituye la
+> referencia al ConfigMap por un valor fijo mientras dure el experimento. Si alguna vez
+> necesita de verdad parchear un ConfigMap, use `--patch-file`, como en el
+> [paso 13.1](#paso-13--medir-el-consumo-real-y-ajustar-los-recursos).
+
+Ahora hay que conseguir que las llamadas al catálogo fallen, para que los reintentos se
+disparen. La forma más limpia es dejarlo sin réplicas:
 
 ```bash
-kubectl set env deployment/catalogo RETARDO_MS=0
+kubectl scale deployment catalogo --replicas=0
+kubectl wait --for=delete pod -l app=catalogo --timeout=90s
 ```
 
 ```text
-deployment.apps/catalogo env updated
+deployment.apps/catalogo scaled
+pod/catalogo-78777555c6-qmnlh condition met
+pod/catalogo-78777555c6-dmn5w condition met
+pod/catalogo-78777555c6-62945 condition met
 ```
-
-> El catálogo no tiene `RETARDO_MS`; el que lo tiene es el contador. Para forzar reintentos
-> en pedidos, el camino es dejar el catálogo sin réplicas un instante:
-> ```bash
-> kubectl scale deployment catalogo --replicas=0
-> ```
 
 ```bash
 curl.exe -i -X POST -H "Content-Type: application/json" -d '{\"producto_id\":1}' http://localhost:30080/api/pedidos
@@ -2162,20 +2238,17 @@ deployment.apps/catalogo scaled
 ```
 
 ```bash
-kubectl patch configmap ajustes --type merge -p '{"data":{"REINTENTOS":"0"}}'
+kubectl set env deployment/pedidos REINTENTOS=0
+kubectl rollout status deployment/pedidos --timeout=120s
 ```
 
 ```text
-configmap/ajustes patched
+deployment.apps/pedidos env updated
+deployment "pedidos" successfully rolled out
 ```
 
-```bash
-kubectl rollout restart deployment/pedidos
-```
-
-```text
-deployment.apps/pedidos restarted
-```
+> Esto deja `REINTENTOS` fijado a `"0"` en el Deployment, no leído del ConfigMap. Para
+> devolverlo del todo a como estaba: `kubectl apply -f k8s\03-pedidos.yaml`.
 
 > **La conclusión del paso, en una frase:** el reintento automático es seguro **solo** sobre
 > operaciones idempotentes. Activarlo sobre un `POST` que crea algo, sin clave de
@@ -3656,7 +3729,7 @@ dato de los que midió lo justifica, y qué no haría todavía.
 | Registros de un servicio completo | `kubectl logs -l app=pedidos --tail=50` |
 | Seguir registros en vivo | `kubectl logs -l app=catalogo -f` |
 | Rastrear una petición | `kubectl logs -l app=catalogo \| Select-String <identificador>` |
-| Cambiar un ajuste | `kubectl patch configmap ajustes --type merge -p '{"data":{"REINTENTOS":"2"}}'` |
+| Cambiar un ajuste de un servicio | `kubectl set env deployment/pedidos REINTENTOS=2` · en Windows **no** use `kubectl patch` con el JSON pegado detrás de `-p=` |
 | Aplicar el cambio de ajuste | `kubectl rollout restart deployment/catalogo` |
 | Cambiar una variable de entorno | `kubectl set env deployment/contador RETARDO_MS=9000` |
 | Tumbar un servicio a propósito | `kubectl scale deployment contador --replicas=0` |
