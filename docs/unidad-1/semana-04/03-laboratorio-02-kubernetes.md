@@ -313,7 +313,7 @@ todas las peticiones las atiende el mismo pod y el experimento no muestra nada.
 Compruébelo usted mismo. El Service conoce tres destinos:
 
 ```bash
-kubectl get endpoints catalogo
+kubectl get endpointslices -l kubernetes.io/service-name=catalogo
 ```
 
 Verá tres direcciones IP. El `port-forward` usa una sola de ellas.
@@ -336,9 +336,12 @@ kubectl config current-context
 | `minikube` | El NodePort **no** está en `localhost`: vive dentro del contenedor de minikube. Pida la dirección con `minikube service catalogo --url` |
 | `kind-...` u otro | Como minikube: no asuma `localhost`. Use el método universal de 5.2.b |
 
-> **Cómo reconocer minikube sin mirar el contexto:** si las IP de
-> `kubectl get endpoints catalogo` empiezan por **`10.244.`**, es minikube o kind. Docker
-> Desktop usa el rango `10.1.`.
+> **No intente adivinar el clúster por el rango de las IP de los pods.** Circula la idea de
+> que `10.244.` significa minikube o kind y que Docker Desktop usa `10.1.`: **es falsa**.
+> Docker Desktop reparte `10.244.0.x` en instalaciones corrientes, porque ese rango lo fija
+> el complemento de red del clúster, no el producto que lo instaló, y además cambia entre
+> versiones. El contexto de `kubectl config current-context` sí lo dice, y es lo único que
+> hay que mirar.
 
 #### 5.2.a · Con minikube
 
@@ -566,7 +569,7 @@ aplicación.
 | Los pods quedan en `Pending` | El nodo no tiene recursos para las `requests` declaradas. | `kubectl describe pod <nombre>` y leer *Events*. Baje las `requests` o dé más memoria al clúster. |
 | `CrashLoopBackOff` | El contenedor arranca y muere. | `kubectl logs <nombre>` para ver el error de la aplicación. |
 | `0/1 Running` que nunca llega a `1/1` | La `readinessProbe` falla: el servicio no responde en `/health`. | `kubectl describe pod <nombre>`; compruebe que el puerto del manifiesto coincide con el de la aplicación. |
-| `connection refused` al consultar | El Service no tiene endpoints: ningún pod está en estado `Ready`. | `kubectl get endpoints catalogo` debe listar las IP de los pods. Si sale vacío, revise las sondas con `kubectl describe pod`. |
+| `connection refused` al consultar | El Service no tiene endpoints: ningún pod está en estado `Ready`. | `kubectl get endpointslices -l kubernetes.io/service-name=catalogo` debe listar las IP de los pods. Si sale vacío, revise las sondas con `kubectl describe pod`. |
 | `The connection to the server ... was refused` | El clúster no está arrancado. | `minikube start`, o habilitar Kubernetes en Docker Desktop. |
 
 ## Comandos de referencia
@@ -579,7 +582,7 @@ aplicación.
 | Seguir los registros | `kubectl logs -f <nombre>` |
 | Abrir una shell en un pod | `kubectl exec -it <nombre> -- /bin/bash` |
 | Ver el estado declarado | `kubectl get deployment catalogo -o yaml` |
-| Ver a qué pods apunta un Service | `kubectl get endpoints catalogo` |
+| Ver a qué pods apunta un Service | `kubectl get endpointslices -l kubernetes.io/service-name=catalogo` |
 | Borrar todo lo del laboratorio | `kubectl delete -f deployment.yaml -f service.yaml` |
 
 ---

@@ -630,13 +630,13 @@ service/puerta created
 
 ================================================================
 NAME                        READY   STATUS    RESTARTS   AGE   IP
-catalogo-7c9d8f5b4-2kxmp    1/1     Running   0          45s   10.1.0.21
-catalogo-7c9d8f5b4-7nqrt    1/1     Running   0          45s   10.1.0.22
-catalogo-7c9d8f5b4-xz9vl    1/1     Running   0          45s   10.1.0.23
-contador-5f8b6c9d7-k2mxp    1/1     Running   0          48s   10.1.0.20
-pedidos-6d4f7a8b9-m3prs     1/1     Running   0          42s   10.1.0.24
-pedidos-6d4f7a8b9-w8tvn     1/1     Running   0          42s   10.1.0.25
-puerta-8a5c3d9e2-q7hkj      1/1     Running   0          38s   10.1.0.26
+catalogo-7c9d8f5b4-2kxmp    1/1     Running   0          45s   10.244.0.6
+catalogo-7c9d8f5b4-7nqrt    1/1     Running   0          45s   10.244.0.7
+catalogo-7c9d8f5b4-xz9vl    1/1     Running   0          45s   10.244.0.8
+contador-5f8b6c9d7-k2mxp    1/1     Running   0          48s   10.244.0.5
+pedidos-6d4f7a8b9-m3prs     1/1     Running   0          42s   10.244.0.9
+pedidos-6d4f7a8b9-w8tvn     1/1     Running   0          42s   10.244.0.10
+puerta-8a5c3d9e2-q7hkj      1/1     Running   0          38s   10.244.0.11
 
 NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
 catalogo   ClusterIP   10.96.142.31    <none>        8000/TCP         45s
@@ -1363,15 +1363,23 @@ Select-String -Path k8s\*.yaml -Pattern "CONTADOR_URL|CATALOGO_URL"
 ```text
 PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> Select-String -Path k8s\*.yaml -Pattern "CONTADOR_URL|CATALOGO_URL"
 
-k8s\00-ajustes.yaml:8:  CONTADOR_URL: "http://contador:8000"
-k8s\00-ajustes.yaml:9:  CATALOGO_URL: "http://catalogo:8000"
+k8s\00-ajustes.yaml:40:  CONTADOR_URL: "http://contador:8000"
+k8s\00-ajustes.yaml:41:  CATALOGO_URL: "http://catalogo:8000"
+k8s\02-catalogo.yaml:57:            - name: CONTADOR_URL
+k8s\02-catalogo.yaml:61:                  key: CONTADOR_URL
+k8s\03-pedidos.yaml:62:            - name: CATALOGO_URL
+k8s\03-pedidos.yaml:66:                  key: CATALOGO_URL
 ```
 
 > En macOS o Linux: `grep -r "CONTADOR_URL\|CATALOGO_URL" k8s/`.
 
-**No hay ni una sola dirección IP.** `contador` y `catalogo` no son nombres de máquina: son
-**nombres de Service**, y el DNS interno del clúster los resuelve en el momento de la
-llamada.
+**Seis líneas, y ni una sola dirección IP.** Fíjese en el reparto, porque no es casual: las
+**dos primeras** son el ConfigMap, el único sitio donde la dirección está *escrita*; las
+**cuatro restantes** son los dos servicios que la *leen*, cada uno con el nombre de la
+variable y la clave del ConfigMap de donde sale. Un valor, dos lectores, cero copias.
+
+`contador` y `catalogo` no son nombres de máquina: son **nombres de Service**, y el DNS
+interno del clúster los resuelve en el momento de la llamada.
 
 ### 6.1 Verlo con sus ojos
 
@@ -1394,14 +1402,28 @@ virtual que el clúster mantiene fija mientras el Service exista.
 Ahora las IP reales de los pods que hay detrás del catálogo:
 
 ```bash
-kubectl get endpoints catalogo
+kubectl get endpointslices -l kubernetes.io/service-name=catalogo
 ```
 
 ```text
-PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get endpoints catalogo
-NAME       ENDPOINTS                                      AGE
-catalogo   10.1.0.21:8000,10.1.0.22:8000,10.1.0.23:8000   6m
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> kubectl get endpointslices -l kubernetes.io/service-name=catalogo
+NAME             ADDRESSTYPE   PORTS   ENDPOINTS                           AGE
+catalogo-x7k2m   IPv4          8000    10.244.0.6,10.244.0.7,10.244.0.8    6m
 ```
+
+> **Si ha visto `kubectl get endpoints catalogo` en otro sitio, funciona igual pero avisa:**
+>
+> ```text
+> Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+> ```
+>
+> Son la misma información con dos formas. `Endpoints` guardaba **todas** las direcciones de
+> un Service en un único objeto, lo que en un servicio con miles de réplicas obligaba a
+> reenviar la lista entera cada vez que un pod nacía o moría. `EndpointSlice` la parte en
+> trozos, y un pod nuevo solo mueve su trozo. Es una lección en sí misma: **un diseño que
+> funciona con tres réplicas puede no funcionar con tres mil**, la corrección llega años
+> después, y durante mucho tiempo conviven las dos formas. Buena parte de la documentación
+> y de los tutoriales que encontrará siguen enseñando la vieja.
 
 **Tres IP, una por réplica.** El Service reparte entre esas tres. Apunte esas tres
 direcciones en un papel: las vamos a comparar en el apartado siguiente.
@@ -1413,11 +1435,11 @@ Borre los pods del catálogo y mire las IP antes y después.
 **Antes:**
 
 ```bash
-kubectl get endpoints catalogo
+kubectl get endpointslices -l kubernetes.io/service-name=catalogo
 ```
 
 ```text
-catalogo   10.1.0.21:8000,10.1.0.22:8000,10.1.0.23:8000   6m
+catalogo-x7k2m   IPv4   8000   10.244.0.6,10.244.0.7,10.244.0.8   6m
 ```
 
 **Bórrelos:**
@@ -1436,11 +1458,11 @@ pod "catalogo-7c9d8f5b4-xz9vl" deleted
 **Espere veinte segundos** y mire otra vez:
 
 ```bash
-kubectl get endpoints catalogo
+kubectl get endpointslices -l kubernetes.io/service-name=catalogo
 ```
 
 ```text
-catalogo   10.1.0.27:8000,10.1.0.28:8000,10.1.0.29:8000   7m
+catalogo-x7k2m   IPv4   8000   10.244.0.14,10.244.0.15,10.244.0.16   7m
 ```
 
 ```bash
@@ -3459,7 +3481,7 @@ dato de los que midió lo justifica, y qué no haría todavía.
 |---|---|
 | Ver los siete pods | `kubectl get pods -o wide` |
 | Ver los cuatro servicios | `kubectl get services` |
-| Ver a qué pods apunta un Service | `kubectl get endpoints catalogo` |
+| Ver a qué pods apunta un Service | `kubectl get endpointslices -l kubernetes.io/service-name=catalogo` |
 | Llamar al sistema | `curl.exe http://localhost:30080/api/productos` |
 | Entrar al clúster con una terminal (Apéndice B) | `kubectl run probador --rm -it --image=curlimages/curl --restart=Never -- sh` |
 | Registros de un servicio completo | `kubectl logs -l app=pedidos --tail=50` |
