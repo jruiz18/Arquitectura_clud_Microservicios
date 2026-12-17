@@ -2927,33 +2927,62 @@ se habría disparado jamás.
 
 ### 14.2 Verlo subir
 
-Abra una **segunda terminal** y deje el observador corriendo:
+**`medir.ps1` no sirve para esto, y la razón es el corazón del paso.** Ese guion lanza un
+cliente que hace peticiones en fila, una detrás de otra: produce un **pico** de carga. El
+autoescalador está configurado con `stabilizationWindowSeconds: 30` al subir, lo que
+significa que toma la recomendación **más baja** de los últimos treinta segundos. Un 80 %
+seguido de un 26 % no le convence, y hace bien: **escalar por un instante de tráfico es
+como comprar un autobús porque un día hubo cola.**
+
+Para disparar el autoescalador hace falta una **meseta**, no un pico: varios clientes a la
+vez, sostenidos durante minutos. Para eso está `cargar.ps1`:
 
 ```bash
-kubectl get hpa catalogo -w
+.\cargar.ps1
 ```
 
-En la primera, genere carga sostenida:
-
-```bash
-.\medir.ps1 400
-```
-
-En la ventana del observador verá algo así, a lo largo de un par de minutos:
+Son cuatro minutos de seis clientes simultáneos contra `/api/productos` —la ruta que atiende
+el catálogo, que es el Deployment que el autoescalador vigila— y luego cinco minutos más de
+observación, porque el descenso es la otra mitad de la lección. El guion imprime una línea
+cada veinte segundos:
 
 ```text
-NAME       REFERENCE             TARGETS     MINPODS   MAXPODS   REPLICAS   AGE
-catalogo   Deployment/catalogo   3%/70%      2         6         3          2m
-catalogo   Deployment/catalogo   88%/70%     2         6         3          3m
-catalogo   Deployment/catalogo   88%/70%     2         6         5          3m
-catalogo   Deployment/catalogo   61%/70%     2         6         5          4m
-catalogo   Deployment/catalogo   24%/70%     2         6         5          6m
-catalogo   Deployment/catalogo   24%/70%     2         6         2          9m
+PS C:\Users\estudiante\docs\unidad-3\semana-06\laboratorio-03> .\cargar.ps1
+==> 6 clientes en paralelo durante 240 segundos
+    destino: http://puerta:8080/api/productos (lo que vigila el autoescalador)
+
+HORA      TARGETS      MIN  MAX  REPLICAS
+--------  -----------  ---  ---  --------
+14:02:11  5%/70%       2    6    3
+14:02:31  64%/70%      2    6    3
+14:02:51  91%/70%      2    6    3
+14:03:11  91%/70%      2    6    5
+14:03:31  58%/70%      2    6    5
+14:03:51  55%/70%      2    6    5
+14:04:11  57%/70%      2    6    5
+--- carga terminada; se vigila el descenso durante 5 minutos ---
+14:06:31  4%/70%       2    6    5
+14:08:51  4%/70%       2    6    5
+14:09:11  4%/70%       2    6    2
 ```
 
-**Léalo de arriba abajo:** reposo al 3 %; llega la carga y sube al 88 %; el autoescalador
-pasa de 3 a 5 réplicas; con cinco repartiéndose el trabajo baja al 61 % y luego al 24 %;
-cinco minutos después de la calma, baja a 2.
+**Léalo de arriba abajo, que cada línea dice algo distinto:**
+
+1. Reposo al 5 %.
+2. Llega la carga: 64 %, luego 91 %. **Y las réplicas siguen en 3.**
+3. Veinte segundos después del 91 %, y no antes, pasa a **5 réplicas**. Esa demora es la
+   ventana de estabilización: el autoescalador esperó a confirmar que la carga no era un
+   suspiro.
+4. Con cinco repartiéndose el trabajo, el porcentaje **baja solo**, a 58 %. El sistema se
+   corrigió sin que nadie interviniera.
+5. Termina la carga, el consumo cae al 4 %… **y las réplicas no bajan**. Pasan casi cinco
+   minutos antes de volver a 2.
+
+> **Si en su ejecución nunca pasa del 70 %**, su equipo es más rápido que el de esta prueba
+> y seis clientes no bastan para saturar tres réplicas. Suba el número:
+> `.\cargar.ps1 240 12`. Que haga falta ajustar la carga a la máquina no es un defecto del
+> laboratorio: **es la primera lección de cualquier prueba de carga.** Un número de clientes
+> no significa nada por sí solo; significa algo en relación con lo que hay enfrente.
 
 ### 14.3 Sube rápido y baja despacio, a propósito
 
@@ -3802,6 +3831,7 @@ dato de los que midió lo justifica, y qué no haría todavía.
 | Por qué un pod no arranca | `kubectl describe pod <nombre>` |
 | Borrar todo el laboratorio | `kubectl delete -f k8s/` |
 | Empezar de cero (borra además los restos de otros intentos) | `.\reiniciar.ps1` · solo limpiar: `.\reiniciar.ps1 -SoloLimpiar` |
+| Generar carga sostenida y vigilar el autoescalado | `.\cargar.ps1` · con más clientes: `.\cargar.ps1 240 12` |
 
 ---
 

@@ -18,6 +18,7 @@ mismo sistema.
 | `construir.sh` · `construir.ps1` | Construyen las cuatro imágenes. Se sitúan solos. |
 | `desplegar.sh` · `desplegar.ps1` | Cargan las imágenes y aplican los manifiestos en orden. |
 | `medir.sh` · `medir.ps1` | Consumo real frente a capacidad reservada. Se usan en el paso 13. |
+| `cargar.sh` · `cargar.ps1` | Carga sostenida en paralelo y vigilancia del autoescalador. Paso 14. |
 | `reiniciar.sh` · `reiniciar.ps1` | Dejan el clúster vacío y vuelven a desplegar. `-SoloLimpiar` borra sin desplegar. Paso 19. |
 | `parche-metrics-server.json` | Añade `--kubelet-insecure-tls` a `metrics-server`. Se aplica a mano en el paso 13.1. |
 | `costos.md` | Plantilla del análisis de costos. Es un entregable de la Actividad 6 (paso 17). |
